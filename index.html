@@ -35,6 +35,8 @@ html,body{height:100%;margin:0;background:#2e222f;overflow:hidden;overscroll-beh
 <button type="button" data-acc="boleto2">Comprar Volcán de Pisto, 25 dólares (tecla 3)</button>
 <button type="button" data-acc="tirar">Tirar el boleto al basurero (tecla T)</button>
 <button type="button" data-acc="recibo">Recibo de mamá (tecla P)</button>
+<button type="button" data-acc="titulos">Títulos y ventajas (tecla G)</button>
+<button type="button" data-acc="perro">Darle un boleto al perrito (tecla D)</button>
 <button type="button" data-acc="cora">Subir de nivel la cora (tecla C)</button>
 <button type="button" data-acc="ele">Subir de nivel el elefantito de la suerte (tecla E)</button>
 <button type="button" data-acc="contestar">Contestar el mensaje (tecla Y)</button>
@@ -828,29 +830,33 @@ function pintaLogo() {
    zona de raspar con círculos y juego extra con bono.
    La marca, los nombres y los dibujos son inventados.
    ============================================================ */
-/* precio y premios en centavos. p = de cada 100 boletos, sin suerte extra */
+/* precio y premios en centavos. p = de cada 100 boletos, sin suerte extra.
+   Quince montos por boleto: el del mismo valor sale de vez en cuando, no a cada rato */
 const BOLETOS = [
   {
     id: 'pupusa', nombre: 'Pupusa de Oro', corto: 'PUPUSA', precio: 150, desde: 0, dureza: 16,
     titulo: ['PUPUSA', 'DE ORO'], marco: ['2238b0', '3f62e6', '141f70'], panel: ['2f86de', '1b5cb8'], cir: ['f79617', 'fbb954', 'cd683d'], arena: ['fbb954', 'e6904e'],
     icono: 'pupusa', iconos: ['pupusa', 'elote', 'cafe', 'maranon', 'tamal', 'coco'], glifos: ['trebol', 'moneda', 'estrella'],
-    premios: [[150, 28.2], [300, 13], [500, 7.2], [1500, 2.6], [3000, .65], [6000, .17], [15000, .033], [50000, .0052]]
+    premios: [[100, 7], [150, 8], [200, 11.2], [250, 8.6], [300, 6.4], [400, 3.4], [500, 2.4], [750, 1.1], [1000, .65], [1500, 1.75], [2000, .8], [3000, .6], [6000, .2], [15000, .04], [50000, .006]]
   },
   {
     id: 'izote', nombre: 'Flor de Izote', corto: 'IZOTE', precio: 1000, desde: 10, dureza: 26,
     titulo: ['FLOR DE', 'IZOTE'], marco: ['0f7a4a', '1ebc73', '0a4a34'], panel: ['12998a', '0b6f6f'], cir: ['f04f78', 'fca790', 'c32454'], arena: ['91db69', '1ebc73'],
     icono: 'izote', iconos: ['izote', 'torogoz', 'maquilishuat', 'sol', 'mariposa', 'casa'], glifos: ['sol', 'flor', 'corazon'],
-    premios: [[1000, 28.5], [2000, 13], [4000, 5.85], [10000, 2.35], [25000, .52], [50000, .156], [100000, .039], [250000, .0104]]
+    premios: [[500, 6.6], [1000, 8], [1200, 10.2], [1500, 9], [2000, 6.2], [2500, 3.6], [3500, 2.2], [5000, 1.2], [7500, .75], [10000, 1.6], [15000, .75], [25000, .5], [50000, .18], [100000, .045], [250000, .011]]
   },
   {
     id: 'volcan', nombre: 'Volcán de Pisto', corto: 'VOLCÁN', precio: 2500, desde: 25, dureza: 42,
     titulo: ['VOLCÁN', 'DE PISTO'], marco: ['8a2fa0', 'c45be0', '4b1562'], panel: ['5b2a8c', '3d1a66'], cir: ['f9c22b', 'fbff86', 'f79617'], arena: ['cf657f', 'a24b6f'],
     icono: 'volcan', iconos: ['volcan', 'cora', 'bolsa', 'billete', 'lingote', 'gema'], glifos: ['corona', 'gema', 'rayo'],
-    premios: [[2500, 28.5], [5000, 13], [10000, 5.85], [25000, 2.1], [50000, .65], [100000, .195], [500000, .026], [2500000, .0052]]
+    premios: [[1500, 6.6], [2500, 8], [3000, 10], [4000, 8.4], [5000, 6], [6000, 3.8], [7500, 2.5], [10000, 1.4], [15000, .85], [25000, 1.6], [40000, .7], [60000, .45], [100000, .2], [500000, .027], [2500000, .0054]]
   }
 ];
 for (const t of BOLETOS) { for (const k of ['marco', 'panel', 'cir', 'arena']) t[k] = t[k].map(hex); t.max = t.premios[t.premios.length - 1][0]; }
-const boletoPor = id => BOLETOS.find(b => b.id === id);
+/* boletos dorados del compa: el mismo dibujo en oro, y siempre traen premio. [cuántas veces el precio, qué tan seguido] */
+const MULT_ORO = [[3, 52], [5, 28], [8, 12], [15, 5.7], [30, 1.9], [100, .4]], ORO = { marco: ['d9961a', 'fff3b0', '8a4f10'], panel: ['b8760f', '7d4a0a'], cir: ['fff6c4', 'ffffff', 'e0a52c'], arena: ['fbd46a', 'e6a93a'] };
+const DORADOS = BOLETOS.map(t => { const o = Object.assign({}, t, { id: t.id + '*', base: t.id, oro: 1, nombre: t.nombre + ' dorado', premios: MULT_ORO.map(([m, p]) => [t.precio * m, p]) }); for (const k in ORO) o[k] = ORO[k].map(hex); o.max = t.precio * 100; return o; });
+const boletoPor = id => BOLETOS.find(b => b.id === id) || DORADOS.find(b => b.id === id), clase = t => t.base || t.id, indiceDe = t => BOLETOS.findIndex(b => b.id === clase(t));
 /* centavos a texto: con decimales solo cuando importan */
 const pesos = (c, corto) => { c = Math.round(c); const d = c % 100 !== 0 || !corto && Math.abs(c) < 100000; return (c < 0 ? '-$' : '$') + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: d ? 2 : 0, maximumFractionDigits: 2 }); };
 
@@ -910,7 +916,7 @@ function mascotaVolcan(b, x, y, u) {
 
 /* --- Ilustración --- */
 function pintaEscena(t, w, h, o) {
-  const b = new Buf(w, h), hz = o.hz, n = t.id;
+  const b = new Buf(w, h), hz = o.hz, n = clase(t);
   if (n === 'pupusa') {
     bandas(b, 0, hz, ['59c8ec', '7ad8f2', 'a4ecf6'].map(hex), 0); rayosSol(b, o.sol[0], o.sol[1], o.sol[2], P.lem, hex('fde86a'), hex('b6f0e4')); nube(b, w * .16, hz * .36, .42, P.white, P.blu4); nube(b, w * .62, hz * .16, .36, P.white, P.blu4);
     for (let y = hz; y < h; y++) for (let x = 0; x < w; x++) b.set(x, y, y < hz + 10 ? hex('2f9fdc') : y < hz + 20 ? hex('38b8e0') : hex('6fdcec')); for (let i = 0; i < 16; i++) b.rect((i * 37) % w, hz + 3 + (i * 7) % 18, 6 + i % 5, 1, P.white);
@@ -938,9 +944,9 @@ const TIT = { pupusa: [['fbff86', 'fbff86', 'fde03a', 'f9c22b', 'f79617', 'f57d1
 const memoBoleto = new Map();
 function pintaBoleto(t, ac, W, H) {
   const k = [t.id, ac, W, H].join(); if (memoBoleto.has(k)) return memoBoleto.get(k);
-  const b = new Buf(W, H), Z = [], [m1, m2, m3] = t.marco, [p1, p2] = t.panel, F = 6; let esq = W - 2, cip, asa; /* esq: hasta dónde llega el rótulo; cip: dónde van los cipitillos; asa: de dónde se agarra */ b.rect(0, 0, W, H, m1); b.rect(0, 0, W, 2, m2); b.rect(0, 0, 2, H, m2); b.rect(0, H - 2, W, 2, m3); b.rect(W - 2, 0, 2, H, m3); for (const [x, y] of [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]]) b.set(x, y, 0);
-  const [g1, o1, g2, o2] = TIT[t.id], A = tituloSaltarin(t.titulo[0], g1.map(hex), [[hex(o1), 2], [P.white, 1]]), C = tituloSaltarin(t.titulo[1], g2.map(hex), [[P.white, 2], [hex(o2), 1]], [1, -1, 0, 2, -1, 1, 0, -2]);
-  const precio = () => { const s = pesos(t.precio), w = anchoTexto(s, { f: 'm', b: true }) + 12; b.rect(0, 0, w, 14, m1); b.rect(0, 14, w - 2, 1, m1); b.rect(w, 2, 1, 11, m1); b.rect(0, 0, w, 2, m2); b.rect(0, 0, 2, 15, m2); escribe(b, s, 6, 4, { f: 'm', b: true, c: P.lem }); };
+  const ID = clase(t), b = new Buf(W, H), Z = [], [m1, m2, m3] = t.marco, [p1, p2] = t.panel, F = 6; let esq = W - 2, cip, asa; /* esq: hasta dónde llega el rótulo; cip: dónde van los cipitillos; asa: de dónde se agarra */ b.rect(0, 0, W, H, m1); b.rect(0, 0, W, 2, m2); b.rect(0, 0, 2, H, m2); b.rect(0, H - 2, W, 2, m3); b.rect(W - 2, 0, 2, H, m3); for (const [x, y] of [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]]) b.set(x, y, 0);
+  const [g1, o1, g2, o2] = TIT[ID], A = tituloSaltarin(t.titulo[0], g1.map(hex), [[hex(o1), 2], [P.white, 1]]), C = tituloSaltarin(t.titulo[1], g2.map(hex), [[P.white, 2], [hex(o2), 1]], [1, -1, 0, 2, -1, 1, 0, -2]);
+  const precio = () => { const s = t.oro ? 'ORO' : pesos(t.precio), w = anchoTexto(s, { f: 'm', b: true }) + 12; b.rect(0, 0, w, 14, m1); b.rect(0, 14, w - 2, 1, m1); b.rect(w, 2, 1, 11, m1); b.rect(0, 0, w, 2, m2); b.rect(0, 0, 2, 15, m2); escribe(b, s, 6, 4, { f: 'm', b: true, c: P.lem }); };
   const papel = (x, y, w, h, fn) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (fn(i, j)) b.set(x + i, y + j, ((i + j) % 8 < 1) ? P.paper2 : P.paper); };
   /* corchetes blancos y tres círculos */
   const juego = (x, y, w, R, hp) => {
@@ -949,7 +955,7 @@ function pintaBoleto(t, ac, W, H) {
     const wp = Math.min(w - 22, 128), xp = Math.round(cx - wp / 2); b.rect(xp - 1, yp - 1, wp + 2, hp + 2, p2); papel(xp, yp, wp, hp, () => 1); Z.push({ tipo: 'premio', i: 3, x: xp, y: yp, w: wp, h: hp }); return yp + hp;
   };
   const extra = (x, y, w, h) => { /* calcomanía "juego extra" y casilla del bono */
-    const e = new Buf(60, 34), o = { f: 'd', c: hex(t.id === 'izote' ? 'fff4b0' : 'ffffff') }; e.pega(letra('JUEGO', o), 4, 4); e.pega(letra('EXTRA', o), 4, 14); e.borde(m1, true); e.borde(m1, true); e.borde(P.white, true); b.pega(e.silueta(P.ink), x - 5, y + (h >> 1) - 17); b.pega(e, x - 6, y + (h >> 1) - 19);
+    const e = new Buf(60, 34), o = { f: 'd', c: hex(ID === 'izote' ? 'fff4b0' : 'ffffff') }; e.pega(letra('JUEGO', o), 4, 4); e.pega(letra('EXTRA', o), 4, 14); e.borde(m1, true); e.borde(m1, true); e.borde(P.white, true); b.pega(e.silueta(P.ink), x - 5, y + (h >> 1) - 17); b.pega(e, x - 6, y + (h >> 1) - 19);
     const xf = x + 46; b.poli([[xf, y + (h >> 1) - 6], [xf + 8, y + (h >> 1)], [xf, y + (h >> 1) + 6]], m3); b.poli([[xf + 1, y + (h >> 1) - 4], [xf + 6, y + (h >> 1)], [xf + 1, y + (h >> 1) + 4]], P.white); const xb = xf + 11, wb = x + w - xb; b.rect(xb - 1, y - 1, wb + 2, h + 2, p2); papel(xb, y, wb, h, () => 1); Z.push({ tipo: 'bono', i: 4, x: xb, y, w: wb, h });
   };
   const pie = (x, y, w) => { const l = 'SUERTÍN'; b.rect(x, y, 50, 13, m1); b.poli([[x + 50, y], [x + 56, y], [x + 50, y + 13]], m1); escribe(b, l, x + 5, y + 4, { f: 's', c: P.lem }); b.disco(x + 42, y + 6.5, 3.6, luz3('lem', 'yel1', 'or2')); b.rect(x + 42, y + 5, 1, 3, P.brn2);
@@ -957,15 +963,15 @@ function pintaBoleto(t, ac, W, H) {
   const zonaT = (x, y, w) => { escribe(b, 'ZONA DE RASPAR', x + (w >> 1), y, { f: 'm', b: true, c: P.lem, al: 'c' }); };
   if (ac) {
     const R = Math.min(23, Math.floor((W * .515 - 30) / 6)), pw = R * 6 + 32, px = W - F - pw, aw = px - F, ah = H - F * 2, ax = F, py = F + 11, ph = H - F - py;
-    const e = pintaEscena(t, aw, ah, t.id === 'pupusa' ? { hz: Math.round(ah * .38), arena: Math.round(ah * .34), sol: [aw - 20, 30, 13], palma: [aw - 44, Math.round(ah * .5), 58, -1], mx: aw - 32, my: Math.round(ah * .29), mu: .72, vuelan: [[aw - 10, 24, 1], [aw - 66, 24, -1], [aw - 104, 22, 1]] } : t.id === 'izote' ? { hz: Math.round(ah * .36), arena: Math.round(ah * .34), sol: [aw - 20, 28, 11], izotes: [[aw - 66, Math.round(ah * .44), 1], [aw - 12, Math.round(ah * .42), 1]], mx: aw - 32, my: Math.round(ah * .26), mu: .72, vuelan: [[28, 24, 1], [aw - 72, 26, -1]] } : { hz: Math.round(ah * .34) + 15, arena: Math.round(ah * .3), mx: aw - 38, my: Math.round(ah * .34), mu: .74, vuelan: [[aw - 60, 21, 1], [aw - 24, 20, 1], [aw - 8, 24, 1], [aw - 72, 30, 3], [aw - 10, 38, 0], [aw - 96, 24, 0]] });
+    const e = pintaEscena(t, aw, ah, ID === 'pupusa' ? { hz: Math.round(ah * .38), arena: Math.round(ah * .34), sol: [aw - 20, 30, 13], palma: [aw - 44, Math.round(ah * .5), 58, -1], mx: aw - 32, my: Math.round(ah * .29), mu: .72, vuelan: [[aw - 10, 24, 1], [aw - 66, 24, -1], [aw - 104, 22, 1]] } : ID === 'izote' ? { hz: Math.round(ah * .36), arena: Math.round(ah * .34), sol: [aw - 20, 28, 11], izotes: [[aw - 66, Math.round(ah * .44), 1], [aw - 12, Math.round(ah * .42), 1]], mx: aw - 32, my: Math.round(ah * .26), mu: .72, vuelan: [[28, 24, 1], [aw - 72, 26, -1]] } : { hz: Math.round(ah * .34) + 15, arena: Math.round(ah * .3), mx: aw - 38, my: Math.round(ah * .34), mu: .74, vuelan: [[aw - 60, 21, 1], [aw - 24, 20, 1], [aw - 8, 24, 1], [aw - 72, 30, 3], [aw - 10, 38, 0], [aw - 96, 24, 0]] });
     esq = px - 1; cip = { x: px + 5, y: H - F - 17 }; asa = { w: px, h: H - F - 13 - 36 }; b.pega(e, ax, F); b.rect(px - 1, F, 1, ah, m3); b.rect(px, F, pw, 11, m1); b.rect(px, py, pw, ph, p1); for (let x = px; x < px + pw; x++) for (let y = py + ph - 14; y < py + ph; y++) if ((x + y) % 16 < 8) b.set(x, y, mezcla(p1, p2, .35)); zonaT(px, F + 1, pw);
     const yc = H - F - 13 - 27 - 12 - 20, yt = Math.round(yc - 45 - (ah > 190 ? 8 : 0)); b.pega(A, ax - 2, yt - 14); b.pega(C, ax, yt + 7); cinta(b, 'SI TE SALEN 3 FIGURAS IGUALES,', ax + 3, yc); cinta(b, 'GANÁS EL PREMIO INDICADO.', ax + 3, yc + 8);
     extra(ax + 7, H - F - 13 - 32, aw - 11, 27); pie(ax, H - F - 13, Math.min(aw, 150)); const yj = juego(px + 6, py + 7, pw - 12, R, H > 204 ? 36 : 32); const q = Math.round(yj + (H - F - 12 - yj) / 2) + 1;
     escribe(b, 'HASTA', px + (pw >> 1), q - 19, { f: 's', c: P.white, al: 'c' }); const big = letra(pesos(t.max, 1), { f: 'd', g: [P.white, P.white, P.lem, P.yel1] }).doble(); big.borde(p2, true); big.borde(p2, true); b.pega(big, px + (pw >> 1) - (big.w >> 1), q - 11 - 8); escribe(b, 'EN PREMIOS', px + (pw >> 1), q + 11, { f: 's', c: P.white, al: 'c' });
-    b.rect(W - F - 50, H - F - 10, 50, 10, P.white); escribe(b, 'SV-' + (4207 + BOLETOS.indexOf(t) * 311), W - F - 25, H - F - 8, { f: 's', c: P.ink, al: 'c' });
+    b.rect(W - F - 50, H - F - 10, 50, 10, P.white); escribe(b, 'SV-' + (4207 + indiceDe(t) * 311), W - F - 25, H - F - 8, { f: 's', c: P.ink, al: 'c' });
   } else {
     const chico = H < 244, iw = W - F * 2, R = Math.min(25, Math.floor((iw - 30) / 6)), hp = chico ? 23 : 27, hb = chico ? 23 : 27, yPie = H - F - 13, yB = yPie - hb - (chico ? 3 : 5), altoP = R * 2 + hp + (chico ? 16 : 20), yP = yB - (chico ? 3 : 5) - altoP, yZ = yP - 15, ah = yZ - F, aw = iw;
-    const e = pintaEscena(t, aw, ah, t.id === 'pupusa' ? { hz: Math.round(ah * .5), arena: 20, sol: [aw - 24, 28, 15], palma: [aw - 6, Math.round(ah * .8), Math.min(74, ah * .7), -1], mx: aw - 38, my: Math.round(ah * .55), mu: ah > 100 ? 1 : .86, vuelan: [[aw - 97, 15, 1], [aw - 74, 26, -1]] } : t.id === 'izote' ? { hz: Math.round(ah * .5), arena: 14, sol: [aw - 20, 27, 13], izotes: [[aw - 70, Math.round(ah * .74), 1], [aw - 9, Math.round(ah * .72), 1]], mx: aw - 36, my: Math.round(ah * .48), mu: ah > 100 ? 1 : .86, vuelan: [[aw - 97, 15, 1], [18, 34, -1]] } : { hz: Math.round(ah * .72), arena: 14, mx: aw - 40, my: Math.round(ah * .62), mu: ah > 100 ? 1 : .86, vuelan: [[aw - 97, 14, 1], [aw - 13, 20, 1], [aw - 5, 32, 1], [aw - 74, 30, 3], [aw - 10, 48, 0], [aw - 62, 21, 0]] });
+    const e = pintaEscena(t, aw, ah, ID === 'pupusa' ? { hz: Math.round(ah * .5), arena: 20, sol: [aw - 24, 28, 15], palma: [aw - 6, Math.round(ah * .8), Math.min(74, ah * .7), -1], mx: aw - 38, my: Math.round(ah * .55), mu: ah > 100 ? 1 : .86, vuelan: [[aw - 97, 15, 1], [aw - 74, 26, -1]] } : ID === 'izote' ? { hz: Math.round(ah * .5), arena: 14, sol: [aw - 20, 27, 13], izotes: [[aw - 70, Math.round(ah * .74), 1], [aw - 9, Math.round(ah * .72), 1]], mx: aw - 36, my: Math.round(ah * .48), mu: ah > 100 ? 1 : .86, vuelan: [[aw - 97, 15, 1], [18, 34, -1]] } : { hz: Math.round(ah * .72), arena: 14, mx: aw - 40, my: Math.round(ah * .62), mu: ah > 100 ? 1 : .86, vuelan: [[aw - 97, 14, 1], [aw - 13, 20, 1], [aw - 5, 32, 1], [aw - 74, 30, 3], [aw - 10, 48, 0], [aw - 62, 21, 0]] });
     b.pega(e, F, F); const yt = Math.round(F + (ah - 24 - 46) * .62 + 8); b.pega(A, F + 1, yt - 12); b.pega(C, F + 3, yt + 9); cinta(b, 'SI TE SALEN 3 FIGURAS IGUALES,', F + 4, yZ - 20); cinta(b, 'GANÁS EL PREMIO INDICADO.', F + 4, yZ - 12);
     cip = { x: F + iw - 71, y: yZ }; asa = { w: W, h: yZ }; b.rect(F, yZ, iw, 15, m1); escribe(b, 'ZONA DE RASPAR', F + 3, yZ + (iw > 166 ? 4 : 5), { f: iw > 166 ? 'm' : 's', b: iw > 166, c: P.lem }); b.rect(F, yP, iw, altoP, p1); b.rect(F, yP + altoP, iw, 1, m3); b.rect(F, yP + altoP + 1, iw, H - F - yP - altoP - 1, t.arena[0]); for (let i = 0; i < 40; i++) b.rect(F + (i * 37) % iw, yB - 3 + (i * 17) % (hb + 6), 2, 1, t.arena[1]);
     juego(F + 6, yP + (chico ? 4 : 6), iw - 12, R, hp); extra(F + 8, yB, iw - 14, hb); pie(F, yPie, iw);
@@ -984,7 +990,7 @@ function pintaLatex(t, z) {
 /* --- Boletito para el mostrador del vendedor --- */
 function pintaMini(t, w = 50, h = 42) {
   const b = new Buf(w + 3, h + 3), [m1, m2, m3] = t.marco; for (const i of [3, 0]) { b.rect(i, i, w, h, i ? m3 : m1); if (i) { b.rect(i, h + 1, w, 1, P.ink); b.rect(w + 1, i, 1, h, P.ink); } } b.rect(0, 0, w, 1, m2); b.rect(0, 0, 1, h, m2); b.rect(0, h - 1, w, 1, m3); b.rect(w - 1, 0, 1, h, m3);
-  const c = t.id === 'pupusa' ? ['59c8ec', 'a4ecf6'] : t.id === 'izote' ? ['7fd8f0', 'c9f1c0'] : ['9b3a92', 'd0508a'], cx = w / 2, cy = (h - 9) / 2; for (let y = 3; y < h - 11; y++) for (let x = 3; x < w - 3; x++) b.set(x, y, hex(c[Math.floor((Math.atan2(y - cy, x - cx) + 7) * 16 / 6.283) & 1])); const f = FIG[t.icono]; for (let j = 0; j < 34; j++) for (let i = 0; i < 34; i++) { const v = f.get(i, j), y = j + (h - 11 - 34 + 4 >> 1), x = i + (w - 34 >> 1); if (v && y >= 1 && y < h - 11) b.set(x, y, v); }
+  const c = clase(t) === 'pupusa' ? ['59c8ec', 'a4ecf6'] : clase(t) === 'izote' ? ['7fd8f0', 'c9f1c0'] : ['9b3a92', 'd0508a'], cx = w / 2, cy = (h - 9) / 2; for (let y = 3; y < h - 11; y++) for (let x = 3; x < w - 3; x++) b.set(x, y, hex(c[Math.floor((Math.atan2(y - cy, x - cx) + 7) * 16 / 6.283) & 1])); const f = FIG[t.icono]; for (let j = 0; j < 34; j++) for (let i = 0; i < 34; i++) { const v = f.get(i, j), y = j + (h - 11 - 34 + 4 >> 1), x = i + (w - 34 >> 1); if (v && y >= 1 && y < h - 11) b.set(x, y, v); }
   b.rect(3, h - 11, w - 6, 8, t.panel[1]); escribe(b, t.corto, w >> 1, h - 9, { f: 's', c: P.white, al: 'c' }); b.rect(w - 15, 2, 12, 8, P.ink); banderita(b, w - 14, 3, 1); return b;
 }
 </script>
@@ -1051,6 +1057,118 @@ function pintaRecibo(n, w = 48, h = 34) {
 }
 /* candela para cuando no hay luz */
 const pintaCandela = () => icono(16, 30, b => { b.elipse(8, 26, 7, 2.6, luz3('st3', 'st2', 'st1')); b.rect(5, 12, 6, 14, P.paper); b.rect(9, 12, 2, 14, P.paper2); b.rect(5, 12, 1, 5, P.white); b.rect(4, 15, 1, 4, P.paper); b.rect(8, 10, 1, 2, P.ink); });
+</script>
+<script>
+/* ============================================================
+   3c. LAS CINCO VENTAJAS Y LOS TÍTULOS
+   Perrito aguacatero, esponja mágica, estampita, radio y el compa
+   ============================================================ */
+/* --- Aguacatero sentado, de frente. o: pi/pd patas arriba 0..1, cola -1..1, ojos, boca, dy cabeza, oreja 0..1, lado cabeza --- */
+function pintaPerro(o = {}) {
+  const b = new Buf(64, 60), cx = 31, pelo = luz3('brn4', 'brn3', 'brn2', .5, .55), crema = luz3('white', 'pch3', 'pi0', .35, .7), hx = cx + (o.lado || 0), hy = 22 + (o.dy || 0), pi = o.pi || 0, pd = o.pd || 0;
+  /* cola */
+  const c = o.cola || 0; b.capsula(43, 46, 51, 42 - Math.abs(c), 2.8, P.brn3, P.brn2); b.capsula(51, 42 - Math.abs(c), 55 + c * 3, 33 + Math.abs(c) * 1.5, 2.5, P.brn3, P.brn2); b.disco(55.4 + c * 3, 32 + Math.abs(c) * 1.5, 2, P.pch3);
+  /* cuerpo y patas de atrás */
+  for (const l of [-1, 1]) { b.elipse(cx + l * 12, 48.5, 7, 7.4, pelo); b.elipse(cx + l * 14.4, 55, 5, 2.8, P.pch3); }
+  b.elipse(cx, 42.5, 12.6, 14, pelo); b.elipse(cx, 45, 6.8, 10.4, crema);
+  /* patas de adelante: suben y bajan al raspar */
+  for (const [l, k] of [[-1, pi], [1, pd]]) { const y = 54 - k * 7, x = cx + l * (6.6 + k * 1.4); b.capsula(cx + l * 7, 39, x, y - 2, 3.4, P.brn3, P.brn2); b.elipse(x, y, 4.3, 3.1, P.pch3); b.rect(x - 1.6, y + 1, 1, 2, P.brn2); b.rect(x + 1, y + 1, 1, 2, P.brn2); }
+  /* collar con una cora de plaquita */
+  b.elipse(cx, 33.4, 9.4, 3, P.crim2); b.elipse(cx, 32.4, 9.4, 2.4, P.crim1); b.disco(cx, 37, 2.9, luz3('white', 'st3', 'st2', .3, .5)); b.rect(cx - .5, 35.6, 1, 3, P.st1);
+  /* oreja de atrás: una parada y otra caída, como todo aguacatero */
+  const or = o.oreja || 0; b.poli([[hx + 5, hy - 8], [hx + 11 + or, hy - 21 + or], [hx + 15, hy - 5]], P.brn2); b.poli([[hx + 8, hy - 8], [hx + 11 + or, hy - 17 + or], [hx + 13, hy - 6]], P.pch2);
+  /* cabeza */
+  b.elipse(hx, hy, 14, 12.2, pelo); b.elipse(hx + 6.4, hy - 2.4, 6, 6.4, (x, y, dx, dy) => Math.hypot(x - hx, (y - hy) * 1.14) < 13.4 ? P.brn2 : 0);
+  b.poli([[hx - 8, hy - 11], [hx - 14, hy - 9 - or], [hx - 17.6, hy + 3 - or * 3], [hx - 13, hy + 5 - or * 2], [hx - 9.6, hy - 2]], P.brn1); b.poli([[hx - 9, hy - 10], [hx - 13, hy - 8 - or], [hx - 14.6, hy - 1 - or * 2], [hx - 10.6, hy - 3]], P.brn2);
+  b.elipse(hx, hy + 5.6, 7.8, 5.6, crema); b.rect(hx - 1, hy - 11, 2, 6, P.brn4);
+  /* ojos */
+  for (const l of [-1, 1]) { const x = hx + l * 5.8, y = hy - 2.2; if (o.ojos === 'cerrados') { b.rect(x - 2, y + 1, 4, 1, P.ink); b.rect(x - 3, y, 1, 1, P.ink); b.rect(x + 2, y, 1, 1, P.ink); } else if (o.ojos === 'feliz') { b.rect(x - 2, y - 1, 4, 1, P.ink); b.rect(x - 3, y, 1, 2, P.ink); b.rect(x + 2, y, 1, 2, P.ink); } else { b.elipse(x, y, 2.5, 3, P.ink); b.rect(x - 1 + (o.mira || 0), y - 2, 2, 2, P.white); b.rect(x + 1, y + 1, 1, 1, P.brn4); } }
+  /* hocico */
+  b.elipse(hx, hy + 2.6, 3, 2.1, P.ink); b.rect(hx - 1.6, hy + 1.4, 2, 1, P.can1); b.rect(hx - .5, hy + 4.4, 1, 2, P.ink);
+  if (o.boca === 'lengua') { b.rect(hx - 4, hy + 6, 8, 1, P.ink); b.rect(hx - 3, hy + 7, 6, 2, P.red0); b.rect(hx - 2, hy + 7, 4, 4, P.pch1); b.rect(hx - 1, hy + 11, 2, 1, P.pch1); b.rect(hx - .5, hy + 7, 1, 3, P.mag2); }
+  else if (o.boca === 'guau') { b.elipse(hx, hy + 8.6, 4, 3, P.red0); b.rect(hx - 2, hy + 9, 4, 2, P.pch1); }
+  else { b.rect(hx - 3, hy + 6, 2, 1, P.ink); b.rect(hx + 1, hy + 6, 2, 1, P.ink); b.rect(hx - 4, hy + 5, 1, 1, P.ink); b.rect(hx + 3, hy + 5, 1, 1, P.ink); }
+  return b.borde(P.ink);
+}
+/* boletito acostado que el perrito tiene entre las patas. k = cuánto lleva raspado 0..1 */
+function pintaBoletito(t, k = 0) {
+  const w = 34, h = 15, b = new Buf(w + 2, h + 3), [m1, m2, m3] = t.marco; b.rect(1, 2, w, h, m3); b.rect(1, 1, w, h - 1, m1); b.rect(1, 1, w, 1, m2); b.rect(3, 3, w - 4, h - 5, t.panel[0]);
+  for (let i = 0; i < 3; i++) { const x = 8 + i * 9.5, listo = k > (i + .6) / 3; b.disco(x, 8, 3.8, listo ? P.paper : t.cir[0]); if (listo) b.disco(x, 8, 1.8, t.cir[2]); else b.rect(x - 1, 6, 2, 1, t.cir[1]); }
+  return b.borde(P.ink);
+}
+/* montoncito de boletos que esperan turno al lado del perrito */
+function pintaEspera(l) {
+  const b = new Buf(26, 24); l.forEach((t, i) => { const y = 14 - i * 5, x = 2 + (i & 1) * 3, [m1, m2, m3] = t.marco; b.rect(x, y + 1, 19, 8, m3); b.rect(x, y, 19, 7, m1); b.rect(x, y, 19, 1, m2); for (let j = 0; j < 3; j++) b.rect(x + 3 + j * 5, y + 2, 3, 3, t.cir[0]); }); return b.borde(P.ink);
+}
+
+/* --- Radio viejo de la pizzería. on = suena, f = cuadro --- */
+function pintaRadio(on = 0, f = 0) {
+  return icono(36, 32, b => {
+    b.linea(27, 7, 33, on && f & 1 ? 2 : 1, P.st2, 1); b.disco(33, 2, 1.4, P.st3); b.poli([[6, 7], [8, 3], [24, 3], [26, 7], [23, 7], [22, 5], [10, 5], [9, 7]], P.st1);
+    b.rect(2, 7, 32, 22, P.jat2); b.rect(2, 7, 32, 20, P.crim2); b.rect(2, 7, 32, 2, P.or3); b.rect(2, 25, 32, 2, P.crim1); b.rect(4, 10, 28, 14, P.paper); b.rect(4, 22, 28, 2, P.paper2);
+    const r = on && f & 1 ? 6.4 : 5.6; b.disco(11.5, 17, 6.8, P.brn1); b.disco(11.5, 17, r, (x, y) => (x + y) & 1 ? P.neg1 : P.neg3); b.disco(11.5, 17, 2, on ? P.or2 : P.can3);
+    b.rect(20, 12, 11, 5, on ? P.lem : P.slt3); b.rect(20, 12, 11, 1, P.neg3); for (let i = 0; i < 4; i++) b.rect(21 + i * 3, 14, 1, 2, P.brn1); b.rect(on ? 23 + (f % 4) * 2 : 24, 12, 1, 5, P.crim2);
+    b.disco(23, 20.4, 2, P.or2); b.disco(28.6, 20.4, 2, P.or2); b.rect(22, 19, 1, 1, P.lem); b.rect(28, 19, 1, 1, P.lem); b.rect(5, 29, 4, 2, P.ink); b.rect(27, 29, 4, 2, P.ink);
+  });
+}
+/* notita musical */
+const pintaNota = (c, doble) => icono(doble ? 14 : 9, 13, b => { if (doble) { b.rect(4, 1, 8, 2, P[c]); b.rect(4, 1, 1, 8, P[c]); b.rect(11, 1, 1, 7, P[c]); b.elipse(3.4, 9.6, 2.4, 1.9, P[c]); b.elipse(10.4, 8.6, 2.4, 1.9, P[c]); } else { b.rect(5, 1, 1, 9, P[c]); b.rect(6, 2, 2, 2, P[c]); b.elipse(3.8, 10, 2.5, 1.9, P[c]); } });
+
+/* --- Esponja mágica: ocupa el lugar del paste. f = brillo --- */
+function pintaEsponja() {
+  const b = new Buf(46, 36), r = semilla(31); b.poli([[6, 8], [36, 4], [42, 10], [41, 24], [36, 29], [8, 30], [3, 24], [3, 12]], P.pur1);
+  b.poli([[6, 8], [36, 4], [42, 10], [41, 20], [36, 25], [8, 26], [3, 21], [3, 12]], (x, y) => { const k = (y + x * .12 - 6) / 20; return k < .2 ? P.pur4 : k < .42 ? P.ros3 : k < .62 ? P.mag2 : k < .84 ? P.pur3 : P.pur2; });
+  b.linea(7, 8, 35, 5, P.white); for (let i = 0; i < 17; i++) { const x = 6 + r() * 32, y = 10 + r() * 13; b.elipse(x, y, 1 + r() * 1.5, .9 + r(), r() < .5 ? P.pur1 : P.mag1); }
+  for (const [x, y, t] of [[8, 27, 5], [16, 31, 4], [4, 20, 3.2], [23, 31, 3], [35, 29, 4.4], [41, 22, 3.4]]) burbuja(b, x, y, t);
+  for (const [x, y, s] of [[13, 12, 2], [28, 9, 3], [36, 17, 2]]) { b.rect(x - s, y, s * 2 + 1, 1, P.lem); b.rect(x, y - s, 1, s * 2 + 1, P.lem); b.set(x, y, P.white); } return b.borde(P.pel0);
+}
+
+/* --- Estampita de la suerte: el elefantito con su aureola --- */
+function pintaEstampita(k = 1) {
+  const w = Math.round(32 * k), h = Math.round(42 * k), b = new Buf(w, h), q = aEscala(b, k); q.rect(0, 0, 32, 42, P.brn1); q.rect(1, 1, 30, 40, P.yel1); q.rect(1, 1, 30, 1, P.lem); q.rect(3, 3, 26, 36, P.or2);
+  const cx = 16 * k, cy = 17 * k; for (let y = Math.round(4 * k); y < 31 * k; y++) for (let x = Math.round(4 * k); x < 28 * k; x++) b.set(x, y, Math.floor((Math.atan2(y - cy, x - cx) + 7) * 14 / 6.283) & 1 ? P.blu3 : P.blu2);
+  b.disco(cx, cy - 1 * k, 10.5 * k, (x, y, dx, dy, r) => r > .84 ? P.lem : r > .7 ? P.yel1 : P.blu4); const e = pintaElefante(2, .52 * k); b.pega(e, Math.round(cx - e.w / 2), Math.round(cy - e.h / 2 + 1 * k));
+  q.rect(4, 32, 24, 6, P.crim2); q.rect(4, 32, 24, 1, P.or3); if (k >= 1) escribe(b, 'SUERTE', 16, 33, { f: 's', c: P.white, al: 'c' }); else q.rect(8, 34, 16, 2, P.white); return b;
+}
+
+/* --- Título: el diploma de Letras y Literatura, chiquito --- */
+const pintaTitulin = (k = 1) => icono(Math.round(26 * k), Math.round(20 * k), b0 => { const b = aEscala(b0, k); b.rect(1, 1, 24, 18, P.paper); b.rect(1, 16, 24, 3, P.paper2); b0.marco(Math.round(3 * k), Math.round(3 * k), Math.round(20 * k), Math.round(14 * k), P.or2); b.rect(8, 6, 10, 2, P.crim1); b.rect(7, 10, 8, 1, P.sand); b.rect(7, 12, 6, 1, P.sand); b.elipse(18.6, 13, 3, 3, P.crim2); b.rect(17, 15, 1, 3, P.crim1); b.rect(20, 15, 1, 3, P.crim1); });
+/* cuadro colgado en la pared. est: 0 falta, 1 listo para recoger, 2 recogido */
+function pintaTitulo(w, h, est) {
+  const b = new Buf(w, h), m = est === 0 ? ['pel1', 'pel2', 'pel0'] : est === 1 ? ['or2', 'lem', 'brn1'] : ['brn2', 'brn4', 'red0']; b.rect(0, 0, w, h, P.ink); b.rect(1, 1, w - 2, h - 2, P[m[0]]); b.rect(1, 1, w - 2, 1, P[m[1]]); b.rect(1, 1, 1, h - 2, P[m[1]]); b.rect(1, h - 2, w - 2, 1, P[m[2]]); b.rect(w - 2, 1, 1, h - 2, P[m[2]]);
+  b.rect(4, 4, w - 8, h - 8, P.ink); b.rect(5, 5, w - 10, h - 10, est ? P.paper : hex('4a4668')); if (!est) { for (let y = 5; y < h - 5; y++) for (let x = 5; x < w - 5; x++) if ((x + y) % 10 < 1) b.set(x, y, hex('545074')); return b; }
+  b.rect(5, h - 7, w - 10, 2, P.paper2); b.marco(7, 7, w - 14, h - 14, est === 1 ? P.yel1 : P.or2); for (const [x, y] of [[6, 6], [w - 9, 6], [6, h - 9], [w - 9, h - 9]]) b.rect(x, y, 3, 3, P.crim1); return b;
+}
+/* sello de cera con cinta, para lo ya recogido */
+const pintaCera = () => icono(16, 21, b => { b.poli([[4, 10], [7, 10], [6, 20], [3, 17], [1, 19]], P.crim1); b.poli([[9, 10], [12, 10], [15, 19], [13, 17], [10, 20]], P.crim1); b.disco(8, 7.5, 6.6, (x, y, dx, dy, r) => r > .84 ? P.jat2 : Math.hypot(dx + .35, dy + .35) < .5 ? P.or3 : P.crim2); b.rect(5, 7, 2, 2, P.white); b.rect(6, 8, 2, 2, P.white); b.rect(8, 6, 2, 3, P.white); b.rect(9, 5, 2, 2, P.white); });
+
+/* --- Dibujo de cada logro, 26×26 --- */
+const chiquito = (s, n, w = 26, h = 26) => { const b = new Buf(w, h), k = Math.max(s.w / w, s.h / h, 1 / (n || 1)); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = s.get(Math.floor((x + .5 - w / 2) * k + s.w / 2), Math.floor((y + .5 - h / 2) * k + s.h / 2)); if (c >>> 24) b.set(x, y, c); } return b; };
+const ICO_LOGRO = {
+  espuma: () => { const b = icono(26, 26, q => { q.disco(13, 14, 11, P.st3); q.disco(13, 14, 10, P.white); q.disco(13, 14, 7, P.st3); q.disco(13, 14, 6, P.cer); }); for (const [x, y, r] of [[6, 7, 4.4], [13, 4, 3.4], [19, 7, 4], [22, 13, 2.6]]) burbuja(b, x, y, r); return b; },
+  hijo: () => icono(26, 26, b => { b.rect(3, 3, 20, 15, P.grn2); b.rect(3, 3, 20, 2, P.grn3); b.rect(3, 16, 20, 2, P.grn1); b.poli([[6, 18], [13, 18], [6, 24]], P.grn2); b.disco(10, 9, 3, P.white); b.disco(16, 9, 3, P.white); b.poli([[7, 10], [19, 10], [13, 16]], P.white); }),
+  raspa: () => { const b = new Buf(26, 26), t = pintaBoletito(BOLETOS[0], .7); b.pega(chiquito(t, 1, 26, 14), 0, 9); b.pega(chiquito(pintaCora(-.2, 2, 8), 1, 15, 15), 11, 0); return b; },
+  chiripa: () => icono(26, 26, b => { for (const [x, y] of [[9, 8], [17, 8], [9, 16], [17, 16]]) b.disco(x, y, 5, luz3('grn4', 'grn2', 'grn1', .5, .6)); b.linea(13, 13, 17, 24, P.grn1, 2); b.rect(12, 11, 2, 2, P.grn0); }),
+  conta: () => chiquito(pintaServicio('luz'), 1), cora: () => pintaCora(-.12, 4, 12), ele: () => { const b = new Buf(26, 26), e = pintaElefante(2, .6); b.pega(e, (26 - e.w) >> 1, (26 - e.h) >> 1); return b; },
+  cipi: () => { const b = new Buf(26, 26); b.pega(cipi(0).doble(), 0, -2); return b; },
+  critico: () => chiquito(pintaBote(2), 1),
+  estoico: () => icono(26, 26, b => { b.poli([[4, 25], [6, 21], [20, 21], [22, 25]], P.st2); b.rect(9, 17, 8, 5, P.st2); b.elipse(13, 11, 7, 7.6, luz3('white', 'st3', 'st2', .5, .6)); b.poli([[6.6, 13], [19.4, 13], [17, 20], [13, 22.4], [9, 20]], P.st3); b.poli([[13, 14], [19.4, 13], [17, 20], [13, 22.4]], P.st2); for (const x of [8, 14]) { b.rect(x, 9, 4, 1, P.st1); b.rect(x + 1, 11, 2, 1, P.ink); } b.rect(12, 11, 2, 3, P.st1); b.rect(10, 16, 6, 1, P.st1); for (const [x, y] of [[6, 8], [7.4, 5.4], [10, 3.8], [13, 3.2], [16, 3.8], [18.6, 5.4], [20, 8]]) b.disco(x, y, 2.1, P.white); })
+};
+/* --- Dibujo grande de cada ventaja para la tienda, 44×44 --- */
+const centra = (s, w = 44, h = 44) => { const b = new Buf(w, h); b.pega(s, (w - s.w) >> 1, (h - s.h) >> 1); return b; };
+const ICO_VENT = {
+  perrito: () => { const p = pintaPerro({ boca: 'lengua', ojos: 'normal' }), b = new Buf(44, 44); for (let y = 0; y < 44; y++) for (let x = 0; x < 44; x++) b.set(x, y, p.get(x + 9, y)); return b; },
+  esponja: () => centra(pintaEsponja()), estampita: () => centra(pintaEstampita(1)), radio: () => centra(pintaRadio(1, 1)), compa: () => { const b = new Buf(44, 44), t = pintaDorado(26, 36); b.pega(t, 9, 4); return b; }
+};
+/* boletito dorado con brillo */
+function pintaDorado(w = 26, h = 36) {
+  const b = new Buf(w, h); b.rect(0, 0, w, h, P.brn1); b.rect(1, 1, w - 2, h - 2, P.yel1); b.rect(1, 1, w - 2, 2, P.white); b.rect(1, h - 3, w - 2, 2, P.or2); b.rect(3, 4, w - 6, Math.round(h * .4), P.lem); for (let y = 4; y < 4 + Math.round(h * .4); y++) for (let x = 3; x < w - 3; x++) if ((x + y) % 7 < 2) b.set(x, y, P.white);
+  const cx = w >> 1, e = CHISPA[2]; b.pega(e, cx - (e.w >> 1), 4 + Math.round(h * .2) - (e.h >> 1)); for (let i = 0; i < 3; i++) b.disco(cx + (i - 1) * (w * .27), h * .66, w * .11, P.or1); b.rect(5, h - 8, w - 10, 3, P.brn2); return b.borde(P.ink);
+}
+/* --- El compa: Chepe que se asoma con un boleto dorado --- */
+function pintaCompa(boca = 'sonrisa', alto = 0) {
+  const b = new Buf(84, 76); titChepe(b, 50, 118, 1.02, posa({ boca, mira: -.6, ceja: 1.2 })); const x = 12, y = 26 - alto; b.capsula(30, 66, 22, y + 30, 5, P.blu2, P.blu1); b.pega(pintaDorado(24, 32), x - 6, y - 8); b.elipse(x + 9, y + 25, 5.4, 4, P.pi2); b.elipse(x + 8, y + 24, 4, 2.6, P.pi1); for (const q of [0, 1, 2]) b.rect(x + 4 + q * 3, y + 23, 1, 4, P.pi3); return b.borde(P.ink);
+}
 </script>
 <script>
 /* ============================================================
@@ -1353,6 +1471,8 @@ const Son = {
   /* la historia */
   fanfarria() { [[523, 0], [523, .14], [523, .28], [659, .42], [784, .6], [659, .74], [784, .88], [1047, 1.02]].forEach(([f, t]) => { this.nota(f, t, .2, 'square', .07); this.nota(f / 2, t, .2, 'triangle', .1); }); },
   cipi() { [784, 1047, 880, 1319].forEach((f, i) => { this.nota(f, i * .09, .11, 'triangle', .14); this.nota(f * 2, i * .09 + .02, .06, 'square', .025); }); },
+  /* Gaudeamus igitur, el himno viejo de las universidades. n = 0 entero; si no, sube con cada título */
+  titulo(n) { const l = n ? [[1047, 0], [784, .13], [784, .26], [1047, .39]] : [[1047, 0], [784, .2], [784, .4], [1047, .6], [880, .8], [880, 1], [880, 1.2]], k = Math.pow(2, Math.min(n || 0, 10) / 24); l.forEach(([f, t]) => { this.nota(f * k, t, .24, 'triangle', .13); this.nota(f * k / 2, t, .24, 'square', .03); }); },
   salto() { this.nota(320, 0, .24, 'square', .14, 980); },
   graznido() { for (const t of [0, .17]) { this.nota(900, t, .13, 'sawtooth', .06, 520); this.golpe(1900, t, .12, .1, 3); } },
   paso(n) { this.golpe(n & 1 ? 420 : 340, 0, .07, .5, 1.2); },
@@ -1391,13 +1511,23 @@ const RITMOS = [[0, 3, 4, 6, 10], [2, 3, 4, 7, 8], [0, 2, 3, 6, 8, 11], [4, 6, 7
 /* acompañamiento: [corchea, qué voces, fuerza] */
 const TECLAS = [[[0, [0, 1, 2, 3], 1], [5, [1, 3], .55]], [[0, [0, 2], .9], [2, [1], .6], [3, [3], .65], [5, [2], .55], [6, [1], .5]], [[0, [0, 1, 2, 3], .95], [3, [2, 3], .5], [6, [1, 2], .5]], [[0, [0, 1, 2, 3], 1]]];
 
+/* --- La cumbia del radio: guacharaca, bajo, tambor y acordeón. Melodía propia, en la menor --- */
+const NEGRA_C = 60 / 95;
+/* cada compás: acorde (bajo, tercera, quinta), voces del acordeón y melodía [corchea, nota, cuánto dura] */
+const CUMBIA = [
+  [[45, 48, 52], [57, 60, 64], [[0, 76, 1], [1, 72, 1], [2, 69, 1], [3, 72, 1], [4, 76, 2], [6, 74, 1], [7, 72, 1]]], [[38, 41, 45], [57, 62, 65], [[0, 74, 1], [1, 77, 1], [2, 74, 1], [3, 69, 1], [4, 74, 3]]],
+  [[40, 44, 47], [56, 59, 62], [[0, 71, 1], [1, 74, 1], [2, 71, 1], [3, 68, 1], [4, 71, 2], [6, 72, 1], [7, 74, 1]]], [[45, 48, 52], [57, 60, 64], [[0, 76, 1], [1, 72, 1], [2, 69, 3], [6, 76, .5], [6.5, 77, .5], [7, 76, 1]]],
+  [[41, 45, 48], [57, 60, 65], [[0, 77, 1.5], [1.5, 76, .5], [2, 72, 1], [3, 69, 1], [4, 72, 2], [6, 74, 1], [7, 76, 1]]], [[36, 40, 43], [55, 60, 64], [[0, 79, 1.5], [1.5, 76, .5], [2, 72, 1], [3, 67, 1], [4, 72, 2], [6, 71, 1], [7, 72, 1]]],
+  [[40, 44, 47], [56, 59, 62], [[0, 74, 1], [1, 71, 1], [2, 68, 1], [3, 71, 1], [4, 74, 1], [5, 76, 1], [6, 77, 1], [7, 80, 1]]], [[45, 48, 52], [57, 60, 64], [[0, 81, 2], [2, 76, 1], [3, 72, 1], [4, 69, 3]]]
+];
+
 const Mus = {
-  on: true, bus: null, suena: false, t: 0, n: 0, paso: 0, vuelta: null, tono: 0, sigTono: 0, motivo: null, p: 74, nota: null,
+  on: true, bus: null, modo: '', suena: false, t: 0, n: 0, paso: 0, vuelta: null, tono: 0, sigTono: 0, motivo: null, p: 74, nota: null,
   hz: m => 440 * Math.pow(2, (m - 69) / 12),
   monta() {
     const c = this.cx = Son.c, f = (t, x) => { const q = c.createBiquadFilter(); q.type = t; q.frequency.value = x; return q; }, onda = l => c.createPeriodicWave(new Float32Array(l.length), new Float32Array(l), { disableNormalization: true });
     this.bus = c.createGain(); this.bus.gain.value = 0; const suave = f('lowpass', 4200), piso = f('highpass', 70); this.bus.connect(suave); suave.connect(piso); piso.connect(Son.sal);
-    this.tecla = onda([0, 1, .3, .11, .05, .02]); this.grave = onda([0, 1, .42, .16, .05]); this.colcha = f('lowpass', 820); this.colcha.connect(this.bus);
+    this.fole = onda([0, 1, .55, .42, .3, .2, .13, .09, .06]); this.tecla = onda([0, 1, .3, .11, .05, .02]); this.grave = onda([0, 1, .42, .16, .05]); this.colcha = f('lowpass', 820); this.colcha.connect(this.bus);
     /* eco que se va apagando y un poco de sala */
     const d = this.eco = c.createDelay(1.5), v = c.createGain(), l = f('lowpass', 1500); d.delayTime.value = NEGRA * .75; v.gain.value = .3; d.connect(l); l.connect(v); v.connect(d); l.connect(this.bus);
     try { const r = c.sampleRate, n = Math.floor(r * 1.7), b = c.createBuffer(1, n, r), x = b.getChannelData(0); let y = 0; for (let i = 0; i < n; i++) { y += ((Math.random() * 2 - 1) - y) * .32; x[i] = y * Math.pow(1 - i / n, 2.6) * Math.min(1, i / 300); } const s = this.sala = c.createConvolver(); s.buffer = b; const g = c.createGain(); g.gain.value = .5; s.connect(g); g.connect(this.bus); } catch (e) { this.sala = null; }
@@ -1439,13 +1569,27 @@ const Mus = {
     if (!(i & 1) && Math.random() < this.densa) { const s = i === 2 && this.sigTono !== this.tono; this.frase([ac, ACORDES[s ? 'V' : this.vuelta[i + 1]]], t, [this.tono, s ? this.sigTono : this.tono]); }
     this.t += COMPAS; this.n++;
   },
+  /* cambia de música: la de antes se apaga y la otra arranca limpia */
+  pone(m) { if (this.modo === m) return; this.modo = m; if (this.bus && Son.c && this.cx === Son.c) { const v = this.bus, x = Son.c.currentTime; v.gain.cancelScheduledValues(x); v.gain.setTargetAtTime(0, x, .07); setTimeout(() => { try { v.disconnect(); } catch (e) { /* ya no estaba */ } }, 900); } this.bus = null; this.suena = false; },
+  /* acordeón: la nota se sostiene mientras se estira el fuelle */
+  fuelle(m, t, d, v) { const c = Son.c, g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.setValueAtTime(v * .82, t + Math.max(.03, d - .05)); g.gain.linearRampToValueAtTime(0, t + d); g.connect(this.bus); this.envia(g, this.sala, .16); for (const z of [-7, 7]) { const o = c.createOscillator(); o.setPeriodicWave(this.fole); o.frequency.value = this.hz(m); o.detune.value = z; o.connect(g); o.start(t); o.stop(t + d + .02); } if (this.nota) this.nota(m, t, d, v); },
+  parche(f, t, d, v) { const c = Son.c, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + .05); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(v * .001, t + d); o.connect(g); g.connect(this.bus); this.envia(g, this.sala, .2); o.start(t); o.stop(t + d + .02); },
+  guacha(t, d, v) { const c = Son.c, s = c.createBufferSource(), x = c.createBiquadFilter(), g = c.createGain(); s.buffer = Son.ruido; x.type = 'bandpass'; x.frequency.value = 3600; x.Q.value = 1.1; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(v * .01, t + d); s.connect(x); x.connect(g); g.connect(this.bus); s.start(t, Math.random() * .5, d + .05); },
+  compasCumbia() {
+    const t = this.t, q = NEGRA_C, k8 = q / 2, [b, voces, mel] = CUMBIA[this.n % CUMBIA.length];
+    for (let i = 0; i < 4; i++) { this.guacha(t + i * q, .15, .2); this.guacha(t + (i + .5) * q, .06, .12); this.guacha(t + (i + .75) * q, .07, .15); }
+    for (const h of [0, 4]) { this.bajo(b[0], t + h * k8, .62, .15); this.bajo(b[1], t + (h + 2) * k8, .3, .13); this.bajo(b[2], t + (h + 3) * k8, .3, .13); this.parche(110, t + (h + 2) * k8, .24, .16); this.parche(230, t + (h + 3) * k8, .16, .12); this.parche(275, t + (h + 3.5) * k8, .12, .08); }
+    for (const h of [1, 3, 5, 7]) for (const m of voces) this.fuelle(m, t + h * k8, .11, .0072);
+    for (const [h, m, d] of mel) { this.fuelle(m, t + h * k8, d * k8 * .92, .0155); const z = voces.map(x => x + 12).filter(x => x < m - 2).pop(); if (z) this.fuelle(z, t + h * k8, d * k8 * .92, .0068); }
+    this.t += q * 4; this.n++;
+  },
   /* se llama en cada cuadro del juego */
   late(lugar) {
     const c = Son.c; if (!c || c.state !== 'running') return; if (!this.on || !Son.on) { if (this.suena) this.calla(); return; }
     try {
       if (!this.bus || this.cx !== c) this.monta(); const x = c.currentTime;
-      if (!this.suena) { this.suena = true; this.t = x + .3; this.n = 0; this.bus.gain.cancelScheduledValues(x); this.bus.gain.setTargetAtTime(VOL_MUS, x, 1.1); } else if (this.t < x - .05) this.t = x + .12;
-      if (this.t - x < 1.1) this.compas(lugar);
+      if (!this.suena) { this.suena = true; const cu = this.modo === 'cumbia'; this.t = x + (cu ? .12 : .3); this.n = 0; this.bus.gain.cancelScheduledValues(x); this.bus.gain.setTargetAtTime(VOL_MUS, x, cu ? .04 : 1.1); } else if (this.t < x - .05) this.t = x + .12;
+      if (this.t - x < 1.1) this.modo === 'cumbia' ? this.compasCumbia() : this.compas(lugar);
     } catch (e) { this.on = false; }
   },
   calla() { this.suena = false; if (this.bus && this.cx === Son.c) { const x = Son.c.currentTime; this.bus.gain.cancelScheduledValues(x); this.bus.gain.setTargetAtTime(0, x, .12); } },
@@ -1834,7 +1978,7 @@ const finMomento = q => Math.max(q.dur, ...q.textos.map(x => x.t + (x.narra || x
 const cabezaDe = { vos: (m, q) => [q.fondo === 'calle' ? enCalle(m, 0).x : q.fondo === 'casa' ? lugarVos(m) : q.fondo === 'jat' ? vosJat(m) : m.cx, m.suelo - 122 * m.u], mama: m => [lugarMama(m), m.suelo - 108 * m.u], lobo: m => [lugarLobo(m), m.suelo - 137 * m.u] };
 
 function pintaMomento(g, i, t, m) {
-  const q = HISTORIA[i], f = fondoCine(q.fondo, m), fin = t >= finMomento(q); let cam = 0, tiembla = 0;
+  const q = typeof i === 'object' ? i : HISTORIA[i], f = fondoCine(q.fondo, m), fin = t >= finMomento(q); let cam = 0, tiembla = 0;
   if (q.fondo === 'calle') { cam = camaraCalle(m, i, t); if (i >= 4 && i <= 8 && t > T_NO) tiembla = Math.max(0, 1 - (t - T_NO) * 5) * 5; }
   if (Cine.lugar !== q.fondo) { Cine.lugar = q.fondo; Cine.fl = {}; }
   if (q.fondo === 'jat' && i === HISTORIA.length - 6 && t > .4 && t < 1.55) tiembla = 2;
@@ -1896,6 +2040,12 @@ const DECIR = {
   pobre: ['Sin pisto. Los platos te extrañaban.', 'Volvé a los platos. Ellos sí pagan.'],
   lleno: ['Ya no caben más boletos. Raspá esos primero.', 'La pila ya se ladea. Raspá unos cuantos.'],
   tiroPremio: ['Un zopilote sacó ese boleto de la basura. Se fue contento.', 'Ese llevaba algo en el bono. Mejor no lo pensés.', 'El basurero se siente con suerte. Revisá el bono la próxima.'],
+  menos: ['Es un premio. Técnicamente.', 'Ganaste menos de lo que costó. Eso ya es economía.', 'Peor es nada. Y nada también sale.'],
+  perro: ['Mueve la cola. Es lo más cerca que has estado de una editorial.', 'No tiene dueño. Vos tampoco tenés jefe fijo.', 'Dale un boleto. Los libros se los come.'], perroLleno: ['Tiene las patas llenas. Esperá a que termine.', 'No le caben más boletos en las patas.'],
+  perroRaspa: ['Está concentrado. No lo distraigás.', 'Raspa parejito. Mejor que vos.'],
+  cumbia: ['¡Suena tu cumbia! Las manos van solas.', 'La cumbia de la pizzería. Hasta los platos bailan.', 'Subile. Con esta se lava y se raspa mejor.'], radio: ['Está en comerciales. Ya va a sonar la buena.', 'El locutor habla y habla. La cumbia ya viene.'], radioOn: ['Esa es. No le cambiés.'],
+  estampita: ['El elefantito con aureola. Ya andaba con suerte antes de empezar.', 'No es de ningún santo. Por eso te hace caso.'],
+  compa: ['¡Ey, Lic! Este viene bendecido.', 'Me lo gané en una rifa. Es tuyo.', 'Este brilla. Por algo será.', 'No preguntés de dónde salió.', 'Raspalo vos. A mí me da nervios.'],
   crudo: ['Ni lo raspaste. Eso sí es tirar el pisto.', 'Lo tiraste nuevo. El vendedor lloró de emoción.'],
   bote: ['Basurero. Aquí terminan los sueños de tres figuras.', 'Arrastrá aquí el boleto que ya no trae nada.', 'Hay más papel que en tu tesis.'],
   cerrado: ['El vendedor suelta ese cuando te agarre confianza.'],
@@ -1919,6 +2069,14 @@ const TARJETA_RECIBO = {
   luz: ['«Catorce días de vencido. Uno por cada verso de tu soneto.»', 'Al pagarla, los platos pagan más.'], agua: ['«Llevo tres días bañándome con guacal.»', 'Al pagarla, los platos salen más rápido.'],
   renta: ['«Don Toño dice que la poesía no es moneda.»', 'Al pagarla, caben más boletos en la mesa.'], comida: ['«En la refri solo hay hielo y un limón.»', 'Al pagarla, el vicio sube más despacio.']
 };
+/* de la segunda partida en adelante todo es más corto: ya se conocen */
+const CHARLA_REGALO2 = [['Chepe', '¿Otro título, Lic?'], ['Vos', 'Posgrado. En lo mismo.'], ['Chepe', 'Tomá, para la matrícula.']];
+const CHARLA_GANASTE2 = [['Vos', 'Cinco dólares. Otra vez.'], ['Chepe', 'Ya ni me sorprendo.']];
+const CHARLA_LUZ2 = [['Mamá', 'Mijo, cortaron la luz.', 'recta'], ['Vos', '¿Otra vez?'], ['Mamá', 'Otra vez.', 'recta']];
+const CHARLA_RECIBO2 = {
+  luz: [['Mamá', 'Volvió la luz. Ese cuarto sigue igual.']], agua: [['Mamá', 'Ya cae agua. Sigue la renta, como siempre.']],
+  renta: [['Mamá', 'Don Toño te manda saludos. Y el recibo de la comida.']], comida: [['Mamá', '¿Y este título para qué sirve?'], ['Vos', 'Para tapar la humedad de la pared.']]
+};
 /* mensajes al celular. si = lo que pasa al contestar, no = al ignorar */
 const MENSAJES = [
   ['Mamá', '¿Ya comiste?', 'Le dijiste que sí. Pupusas de oro no cuentan.', 'Visto a las 11:48. Mamá sabe.'],
@@ -1926,10 +2084,10 @@ const MENSAJES = [
   ['Chepe', 'El boleto era un regalo, no una carrera.', 'Le contestaste con una cita de Séneca. Funcionó un poco.', 'Lo dejaste en visto. Como a la tesis.'],
   ['Mamá', 'La hija de la niña Chayo ya es doctora.', 'Le mandaste un corazón. Te mandó un folleto de medicina.', 'Igual te va a contar el domingo.'],
   ['Lobo', 'Los platos no se lavan solos. ¿O sí? Avisame.', 'Le explicaste que no. Quedó triste.', 'Se oye un aullido a lo lejos.'],
-  ['Chepe', '¿Salimos hoy? Sin boletos.', 'Fueron por una minuta. Nadie raspó nada.', 'Dijiste que estabas leyendo. Estabas leyendo premios.'],
   ['Mamá', 'Soñé que ganabas la lotería. Me despertó el recibo de la luz.', 'Se rieron los dos. Ella, menos.', 'El recibo tampoco recibió respuesta.'],
-  ['Lobo', 'Yo también tuve un sueño. Se llamaba Maestría.', 'Aullaron un rato. Ayuda.', 'La mascota se siente ignorada.'],
   ['Mamá', 'Todavía hay cupo en administración de empresas.', 'Le prometiste pensarlo. Lo pensaste dos segundos.', 'Apagaste la pantalla. El cupo sigue ahí.'],
+  ['Chepe', '¿Salimos hoy? Sin boletos.', 'Fueron por una minuta. Nadie raspó nada.', 'Dijiste que estabas leyendo. Estabas leyendo premios.'],
+  ['Lobo', 'Yo también tuve un sueño. Se llamaba Maestría.', 'Aullaron un rato. Ayuda.', 'La mascota se siente ignorada.'],
   ['Chepe', 'Contame un libro, como antes.', 'Le contaste El jugador. Ya casi lo terminás.', 'El libro sigue en la página nueve.']
 ];
 const RECAIDA = ['Tu mano compró sola. Vos solo mirabas.', 'Recaída. El vendedor ni preguntó cuál.', 'Cerraste los ojos y ya tenías el boleto en la mano.'];
@@ -1943,14 +2101,14 @@ const pagoPlato = () => E.rec > 0 ? 75 : 50; /* dos coras por plato; tres cuando
 const PLATOS_PARA_REGALO = 4;    /* cuándo llega Chepe con el boleto */
 const PREMIO_REGALO = 500;       /* lo que sale en ese primer boleto */
 const SECO_MAX = 3;              /* tras tantos boletos sin nada, el siguiente siempre trae algo */
-const CONSUELO = [.7, .25, .05]; /* qué trae: casi siempre el premio menor, a veces el segundo o el tercero */
+const CONSUELO = [0, .3, .3, .2, .15, .05]; /* qué trae: alguno de los premios menores, nunca el más chiquito */
 /* FASE 1: cuatro niveles de cora y cuatro de suerte.
    cora: costo, radio en pixeles, fuerza, nombre. En el 4 un boleto se raspa en un par de pasadas */
 const CORAS = [[0, 6, 1, 'gastada'], [250, 7.4, 1.75, 'con filo'], [600, 9, 2.8, 'de plata'], [1500, 11, 4.6, 'de oro']];
-/* elefantito: costo de cada nivel. SUERTE_MAS son los puntos que agrega con los cuatro niveles a cada premio, del menor al mayor:
+/* elefantito: costo de cada nivel. SUERTE_MAS son los puntos que agrega con los cuatro niveles a cada premio, del menor al mayor. Se reparte entre varios para que no salga siempre el mismo:
    ayuda a que salgan más seguido los premios menores; los grandes casi no cambian con él.
    En pantalla nunca se dicen estos números: la suerte es un misterio */
-const ELES = [300, 600, 1500, 4000], SUERTE_MAS = [15, 1.3, .26], SUERTE_VICIO = .4;
+const ELES = [300, 600, 1500, 4000], SUERTE_MAS = [4.47, 4.14, 3.97, 2.32, 1.66], SUERTE_VICIO = .4;
 const VICIO = { boleto: [4, 4, 5], plato: 8, rato: .1, si: 14, no: 6, avisos: [40, 60, 80], tope: 100 };
 /* FASE 1: lo que hay que pagarle a mamá, en orden. Se paga por abonos y cada recibo deja una ventaja */
 const RECIBOS = [
@@ -1964,7 +2122,9 @@ const CIPIS = { pupusa: [3, 12, 28, 52, 90], izote: [2, 6, 13, 24, 40], volcan: 
 const nivelCat = id => CIPIS[id].filter(n => (E.cat[id] || 0) >= n).length;
 const COSTO_TITULO = 500, EMPENO = 300;
 const CLAVE = 'licenciado-raspaditos-v2', CLAVE_VIEJA = 'licenciado-raspaditos-v1';
-const partidaNueva = () => ({ v: 3, paso: 0, din: 0, platos: 0, bol: 0, gasto: 0, gano: 0, mejor: 0, nada: 0, seco: 0, ult: 'pupusa', son: true, mus: true, act: null, restos: [], cora: 1, ele: 0, vicio: 0, titulo: true, pide: false, msj: 0, reca: 0, sabe: {}, mama: false, rec: 0, abo: 0, mazo: [], cat: {}, basu: 0 });
+const partidaNueva = () => ({ v: 3, paso: 0, din: 0, platos: 0, bol: 0, gasto: 0, gano: 0, mejor: 0, nada: 0, seco: 0, ult: 'pupusa', son: true, mus: true, act: null, restos: [], cora: 1, ele: 0, vicio: 0, titulo: true, pide: false, msj: 0, reca: 0, sabe: {}, mama: false, rec: 0, abo: 0, mazo: [], cat: {}, basu: 0,
+  /* prestigios: número de partida, títulos sin gastar, ventajas y logros (1 = listo, 2 = recogido) con sus cuentas */
+  vuelta: 1, pre: 0, vent: {}, log: {}, cm: 0, tir: 0, gr: 0, va: 0, per: { c: [], k: 0 } });
 /* empezar de cero sin perder los ajustes de sonido */
 const deCero = e => Object.assign(partidaNueva(), { son: e.son !== false, mus: e.mus !== false });
 /* paso: 0 historia · 1 lavando · 2 boleto regalado · 3 juego libre */
@@ -1976,7 +2136,9 @@ const trae = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e
 function convierte(s) { const n = k => Math.max(0, Math.round((+s[k] || 0))), c = k => n(k) * 100; return Object.assign(partidaNueva(), { paso: s.paso >= 3 ? 3 : s.paso ? 1 : 0, din: c('din'), platos: n('platos'), bol: n('bol'), gasto: c('gasto'), gano: c('gano'), mejor: c('mejor'), nada: n('nada'), cat: { pupusa: Math.min(n('bol'), 25) }, son: s.son !== false, restos: Array.isArray(s.restos) ? s.restos.filter(x => x >= 0 && x < 3).slice(-26) : [] }); }
 /* antes había diez niveles: los que ya se tenían se conservan, hasta el cuarto */
 function cargar(s) { if (!s || s.v !== 2 && s.v !== 3) return null; const e = Object.assign(partidaNueva(), s, { v: 3 }); e.cora = lim(Math.round(e.cora) || 1, 1, CORAS.length); e.ele = lim(Math.round(e.ele) || 0, 0, ELES.length);
-  e.rec = lim(Math.round(e.rec) || 0, 0, RECIBOS.length); e.abo = lim(Math.round(e.abo) || 0, 0, 9); e.mazo = Array.isArray(e.mazo) ? e.mazo.filter(id => BOLETOS.some(b => b.id === id)).slice(0, 20) : [];
+  e.rec = lim(Math.round(e.rec) || 0, 0, RECIBOS.length); e.abo = lim(Math.round(e.abo) || 0, 0, 9); e.mazo = Array.isArray(e.mazo) ? e.mazo.filter(id => boletoPor(id)).slice(0, 21) : [];
+  const N = (v, a, b) => lim(Math.round(+v) || 0, a, b), ob = v => v && typeof v === 'object' ? v : {}, vt = ob(e.vent), lg = ob(e.log), pe = ob(e.per); e.vuelta = N(e.vuelta, 1, 9999); e.pre = N(e.pre, 0, 99999); e.cm = N(e.cm, 0, 1e6); e.gr = s.gr === undefined ? +(e.mejor >= 25000) : e.gr ? 1 : 0; e.va = N(e.va, 0, 2); e.tir = s.tir === undefined ? N(ob(s.sabe).tb, 0, 1e6) : N(e.tir, 0, 1e6);
+  e.vent = {}; for (const v of VENTAJAS) e.vent[v.id] = N(vt[v.id], 0, v.costo.length); e.log = {}; for (const l of LOGROS) if (lg[l.id]) e.log[l.id] = N(lg[l.id], 1, 2); e.per = { c: (Array.isArray(pe.c) ? pe.c : []).filter(id => boletoPor(id)).slice(0, 8), k: Math.max(0, +pe.k || 0) };
   /* quien ya venía jugando arranca con los boletos que había abierto */
   if (!s.cat || typeof s.cat !== 'object') e.cat = { pupusa: Math.min(+s.bol || 0, 25) }; return e; }
 
@@ -2022,10 +2184,15 @@ function acomodar() {
   l.tablero = { x: an ? ox : dx + Math.floor((dw - tw) / 2), y, w: tw, h: tbh, paso, mw, mh }; l.cora = { x: l.sitio.x + bw - (an ? 14 : 23), y: l.sitio.y + bh - (an ? 6 : 10) };
   const bote = (x, y) => l.deco.push({ n: 'bote', x, y, w: 50, h: 56 });
   if (an) { let x = l.tablero.x + tw + 10, e = W - 6 - x; if (e >= 50) { bote(x, y + 1); x += 60; e -= 60; } for (const [n, w, h, d] of [['diploma', 96, 68, -2], ['taza', 66, 58, 2], ['semita', 62, 50, 6]]) if (e >= w) { l.deco.push({ n, x, y: y + d, w, h }); x += w + 10; e -= w + 10; } }
-  else { const yb = y + tbh + 6, e = y1 - 6 - yb; const h = l.hueco; if (e >= 62) { const v = Math.round(yb + (e - 68) / 2); l.deco.push({ n: 'diploma', x: dx + 6, y: v, w: 96, h: 68 }); if (dw >= 166) { bote(dx + 112, v + 6); if (h) l.deco.push({ n: 'taza', x: h.x - 33, y: h.y - 4, w: 66, h: 58 }); } else if (h) bote(h.x - 25, h.y - 3); } else if (h) bote(h.x - 25, h.y - 3); }
+  else {
+    const yb = y + tbh + 6, e = y1 - 6 - yb, h = l.hueco, can = V('perrito') > 0, dip = e >= 62; if (dip) l.deco.push({ n: 'diploma', x: dx + 6, y: Math.round(yb + (e - 68) / 2), w: 96, h: 68 }); const junto = dip && dw >= 166; if (junto) bote(dx + 112, Math.round(yb + (e - 68) / 2) + 6);
+    if (h) { if (can) l.perro = { x: h.x - 32, y: Math.min(h.y - 7, y1 - 58), w: 64, h: 60 }; else if (junto) l.deco.push({ n: 'taza', x: h.x - 33, y: h.y - 4, w: 66, h: 58 }); else bote(h.x - 25, h.y - 3); } else if (can) l.perro = { x: -2, y: H - 57, w: 62, h: 60, abajo: 1 };
+  }
+  /* en la compu, el perrito se sienta en la esquina de la mesa */
+  if (an && V('perrito')) l.perro = { x: 0, y: y1 - 50, w: 64, h: 60 };
   l.recibo = an ? { x: W - 74 - Math.min(196, W - 366), y: 3, w: Math.min(196, W - 366), h: hud - 7 } : { x: W - 53, y: H - 38, w: 50, h: 37 };
   /* dónde caen los boletos perdidos: cualquier rincón libre */
-  const ob = [[l.huacal.x - R, l.huacal.y - R, R * 2, R * 2], [l.sucios.x - R_PLATO, l.sucios.y - R_PLATO, D, D + 26], [l.limpios.x - R_PLATO - 4, l.limpios.y - R_PLATO, D + 8, D + 26], [l.sitio.x, l.sitio.y, bw, bh], [l.caja.x, l.caja.y, l.caja.w, l.caja.h], [l.tablero.x, l.tablero.y, tw, tbh], [izq, y0, cw, tela.h], ...l.deco.map(d => [d.x, d.y, d.w, d.h])];
+  const ob = [[l.huacal.x - R, l.huacal.y - R, R * 2, R * 2], [l.sucios.x - R_PLATO, l.sucios.y - R_PLATO, D, D + 26], [l.limpios.x - R_PLATO - 4, l.limpios.y - R_PLATO, D + 8, D + 26], [l.sitio.x, l.sitio.y, bw, bh], [l.caja.x, l.caja.y, l.caja.w, l.caja.h], [l.tablero.x, l.tablero.y, tw, tbh], [izq, y0, cw, tela.h], ...l.deco.map(d => [d.x, d.y, d.w, d.h]), ...(l.perro ? [[l.perro.x, l.perro.y, l.perro.w, l.perro.h]] : [])];
   l.basura = []; const r = semilla(W * 7 + H); for (let i = 0; i < 1500 && l.basura.length < 26; i++) { const x = 8 + r() * (W - 16), v = y0 + 18 + r() * (tela.h - 32); if (x < izq && r() < .6) continue; if (ob.every(([a, b, c, d]) => x < a - 8 || v < b - 8 || x > a + c + 8 || v > b + d + 8) && l.basura.every(q => Math.hypot(q.x - x, q.y - v) > 14)) l.basura.push({ x, y: v }); }
   return l;
 }
@@ -2048,10 +2215,10 @@ const nuevoPlato = () => { const m = pintaMugre(); let tot = 0; for (const v of 
 const cola = [], Lav = { plato: null, k: 1, sale: null, limpios: 0, seva: 0, tocado: false, seg: 0 };
 function llenaCola() { while (cola.length < 3) cola.push(nuevoPlato()); }
 /* con vicio alto el paste agarra un poco menos. Pasado un segundo la mugre va cediendo */
-const fuerzaPaste = () => FUERZA_PASTE * (E.rec > 1 ? 1.35 : 1) * (1 - .15 * E.vicio / 100) * (1 + Math.max(0, Lav.seg - 1.1) * 1.2);
+const fuerzaPaste = () => FUERZA_PASTE * esponja() * turbo() * (E.rec > 1 ? 1.35 : 1) * (1 - .15 * E.vicio / 100) * (1 + Math.max(0, Lav.seg - 1.1) * 1.2);
 /* un toque del paste en (x,y), coordenadas del plato. La mugre se va aclarando por capas */
 function tallar(p, x, y, fuerza) {
-  const N = R_PLATO * 2, img = p.col, [a, b] = PASTE_R; let hubo = 0;
+  const N = R_PLATO * 2, img = p.col, a = PASTE_R[0] + V('esponja') * 1.4, b = PASTE_R[1] + V('esponja') * 1.4; let hubo = 0;
   for (let j = Math.floor(y - b); j <= y + b; j++) for (let i = Math.floor(x - a); i <= x + a; i++) {
     if (i < 0 || j < 0 || i >= N || j >= N) continue; const dx = (i + .5 - x) / a, dy = (j + .5 - y) / b, e = dx * dx + dy * dy; if (e > 1) continue;
     const q = j * N + i, h = p.hp[q]; if (!h) continue; const f = Math.min(h, Math.round(fuerza * (1 - e * .5))); p.hp[q] = h - f; p.resta -= f; hubo += f;
@@ -2090,17 +2257,17 @@ function lavarSolo(dt, vel = 900) { if (!Lav.plato || Lav.k < 1) return; const n
    ============================================================ */
 let B = null;
 /* suerte total: el elefantito, de 0 a 1, más lo que empuja el vicio */
-const suerte = (ele = E.ele, v = E.vicio) => ele / ELES.length + SUERTE_VICIO * v / 100;
-const oportunidad = (t, i, s) => t.premios[i][1] + (SUERTE_MAS[i] || 0) * s;
+const suerte = (ele = E.ele, v = E.vicio) => ele / ELES.length + SUERTE_VICIO * v / 100 + (V('estampita') ? ESTAMPITA[V('estampita') - 1] : 0);
+const oportunidad = (t, i, s) => t.premios[i][1] + (t.oro ? 0 : (SUERTE_MAS[i] || 0) * s);
 /* decide el resultado y arma las figuras que lo muestran */
 function sorteo(t, fijo) {
-  let total = fijo || 0; if (!fijo) { const s = suerte(); let r = Math.random() * 100; for (let i = t.premios.length - 1; i >= 0; i--) { const p = oportunidad(t, i, s); if (r < p) { total = t.premios[i][0]; break; } r -= p; } if (!total && E.seco >= SECO_MAX) { const c = Math.random(); total = t.premios[c < CONSUELO[0] ? 0 : c < CONSUELO[0] + CONSUELO[1] ? 1 : 2][0]; } }
+  let total = fijo || 0; if (!fijo) { const s = suerte(); let r = Math.random() * 100; for (let i = t.premios.length - 1; i >= 0; i--) { const p = oportunidad(t, i, s); if (r < p) { total = t.premios[i][0]; break; } r -= p; } if (!total && t.oro) total = t.premios[0][0]; if (!total && E.seco >= SECO_MAX) { let c = Math.random(), i = 0; while (i < CONSUELO.length - 1 && c >= CONSUELO[i]) c -= CONSUELO[i++]; total = t.premios[i][0]; } }
   const montos = t.premios.map(p => p[0]); let juego = 0, bono = 0;
   if (fijo) juego = fijo; else if (total) { const pares = montos.filter(a => montos.includes(total - a)); if (pares.length && Math.random() < .35) { juego = elegir(pares); bono = total - juego; } else if (Math.random() < .7) juego = total; else bono = total; }
   const s = [0, 1, 2, 3, 4, 5]; for (let i = 5; i; i--) { const j = azar(i + 1); [s[i], s[j]] = [s[j], s[i]]; }
   /* al perder, casi siempre salen dos iguales y la tercera no */
   const figs = juego ? [s[0], s[0], s[0]] : Math.random() < .62 ? elegir([[s[0], s[0], s[1]], [s[0], s[0], s[1]], [s[0], s[1], s[0]], [s[1], s[0], s[0]]]) : [s[0], s[1], s[2]];
-  return { total, juego, bono, figs, muestra: juego || elegir(montos.slice(1)), nada: elegir(['NADA', 'CASI', 'OTRO DÍA', 'NI MODO']) };
+  return { total, juego, bono, figs, muestra: juego || elegir(montos.slice(t.oro ? 1 : 4)), nada: elegir(['NADA', 'CASI', 'OTRO DÍA', 'NI MODO']) };
 }
 /* capa con aguante por pixel: se pela dispareja, a varias pasadas */
 function aguante(z, capa, dureza, s) {
@@ -2108,16 +2275,16 @@ function aguante(z, capa, dureza, s) {
   for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) { const i = y * z.w + x; if (!(capa.d[i] >>> 24)) continue; const veta = v[Math.floor((x * .8 + y * 1.3) / 2.2) % 260], grumo = v[(Math.floor(x / 3) * 31 + Math.floor(y / 2) * 17) % 260]; hp[i] = dureza * (.45 + r() * .4 + veta * .42 + grumo * .35); tot++; }
   return { hp, tot };
 }
-const HEX_CIPI = { pupusa: '16246e', izote: '08402c', volcan: '3f1054' };
+const HEX_CIPI = { pupusa: '16246e', izote: '08402c', volcan: '3f1054', oro: '8a4f10' };
 function crearBoleto(act) {
   const t = boletoPor(act.id), art = pintaBoleto(t, L.ancho, L.sitio.w, L.sitio.h), c = art.buf.copia(), s = act.s, zonas = [];
   const cabe = (txt, z, col) => { const m = [z.x + (z.w >> 1), z.y + (z.h >> 1)], q = letra(txt, { f: 'd', g: col }); if ((q.w - 9) * 2 <= z.w - 6 && z.h > 21) { const D = q.doble(); c.pega(D, m[0] - (D.w >> 1), m[1] - 9 - 8); } else c.pega(q, m[0] - (q.w >> 1), m[1] - 4 - 4); }, rojo = [P.crim2, P.crim1, P.red0];
   art.zonas.forEach((z, n) => {
     if (z.tipo === 'fig') c.pega(FIG[t.iconos[s.figs[z.i]]], z.x + z.R - 17, z.y + z.R - 17); else if (z.tipo === 'premio') cabe(pesos(s.muestra, 1), z, rojo); else cabe(s.bono ? pesos(s.bono, 1) : s.nada, z, s.bono ? rojo : [P.taupe]);
-    const capa = pintaLatex(t, z).copia(), cv = document.createElement('canvas'); cv.width = z.w; cv.height = z.h; const a = aguante(z, capa, t.dureza * (1 - CIPI_SUAVE * nivelCat(t.id)), (act.se || 1) * 7 + n), ok = act.hechas.includes(n); if (ok) { capa.d.fill(0); a.hp.fill(0); }
+    const capa = pintaLatex(t, z).copia(), cv = document.createElement('canvas'); cv.width = z.w; cv.height = z.h; const a = aguante(z, capa, t.dureza * (1 - CIPI_SUAVE * nivelCat(clase(t))), (act.se || 1) * 7 + n), ok = act.hechas.includes(n); if (ok) { capa.d.fill(0); a.hp.fill(0); }
     zonas.push({ ...z, n, capa, cv, x2: cv.getContext('2d'), hp: a.hp, ini: a.hp.slice(), tot: a.tot, resta: ok ? 0 : a.tot, ok, pulso: 0, sucio: true });
   });
-  const nv = nivelCat(t.id); for (let i = 0; i < 5; i++) c.pega(cipi(i >= nv, HEX_CIPI[t.id]), art.cip.x + i * 14, art.cip.y);
+  const nv = nivelCat(clase(t)); for (let i = 0; i < 5; i++) c.pega(cipi(i >= nv, HEX_CIPI[t.oro ? 'oro' : t.id]), art.cip.x + i * 14, art.cip.y);
   const b = { t, act, s, cv: c.cv(), asa: art.asa, mx: 0, my: 0, zonas, est: 'listo', k: 0, cuenta: {}, n: 0, tres: false, pago: false, pagado: act.pagado || 0, tocado: act.hechas.length > 0 };
   for (const n of act.hechas) { const z = zonas[n]; if (z && z.tipo === 'fig') { const f = s.figs[z.i]; b.n++; if ((b.cuenta[f] = (b.cuenta[f] || 0) + 1) === 3) b.tres = true; } } b.pago = b.tres && zonas.some(z => z.tipo === 'premio' && z.ok); return b;
 }
@@ -2135,13 +2302,13 @@ function comprar(i, como) {
 function comprarVarios(i, n) { let k = 0; while (k < n && E.din >= BOLETOS[i].precio && E.mazo.length < topeMazo() && comprar(i)) k++; if (!k) comprar(i); }
 function pone(t, como, de) {
   const gratis = como === 'regalo', s = sorteo(t, gratis ? PREMIO_REGALO : 0);
-  E.act = { id: t.id, s, hechas: [], pagado: 0, regalo: gratis, se: azar(99999), doble: !gratis && s.total > 0 && Math.random() < CIPI_DOBLE * nivelCat(t.id) }; B = crearBoleto(E.act); B.est = 'entra'; B.k = 0; B.de = de; if (gratis) { Son.papel(); di('Boleto regalado: ' + t.nombre); } else cambiaVicio(VICIO.boleto[BOLETOS.indexOf(t)] * (E.rec > 3 ? .6 : 1)); guarda();
+  E.act = { id: t.id, s, hechas: [], pagado: 0, regalo: gratis, se: azar(99999), doble: !gratis && s.total > 0 && Math.random() < CIPI_DOBLE * nivelCat(clase(t)) }; B = crearBoleto(E.act); B.est = 'entra'; B.k = 0; B.de = de; if (gratis) { Son.papel(); di('Boleto regalado: ' + t.nombre); } else cambiaVicio(VICIO.boleto[indiceDe(t)] * (E.rec > 3 ? .6 : 1)); guarda();
 }
 /* el siguiente de la pila entra solo */
 function sigueMazo() { const t = boletoPor(E.mazo.shift()); pone(t, 0, { x: L.sitio.x + 12, y: L.sitio.y + L.sitio.h - 8 }); Son.papel(); }
 /* cuenta un boleto abierto; al llegar a cierta cantidad aparece otro cipitillo */
 let Cipi = null;
-function cuentaCat(t) { const a = nivelCat(t.id); E.cat[t.id] = (E.cat[t.id] || 0) + 1; const n = nivelCat(t.id); if (n > a) { Cipi = { k: 0, t, n, d: 2.2 }; Son.cipi(); vibra([20, 30, 20]); voz(n > 4 ? 'Los cinco cipitillos se quedaron con ' + t.nombre + '.' : elegir(['Llegó un cipitillo a ', 'Otro cipitillo se encariñó con ']) + t.nombre + '.', 2); if (!E.sabe.ci) { E.sabe.ci = 1; voz('Un cipitillo. Con él la capa se raspa más fácil. Dicen que a veces dobla el premio.', 2); } } }
+function cuentaCat(q) { const t = boletoPor(clase(q)), a = nivelCat(t.id); E.cat[t.id] = (E.cat[t.id] || 0) + 1; const n = nivelCat(t.id); if (n > a) { Cipi = { k: 0, t, n, d: 2.2 }; Son.cipi(); vibra([20, 30, 20]); voz(n > 4 ? 'Los cinco cipitillos se quedaron con ' + t.nombre + '.' : elegir(['Llegó un cipitillo a ', 'Otro cipitillo se encariñó con ']) + t.nombre + '.', 2); if (!E.sabe.ci) { E.sabe.ci = 1; voz('Un cipitillo. Con él la capa se raspa más fácil. Dicen que a veces dobla el premio.', 2); } } }
 /* perdido: ya salieron dos figuras distintas, no hay premio grande */
 const perdido = b => !!b && b.est === 'listo' && !b.tres && Object.keys(b.cuenta).length > 1;
 /* vacío: además ya se vio el bono. Solo queda tirarlo */
@@ -2151,12 +2318,12 @@ function tiraBoleto() {
   if (B.tres && !B.pago) { voz('¡Ese trae premio! Raspalo primero.', true); Son.no(); return false; }
   if (B.dicho) callate(); doblaPremio(); const falto = B.act.s.total > 0 && B.pagado < B.act.s.total, gano = B.pagado > 0; E.basu++; B.crudo = !B.act.hechas.length;
   /* el que se tira sin raspar no cuenta como abierto */
-  if (!B.crudo) { E.bol++; E.seco = B.act.s.total ? 0 : E.seco + 1; if (gano) E.mejor = Math.max(E.mejor, B.pagado); else E.nada++; } E.act = null; B.est = 'vuela'; B.k = 0; raspando = false; punta.h = null; tarea = null; delete auto.cora; Son.arruga(); vibra(12); E.sabe.tb = (E.sabe.tb || 0) + 1; if (!B.crudo) cuentaCat(B.t); B.falto = falto; guarda(); return true;
+  E.tir++; if (B.pagado >= B.t.precio * 10) E.gr = 1; if (!B.crudo) { E.bol++; E.seco = B.act.s.total ? 0 : E.seco + 1; if (gano) E.mejor = Math.max(E.mejor, B.pagado); else E.nada++; } E.act = null; B.est = 'vuela'; B.k = 0; raspando = false; punta.h = null; tarea = null; delete auto.cora; Son.arruga(); vibra(12); E.sabe.tb = (E.sabe.tb || 0) + 1; if (!B.crudo) cuentaCat(B.t); B.falto = falto; guarda(); return true;
 }
 /* una raspada en (x,y) de la pantalla */
 let vaiven = 0;
 function raspar(x, y) {
-  if (!B || B.est !== 'listo') return 0; const [, R, F] = CORAS[E.cora - 1], t = B.t; let hubo = 0, toco = 0;
+  if (!B || B.est !== 'listo') return 0; const kt = turbo(), R = CORAS[E.cora - 1][1] + (kt > 1 ? 1.2 : 0), F = CORAS[E.cora - 1][2] * kt, t = B.t; let hubo = 0, toco = 0;
   if (E.vicio > 60) { const a = (E.vicio - 60) / 40 * 5; x += Math.sin(T * 47) * a; y += Math.cos(T * 39) * a; }
   const lx = x - L.sitio.x, ly = y - L.sitio.y;
   for (const z of B.zonas) {
@@ -2195,17 +2362,21 @@ function cobra(m, x, y, premio) {
 function doblaPremio() { if (!B.act.doble || !(B.pagado > 0)) return; const m = B.pagado; B.act.doble = false; B.pagado += m; B.act.pagado = B.pagado; E.gano += m; Cipi = { k: 0, t: B.t, n: 0, d: 1.9 }; Son.cipi(); cobra(m, L.sitio.x + L.sitio.w / 2, L.sitio.y + L.sitio.h * .4, true); confeti(40); voz('¡El cipitillo te dobló el premio!', 2); E.sabe.ci = 1; }
 function terminaBoleto() {
   if (B.dicho) callate(); doblaPremio();
-  const gano = B.pagado > 0; E.bol++; E.seco = gano ? 0 : E.seco + 1; if (gano) E.mejor = Math.max(E.mejor, B.pagado); else { E.nada++; /* casi siempre atina al basurero */ B.bote = Math.random() < .8; if (B.bote) E.basu++; else { E.restos.push(BOLETOS.indexOf(B.t)); if (E.restos.length > 26) E.restos.shift(); } }
+  const gano = B.pagado > 0; if (B.pagado >= B.t.precio * 10) E.gr = 1; E.bol++; E.seco = gano ? 0 : E.seco + 1; if (gano) E.mejor = Math.max(E.mejor, B.pagado); else { E.nada++; /* casi siempre atina al basurero */ B.bote = Math.random() < .8; if (B.bote) E.basu++; else { E.restos.push(indiceDe(B.t)); if (E.restos.length > 26) E.restos.shift(); } }
   E.act = null; B.est = 'sello'; B.k = 0; B.sello = gano ? spr('selloSi', () => pintaSello('COBRADO', P.grn1)) : Math.random() < .7 ? spr('selloNo', () => pintaSello('NADA', P.crim1)) : spr('selloNi', () => pintaSello('NI MODO', P.crim1)); Son.sello(); if (!gano) { Son.nada(); di('No salió nada.'); } if (!B.act.regalo) cuentaCat(B.t); guarda();
 }
+/* un boleto que se abre en el mostrador al llegar a cierta cuenta */
+function avisaNuevo() { const n = BOLETOS.find(t => t.desde && t.desde === E.bol); if (!n) return false; voz('Boleto nuevo en el mostrador: ' + n.nombre + '.', 2); Son.abreNuevo(); const i = BOLETOS.indexOf(n); for (let k = 0; k < 9; k++) chis.push({ x: L.tablero.x + 30 + i * L.tablero.paso + (Math.random() - .5) * 56, y: L.tablero.y + 26 + (Math.random() - .5) * 44, k: -k * .06, d: .45 }); return true; }
+/* suelta la memoria de los lienzos de un boleto que ya se fue: en el teléfono se agradece */
+function libera(b) { if (!b) return; for (const z of b.zonas) z.cv.width = z.cv.height = 0; b.cv.width = b.cv.height = 0; }
 function sueltaBoleto() {
-  const b = B, gano = b.pagado > 0; B = null;
-  if (b.act.regalo) { E.paso = 2; charlar(CHARLA_GANASTE, () => { E.paso = 3; cambiaVicio(22); voz('Sentiste algo raro en el pecho. No era acidez.', true); guarda(); entraTablero = 0; Son.papel(); }); return; }
+  const b = B, gano = b.pagado > 0; B = null; libera(b);
+  if (b.act.regalo) { E.paso = 2; charlar(E.vuelta > 1 ? CHARLA_GANASTE2 : CHARLA_GANASTE, () => { E.paso = 3; cambiaVicio(22); voz(E.vuelta > 1 ? 'Ahí está otra vez. Tampoco era acidez.' : 'Sentiste algo raro en el pecho. No era acidez.', true); guarda(); entraTablero = 0; Son.papel(); }); return; }
   if (b.crudo) return voz(elegir(b.falto ? DECIR.tiroPremio : DECIR.crudo), true);
-  const n = BOLETOS.find(t => t.desde && t.desde === E.bol); if (n) { voz('Boleto nuevo en el mostrador: ' + n.nombre + '.', 2); Son.abreNuevo(); const i = BOLETOS.indexOf(n); for (let k = 0; k < 9; k++) chis.push({ x: L.tablero.x + 30 + i * L.tablero.paso + (Math.random() - .5) * 56, y: L.tablero.y + 26 + (Math.random() - .5) * 44, k: -k * .06, d: .45 }); return; }
+  if (avisaNuevo()) return;
   if (b.falto) return voz(elegir(DECIR.tiroPremio), true); if (piensa(PENSAR_BOLETOS, E.bol)) return; const v = b.pagado / b.t.precio;
   if (E.bol >= 3 && !E.sabe.ap && !E.mazo.length && T >= Voz.hasta) { E.sabe.ap = 1; return voz('Tocá varias veces el mostrador, o dejalo apretado, y los boletos se apilan en la mesa.', 2); }
-  if (E.din < BOLETOS[0].precio && !gano && !E.mazo.length) voz(elegir(DECIR.pobre)); else if (gano) voz(elegir(v >= 20 ? DECIR.mucho : v >= 4 ? DECIR.bien : DECIR.poco)); else if (Math.random() < .5) voz(elegir(E.vicio > 60 && Math.random() < .6 ? DECIR.tiembla : DECIR.casi));
+  if (E.din < BOLETOS[0].precio && !gano && !E.mazo.length) voz(elegir(DECIR.pobre)); else if (gano) voz(elegir(v >= 20 ? DECIR.mucho : v >= 4 ? DECIR.bien : v < 1 ? DECIR.menos : DECIR.poco)); else if (Math.random() < .5) voz(elegir(E.vicio > 60 && Math.random() < .6 ? DECIR.tiembla : DECIR.casi));
 }
 /* cora automática: recorre lo que falta. Para teclado y futuras herramientas */
 function rasparSolo(dt, vel = 620) {
@@ -2229,7 +2400,7 @@ function subeMejora() {
 /* qué conviene señalar: una sola flecha a la vez, para no marear */
 function guia() {
   if (modo !== 'mesa' || Msj || E.paso < 3 || vacio(B) && (E.sabe.tb || 0) < 5) return ''; const r = debeRec(); if (r && !E.sabe.re && E.din >= r.abono) return 'rec';
-  if (E.bol < 2 && !B && !B0 && E.din >= BOLETOS[0].precio) return 'compra'; if (!E.sabe.h0 && costoCora() && E.din >= costoCora()) return 'h0'; return E.sabe.h0 && !E.sabe.h1 && costoEle() && E.din >= costoEle() ? 'h1' : '';
+  if (E.bol < 2 && !B && !B0 && E.din >= BOLETOS[0].precio) return 'compra'; if (!E.sabe.h0 && costoCora() && E.din >= costoCora()) return 'h0'; if (E.sabe.h0 && !E.sabe.h1 && costoEle() && E.din >= costoEle()) return 'h1'; return porRecoger() && !E.sabe.pa || faseLista() && !E.sabe.ti ? 'dip' : '';
 }
 /* recibos de mamá: se abona de a poco; al completar uno, mamá habla y queda la ventaja */
 let recK = 0, luzK = 1, logro = 0;
@@ -2238,17 +2409,17 @@ function cierraRecibo() { modo = 'mesa'; Son.toque(); }
 function abona() {
   const r = debeRec(); if (!r) return; if (E.din < r.abono) { Son.no(); avisaDinero = .5; return; }
   E.din -= r.abono; E.abo++; recK = 1; Son.sello(); Son.dolar(); vibra(20); flota('-' + pesos(r.abono), 74, L.hud.h + 40, { f: 'd', c: P.pch1, o: P.ink }); di('Abonaste ' + pesos(r.abono) + ' a ' + r.titulo); if (E.abo < r.abonos) return guarda();
-  E.rec++; E.abo = 0; guarda(); Son.fanfarria(); confeti(80); const q = CHARLA_RECIBO[r.id]; charlar(q.l, () => { voz(q.v, 2); if (E.rec >= RECIBOS.length) { logro = 3.4; Son.gana(60); confeti(160); } });
+  E.rec++; E.abo = 0; guarda(); Son.fanfarria(); confeti(80); const q = CHARLA_RECIBO[r.id]; charlar(E.vuelta > 1 ? CHARLA_RECIBO2[r.id] : q.l, () => { voz(q.v, 2); if (E.rec >= RECIBOS.length) { logro = 3.4; Son.gana(60); confeti(160); } });
 }
 /* el vicio sube con cada boleto y baja con cada plato */
 let vicVis = 0, vicLat = 0;
 function cambiaVicio(d) {
-  const a = E.vicio; E.vicio = lim(a + d, 0, VICIO.tope); if (d > 0) vicLat = 1; if (E.vicio >= VICIO.tope) E.pide = true; if (E.paso < 3 || d <= 0) return;
+  const a = E.vicio; E.vicio = lim(a + d, 0, VICIO.tope); if (E.vicio >= 60 && !E.va) E.va = 1; if (d > 0) vicLat = 1; if (E.vicio >= VICIO.tope) E.pide = true; if (E.paso < 3 || d <= 0) return;
   if (a < 60 && E.vicio >= 60) voz(elegir(DECIR.tiembla), true); if (VICIO.avisos.some(u => a < u && E.vicio >= u) && !Msj && T - ultMsj > 60) mandaMensaje();
 }
 let Msj = null, ultMsj = -99;
 function mandaMensaje() { const m = MENSAJES[E.msj % MENSAJES.length]; E.msj++; Msj = { q: m[0], t: m[1], si: m[2], no: m[3], k: 0, v: 0, sale: 0 }; ultMsj = T; Son.zumba(); vibra([60, 50, 60]); di('Mensaje de ' + m[0] + ': ' + m[1]); guarda(); }
-function respondeMensaje(si) { if (!Msj || Msj.sale) return; Msj.sale = .001; cambiaVicioSin(si ? -VICIO.si : VICIO.no); voz(si ? Msj.si : Msj.no, true); si ? Son.par() : Son.toque(); guarda(); }
+function respondeMensaje(si) { if (!Msj || Msj.sale) return; if (si && Msj.q === 'Mamá') E.cm++; Msj.sale = .001; cambiaVicioSin(si ? -VICIO.si : VICIO.no); voz(si ? Msj.si : Msj.no, true); si ? Son.par() : Son.toque(); guarda(); }
 const cambiaVicioSin = d => { E.vicio = lim(E.vicio + d, 0, VICIO.tope - 1); if (d < 0) E.pide = false; };
 /* a tope: la mano compra sola el boleto más caro que alcance */
 let reca = 0;
@@ -2282,23 +2453,133 @@ function avanzaCharla() {
 }
 function revisaHistoria() {
   if (modo !== 'mesa') return;
-  if (E.paso === 1 && E.platos >= PLATOS_PARA_REGALO && !Lav.sale) { E.paso = 2; guarda(); charlar(CHARLA_REGALO, () => { comprar(0, 'regalo'); }); }
+  if (E.paso === 1 && (E.platos >= PLATOS_PARA_REGALO || E.vuelta > 1) && !Lav.sale && negro <= 0) { E.paso = 2; guarda(); charlar(E.vuelta > 1 ? CHARLA_REGALO2 : CHARLA_REGALO, () => { comprar(0, 'regalo'); }); }
   else if (E.paso === 2 && !B && !E.act) { if (E.bol) { E.paso = 3; entraTablero = 0; guarda(); } else comprar(0, 'regalo'); }
-  else if (E.paso === 3 && !E.mama && !B && !B0 && !E.mazo.length && Voz.k > 3.2) { E.mama = true; Son.interruptor(); guarda(); charlar(CHARLA_LUZ, () => voz('Tocá el recibo de la luz para ir abonando.', 2)); }
+  else if (E.paso === 3 && !E.mama && !B && !B0 && !E.mazo.length && Voz.k > 3.2) { E.mama = true; Son.interruptor(); guarda(); charlar(E.vuelta > 1 ? CHARLA_LUZ2 : CHARLA_LUZ, () => voz('Tocá el recibo de la luz para ir abonando.', 2)); }
+  else if (faseLista() && !E.sabe.ot && T >= Voz.hasta && Voz.k > 4 && logro <= 0) { E.sabe.ot = 1; voz((hayDiploma() ? 'Tocá tu diploma' : 'Abrí tu cuaderno') + ': ya podés empezar otra partida con ventajas.', 2); }
   else if (E.paso === 3 && !B && !E.sabe.h0 && !E.sabe.pc && E.bol >= 2 && E.din >= costoCora() && Voz.k > 3) { E.sabe.pc = 1; voz('Esta cora está gastada. Tocala en la caja para subirla de nivel.', 2); }
   else if (E.paso === 3 && E.pide && !reca && Voz.k > 1.1 && !raspando && !(B && B.est !== 'listo')) recaida();
 }
 /* la historia del principio: i = momento, t = segundos dentro de él */
 let esc = { i: 0, t: 0, s: 0, vuelve: false }, negro = 0;
 function empezar(vuelve) { modo = 'escenas'; Cine.fl = {}; Cine.lugar = null; Cine.paso = -1; esc = { i: 0, t: 0, s: 0, vuelve: !!vuelve }; negro = 1; Son.toque(); leeMomento(); }
-const leeMomento = () => di(HISTORIA[esc.i].textos.map(x => x.narra || x.cartel || x.globo).join(' '));
+const relato = () => esc.otra ? OTRAVEZ() : HISTORIA, leeMomento = () => di(relato()[esc.i].textos.map(x => x.narra || x.cartel || x.globo).join(' '));
 /* sola avanza cuando ya dio tiempo de leer; un toque la apura */
 const pausaMomento = h => finMomento(h) + 1.1 + Math.max(...h.textos.map(x => (x.narra || x.globo || x.cartel).length)) * .036;
 function avanzaEscena(sola) {
-  const h = HISTORIA[esc.i], f = finMomento(h); if (esc.t < f) { while (esc.s < h.sfx.length) esc.s++; esc.t = f; return; }
-  if (!sola) Son.toque(); if (esc.i + 1 >= HISTORIA.length) return aLaMesa(); if (HISTORIA[esc.i + 1].fondo !== h.fondo) negro = 1; esc.i++; esc.t = 0; esc.s = 0; leeMomento();
+  const l = relato(), h = l[esc.i], f = finMomento(h); if (esc.t < f) { while (esc.s < h.sfx.length) esc.s++; esc.t = f; return; }
+  if (!sola) Son.toque(); if (esc.i + 1 >= l.length) return aLaMesa(); if (l[esc.i + 1].fondo !== h.fondo) negro = 1; esc.i++; esc.t = 0; esc.s = 0; leeMomento();
 }
 function aLaMesa() { modo = 'mesa'; if (E.paso === 0) E.paso = 1; negro = 1; if (!Lav.plato) siguientePlato(); Cine.fondos.clear(); guarda(); }
+/* ============================================================
+   9b. TÍTULOS, VENTAJAS Y LA SIGUIENTE PARTIDA
+   Cada logro es un título de Letras y Literatura: un prestigio.
+   Los prestigios compran ventajas que se quedan para siempre.
+   ============================================================ */
+const V = id => (E.vent && E.vent[id]) || 0; /* nivel que se tiene de una ventaja */
+/* en la fase uno cada ventaja llega al nivel 2; los demás se abren con las fases que vienen */
+const TOPE_VENT = 2;
+/* lo que hace cada nivel, del 1 al 5 */
+const PERRO = { cabe: [3, 4, 5, 6, 8], seg: [20, 16, 12, 9, 6] };
+const ESPONJA = [1.8, 2.3, 2.9, 3.6, 4.5], ESTAMPITA = [.4, .55, .7, .85, 1];
+const RADIO = { cada: [80, 70, 60, 52, 44], dura: [20, 23, 26, 30, 36], fuerza: [2, 2.2, 2.4, 2.7, 3] };
+const COMPA = [250, 200, 155, 120, 90]; /* cada cuántos segundos pasa el compa, más o menos */
+const VENTAJAS = [
+  { id: 'perrito', t: 'El aguacatero', costo: [3, 6, 10, 15, 21], d: n => 'Abre boletos solo. Aguanta ' + PERRO.cabe[n - 1] + ' y tarda ' + PERRO.seg[n - 1] + ' segundos en cada uno.' },
+  { id: 'esponja', t: 'Esponja mágica', costo: [2, 5, 9, 14, 20], d: n => n < 2 ? 'Los platos salen más rápido.' : 'Los platos salen todavía más rápido.' },
+  { id: 'estampita', t: 'Estampita de la suerte', costo: [2, 5, 9, 14, 20], d: n => n < 2 ? 'Empezás con algo de suerte. Cuánta, no dice.' : 'Más suerte desde el principio. Sigue sin decir cuánta.' },
+  { id: 'radio', t: 'Radio de la pizzería', costo: [2, 5, 9, 14, 20], d: n => 'Cuando suena tu cumbia, todo va más rápido por ' + RADIO.dura[n - 1] + ' segundos.' },
+  { id: 'compa', t: 'El compa del boleto', costo: [2, 5, 9, 14, 20], d: n => n < 2 ? 'A veces Chepe te trae un boleto dorado, de los buenos.' : 'Chepe pasa más seguido con su boleto dorado.' }
+];
+const LOGROS = [
+  { id: 'espuma', t: 'Licenciado en Espuma', q: 'Lavá 50 platos', n: 50, v: () => E.platos },
+  { id: 'hijo', t: 'Técnico en Buen Hijo', q: 'Contestale 5 mensajes a mamá', n: 5, v: () => E.cm },
+  { id: 'raspa', t: 'Ingeniero en Raspaditos', q: 'Abrí 50 boletos', n: 50, v: () => E.bol },
+  { id: 'chiripa', t: 'Doctor en Chiripa', q: 'Ganá diez veces lo que costó el boleto', n: 1, v: () => E.gr },
+  { id: 'conta', t: 'Contador del Hogar', q: 'Pagá los cuatro recibos', n: 4, v: () => E.rec },
+  { id: 'cora', t: 'Máster en Coras', q: 'Llevá la cora al nivel 4', n: 4, v: () => E.cora },
+  { id: 'ele', t: 'Domador de Elefantes', q: 'Llevá el elefantito al nivel 4', n: 4, v: () => E.ele },
+  { id: 'cipi', t: 'Tutor de Cipitillos', q: 'Juntá cinco en una clase de boleto', n: 5, v: () => Math.max(...BOLETOS.map(t => nivelCat(t.id))) },
+  { id: 'critico', t: 'Crítico Literario', q: 'Tirá 25 boletos al basurero', n: 25, v: () => E.tir },
+  { id: 'estoico', t: 'Filósofo Estoico', q: 'Pasá de temblar a cero vicio', n: 1, v: () => E.va > 1 ? 1 : 0 }
+];
+const faseLista = () => E.rec >= RECIBOS.length, porRecoger = () => LOGROS.filter(l => E.log[l.id] === 1).length, recogidos = () => LOGROS.filter(l => E.log[l.id] === 2).length;
+const hayDiploma = () => E.titulo && L.deco.some(d => d.n === 'diploma');
+
+/* --- logros: se revisan solos y avisan una vez --- */
+let relojLogro = 0; const avisos = []; let Aviso = null;
+function revisaLogros(calla) {
+  if (E.va === 1 && E.vicio <= .01) E.va = 2; const l = LOGROS.filter(q => !E.log[q.id] && q.v() >= q.n); if (!l.length) return; for (const q of l) E.log[q.id] = 1; guarda(); if (calla && l.length > 1) avisos.push({ t: l.length + ' títulos te esperan', ic: 'espuma' }); else for (const q of l) avisos.push({ t: q.t, ic: q.id });
+}
+function recoge(l) { if (E.log[l.id] !== 1) return false; E.log[l.id] = 2; E.pre++; Son.titulo(recogidos()); vibra([14, 30, 14]); di(l.t + '. Prestigios: ' + E.pre); guarda(); return true; }
+
+/* --- pared de títulos, tienda y graduación --- */
+let parK = 0, parAviso = '', parAvisoK = 0; const vuelaT = [];
+const avisaPared = t => { parAviso = t; parAvisoK = 2.6; };
+function abrePared() { Aviso = null; avisos.length = 0; modo = 'pared'; parK = 0; parAvisoK = 0; E.sabe.pa = 1; vuelaT.length = 0; Son.papel(); di('Pared de títulos. Prestigios: ' + E.pre + '. Logros: ' + (recogidos() + porRecoger()) + ' de ' + LOGROS.length); guarda(); }
+function abreTienda() { modo = 'tienda'; parK = 0; parAvisoK = 0; if (faseLista()) E.sabe.ti = 1; Son.toque(); di('Ventajas. Prestigios: ' + E.pre); guarda(); }
+function cierraPared() { modo = 'mesa'; Son.toque(); }
+function compraVentaja(v) {
+  const n = V(v.id), c = v.costo[n]; if (n >= TOPE_VENT) { avisaPared('Ese nivel se abre en la fase 2.'); return Son.no(); }
+  if (!faseLista()) { avisaPared('Primero pagá los cuatro recibos de mamá.'); return Son.no(); } if (E.pre < c) { avisaPared(c - E.pre === 1 ? 'Te falta 1 prestigio.' : 'Te faltan ' + (c - E.pre) + ' prestigios.'); return Son.no(); }
+  E.pre -= c; E.vent[v.id] = n + 1; Son.mejora(); vibra(20); confeti(36); di(v.t + ', nivel ' + (n + 1)); if (v.id === 'radio') Rad.prox = 12; if (v.id === 'compa') proxCompa = 20; armar(); guarda();
+}
+/* otra partida: se quedan los prestigios, las ventajas y lo aprendido */
+function otraPartida() {
+  for (const l of LOGROS) if (E.log[l.id] === 1) { E.log[l.id] = 2; E.pre++; } const k = E; E = Object.assign(partidaNueva(), { son: k.son, mus: k.mus, vuelta: k.vuelta + 1, pre: k.pre, vent: k.vent, sabe: Object.assign({}, k.sabe), paso: 1 });
+  Rad.on = 0; Rad.prox = 45; Cha = null; proxCompa = 75; avisos.length = 0; Aviso = null; escribeYa(); armar(); reinicia(); modo = 'escenas'; Cine.fl = {}; Cine.lugar = null; Cine.paso = -1; esc = { i: 0, t: 0, s: 0, otra: 1 }; negro = 1; leeMomento();
+}
+/* la segunda graduación, más corta */
+const FRASE_OTRA = ['Te graduaste otra vez. De lo mismo.', 'Tercer título. La pared ya se ladea.', 'Otro diploma. El marco sale más caro que la carrera.', 'La universidad ya te hace precio de mayoreo.'];
+let _otra = null;
+const OTRAVEZ = () => { const n = E.vuelta; if (!_otra || _otra.n !== n) { _otra = [Object.assign({}, HISTORIA[0], { textos: narra(FRASE_OTRA[Math.max(0, n - 2) % FRASE_OTRA.length]) }), Object.assign({}, HISTORIA[2], { textos: narra('El zopilote ya te estaba esperando.') })]; _otra.n = n; } return _otra; };
+
+/* --- el perrito aguacatero --- */
+const Perro = { feliz: 0, triste: 0, mimo: 0, brinca: 0, quieto: 0 };
+const cabePerro = () => PERRO.cabe[V('perrito') - 1] || 0, tardaPerro = () => PERRO.seg[V('perrito') - 1] || 20;
+const bocaPerro = () => ({ x: L.perro.x + 28, y: L.perro.y + 46 });
+function daleAlPerro(id, de) {
+  if (E.per.c.length >= cabePerro()) { voz(elegir(DECIR.perroLleno), true); Son.no(); return false; } E.per.c.push(id); const p = bocaPerro(); vuelan.push({ i: indiceDe(boletoPor(id)), k: 0, d: .26, x: de.x, y: de.y, a: p }); Son.papel(); Perro.feliz = .8; Perro.quieto = 0;
+  if (!E.sabe.pe) { E.sabe.pe = 1; voz('Ya lo tiene entre las patas. Raspa despacio, pero no le tiembla nada.', 2); } guarda(); return true;
+}
+/* el boleto de la mesa se le puede llevar arrastrado, si está nuevo */
+function daMesaAlPerro(de) {
+  if (!B || B.est !== 'listo' || B.act.regalo) return false; if (B.tocado) { voz('No come sobras. Ese ya lo empezaste vos.', true); Son.no(); return false; } if (B.t.oro) { voz('Ese es tuyo. Hasta el perro lo sabe.', true); Son.no(); return false; }
+  if (!daleAlPerro(B.t.id, de || { x: L.sitio.x + L.sitio.w / 2, y: L.sitio.y + L.sitio.h / 2 })) return false; E.act = null; libera(B); B = null; punta.h = null; raspando = false; guarda(); return true;
+}
+function tocaPerro() {
+  const i = E.mazo.findIndex(id => !boletoPor(id).oro); if (E.per.c.length < cabePerro()) { if (i >= 0) { const id = E.mazo.splice(i, 1)[0]; return daleAlPerro(id, { x: L.sitio.x + 12, y: L.sitio.y + L.sitio.h - 8 }); } if (B && B.est === 'listo' && !B.tocado && !B.act.regalo && !B.t.oro) return daMesaAlPerro(); }
+  else if (i >= 0) { voz(elegir(DECIR.perroLleno), true); Son.no(); return; }
+  Perro.mimo = 1.3; Perro.feliz = 1.3; Son.ladrido(); vibra(10); for (let k = 0; k < 3; k++) chis.push({ x: L.perro.x + 14 + Math.random() * 34, y: L.perro.y + 6 + Math.random() * 20, k: -k * .12, d: .5 }); voz(E.per.c.length ? elegir(DECIR.perroRaspa) : elegir(DECIR.perro), true);
+}
+/* termina uno: gana o pierde igual que en la mesa, pero sin subir el vicio */
+function abrePerro(t) {
+  const s = sorteo(t), p = bocaPerro(), m = s.total * (s.total && Math.random() < CIPI_DOBLE * nivelCat(clase(t)) ? 2 : 1); E.bol++; if (m >= t.precio * 10) E.gr = 1;
+  if (m) { E.seco = 0; E.gano += m; E.mejor = Math.max(E.mejor, m); cobra(m, p.x, L.perro.y - 2, true); Son.ladrido(); Son.gana(m >= t.precio * 4 ? 12 : 1); Perro.feliz = 1.8; Perro.brinca = 1; if (m >= t.precio * 10) confeti(50); di('El perrito ganó ' + pesos(m)); }
+  else { E.seco++; E.nada++; E.basu++; Perro.triste = 1.4; bolas.push({ t: indiceDe(t), x: p.x, y: p.y, k: 0 }); Son.arruga(); }
+  cuentaCat(t); avisaNuevo(); guarda();
+}
+const bolas = [];
+
+/* --- radio: de vez en cuando suena la cumbia favorita y todo va más rápido --- */
+const Rad = { on: 0, prox: 30 };
+const turbo = () => Rad.on > 0 && V('radio') ? RADIO.fuerza[V('radio') - 1] : 1, esponja = () => V('esponja') ? ESPONJA[V('esponja') - 1] : 1;
+function suenaCumbia() { Rad.on = RADIO.dura[V('radio') - 1]; Mus.pone('cumbia'); flota('¡Tu cumbia!', casilla(2).x + 18, casilla(2).y + 4, { f: 'd', c: P.lem, o: P.red0, o2: P.white }, 1.5); voz(elegir(DECIR.cumbia), true); di('Suena tu cumbia: todo va más rápido.'); vibra([20, 60, 20, 60, 20]); }
+
+/* --- el compa: llega con un boleto dorado de la clase que se está jugando --- */
+let Cha = null, proxCompa = 60;
+function llegaCompa() { Cha = { k: 0, t: elegir(DECIR.compa), id: (boletoPor(E.ult) || BOLETOS[0]).id + '*', dado: false }; Son.golpe(300, 0, .08, .35, 1.2); Son.golpe(300, .16, .08, .35, 1.2); vibra([30, 50, 30]); di('Llegó Chepe con un boleto dorado.'); }
+function dejaDorado() { Cha.dado = true; E.mazo.unshift(Cha.id); const p = cajaCompa(); vuelan.push({ i: 0, oro: 1, k: 0, d: .5, x: p.x + 16, y: p.y + 30 }); Son.abreNuevo(); guarda(); }
+
+/* --- lo que va pasando --- */
+function pasaPrestigio(dt) {
+  if ((relojLogro += dt) > .4) { relojLogro = 0; if (E.paso >= 1) revisaLogros(); } if (Aviso) { Aviso.k += dt; if (Aviso.k > 3.4) Aviso = null; } else if (avisos.length && !Msj && !reca && !charla && logro <= 0) { Aviso = Object.assign({ k: 0 }, avisos.shift()); Son.titulo(0); vibra([20, 40, 20]); di('Logro: ' + Aviso.t); }
+  for (const k in Perro) if (k !== 'quieto') Perro[k] = Math.max(0, Perro[k] - dt * (k === 'brinca' ? 2 : 1)); for (let i = bolas.length - 1; i >= 0; i--) if ((bolas[i].k += dt / .5) >= 1) { bolas.splice(i, 1); saltoBote = 1; }
+  if (E.paso < 3) return; Perro.quieto += dt;
+  if (V('perrito') && E.per.c.length) { Perro.quieto = 0; E.per.k += dt * turbo(); if (E.per.k >= tardaPerro()) { E.per.k = 0; abrePerro(boletoPor(E.per.c.shift())); } }
+  if (V('radio')) { if (Rad.on > 0) { Rad.on -= dt; if (Rad.on <= 0) { Rad.on = 0; Rad.prox = RADIO.cada[V('radio') - 1] * (.85 + Math.random() * .3); Mus.pone(''); } } else if ((Rad.prox -= dt) <= 0 && !Msj && !reca) suenaCumbia(); } else if (Rad.on) { Rad.on = 0; Mus.pone(''); }
+  if (V('compa') && E.mama) { if (Cha) { Cha.k += dt; if (Cha.k > 1.7 && !Cha.dado) dejaDorado(); if (Cha.k > 4.4) { Cha = null; proxCompa = COMPA[V('compa') - 1] * (.8 + Math.random() * .4); } } else if ((proxCompa -= dt) <= 0 && !Msj && !reca && !Aviso) llegaCompa(); }
+}
 /* ============================================================
    10. DIBUJO DE CADA CUADRO
    ============================================================ */
@@ -2318,10 +2599,10 @@ function boton(t, r, e, o = {}) { const a = o.a || 0; poner(cuadro(r.w, r.h, e),
 function dibMesa() {
   g.drawImage(fondo, 0, 0); const { huacal: h, sucios: su, limpios: li, sitio: s } = L, R = R_PLATO;
   /* cosas quietas */
-  dibHerramientas();
+  dibHerramientas(); dibNuevas();
   for (const d of L.deco) {
     if (d.n === 'bote') continue;
-    if (d.n === 'diploma' && !E.titulo) { poner(spr('empeno', pintaEmpeno), d.x + 10, d.y + 8, 0); continue; } poner(spr(d.n, { diploma: pintaDiploma, taza: pintaTaza, semita: pintaSemita }[d.n]), d.x, d.y);
+    if (d.n === 'diploma' && !E.titulo) { poner(spr('empeno', pintaEmpeno), d.x + 10, d.y + 8, 0); continue; } if (d.n === 'diploma') for (let i = Math.min(3, Math.ceil((recogidos() + (E.vuelta - 1) * 10) / 5)); i > 0; i--) g.drawImage(spr('diploma', pintaDiploma).cv(), d.x + i * 2, d.y - i * 2); poner(spr(d.n, { diploma: pintaDiploma, taza: pintaTaza, semita: pintaSemita }[d.n]), d.x, d.y);
     if (d.n === 'taza' && !quieto.matches) { g.fillStyle = css('white'); for (let i = 0; i < 3; i++) { const k = (T * .35 + i * .33) % 1; g.globalAlpha = Math.sin(k * 3.14) * .3; for (let j = 0; j < 6; j++) g.fillRect(Math.round(d.x + 18 + i * 8 + Math.sin(T * 1.6 + i * 2 + j * .6) * 3), Math.round(d.y + 28 - k * 30 - j * 2), 2, 2); } g.globalAlpha = 1; }
   }
   E.restos.forEach((t, i) => { const p = L.basura[i]; if (p && !(B0 && !B0.bote && i === E.restos.length - 1)) bola(t, i, p.x, p.y); });
@@ -2337,6 +2618,7 @@ function dibMesa() {
   const p = Lav.plato; if (p && Lav.k >= 1) dibPlato(p, h.x, h.y, 2);
   const es = spr('espuma', () => pintaEspuma(4, 6, 41, 47)), e2 = spr('espuma2', () => pintaEspuma(15, 5, 42, 47)), bx = h.x - es.w / 2, by = h.y - es.h / 2; g.drawImage(es.cv(), Math.round(bx + Math.sin(T * .9) * 1.2), Math.round(by + Math.cos(T * .8) * 1.2)); g.drawImage(e2.cv(), Math.round(bx - Math.sin(T * .7) * 1.2), Math.round(by + Math.sin(T * 1.1) * 1.2));
   for (const b of burb) { const q = SPR_BURB[Math.max(0, b.s - Math.floor(b.k / b.d * (b.s + 1)))]; g.drawImage(q.cv(), Math.round(b.x - q.w / 2), Math.round(b.y - q.h / 2)); }
+  dibPerro();
   /* sitio del boleto y mostrador del vendedor */
   if (!B || B.est === 'entra' || B.est === 'arruga' || B.est === 'sale') g.drawImage(ARTE.marca.cv(), s.x, s.y);
   if (E.paso >= 3) dibTablero();
@@ -2344,15 +2626,15 @@ function dibMesa() {
   dibCoraYBoleto();
   /* platos en el aire */
   if (p && Lav.k < 1) { const k = suave(Lav.k); dibPlato(p, su.x + (h.x - su.x) * k, su.y + (h.y - su.y) * k - Math.sin(k * 3.14) * 18, 7); }
-  dibVuelan();
+  dibVuelan(); for (const q of bolas) { const o = bote(), k = suave(q.k); bola(q.t, 1, q.x + (o.x + o.w / 2 - q.x) * k, q.y + (o.y + 8 - q.y) * k - Math.sin(k * 3.14) * 46); }
   if (Lav.sale) { const k = suave(Lav.sale.k), y1 = li.y + (li.n - 1 - Math.min(Lav.limpios, li.n - 1)) * 4; poner(plato(Lav.sale.p.est), h.x + (li.x - h.x) * k - R, h.y + (y1 - h.y) * k - Math.sin(k * 3.14) * 20 - R, 7); }
   dibPaste();
 }
 function bola(t, i, x, y) { const m = BOLETOS[t] || BOLETOS[0]; poner(spr('bola' + t + (i % 4), () => pintaBola(i % 4 + t * 5 + 1, m.marco[1], m.marco[0])), x - 14, y - 12, 2); }
 function dibPlato(p, x, y, s) { const R = R_PLATO; poner(plato(p.est), x - R, y - R, s, .4); subePlato(p); g.drawImage(p.cv, Math.round(x - R), Math.round(y - R)); }
 function dibPaste() {
-  const s = spr('paste', pintaPaste), h = L.huacal, u = punta.h === 'paste' && modo === 'mesa' ? punta : auto.paste; let x = h.x + 36, y = h.y + 48, z = 2;
-  if (u) { x = u.x; y = u.y; z = punta.abajo ? 1 : 4; } poner(s, x - 23, y - 18 - (z > 2 ? 3 : 0), z);
+  const s = V('esponja') ? spr('esponja', pintaEsponja) : spr('paste', pintaPaste), h = L.huacal, u = punta.h === 'paste' && modo === 'mesa' ? punta : auto.paste; let x = h.x + 36, y = h.y + 48, z = 2;
+  if (u) { x = u.x; y = u.y; z = punta.abajo ? 1 : 4; } poner(s, x - 23, y - 18 - (z > 2 ? 3 : 0), z); if (V('esponja') && !quieto.matches) for (let i = 0; i < 3; i++) { const k = (T * .9 + i / 3) % 1, c = CHISPA[k < .3 || k > .7 ? 0 : 1]; g.drawImage(c.cv(), Math.round(x - 20 + (i * 37 + Math.floor(T * .9 + i / 3) * 23) % 40 - c.w / 2), Math.round(y - 14 + (i * 19 + Math.floor(T * .9 + i / 3) * 11) % 22 - c.h / 2)); }
 }
 
 /* --- caja de herramientas: cora y elefantito con su nivel --- */
@@ -2395,7 +2677,7 @@ function dibOtro() {
 let B0 = null; /* boleto que ya se va */
 function dibujaBoleto(b, x, y, k = 1) {
   g.save(); g.translate(Math.round(x), Math.round(y)); if (k !== 1) g.scale(k, k); g.drawImage(b.cv, 0, 0);
-  for (const z of b.zonas) if (!z.ok) { subeCapa(z); g.drawImage(z.cv, z.x, z.y); } g.restore();
+  for (const z of b.zonas) if (!z.ok) { subeCapa(z); g.drawImage(z.cv, z.x, z.y); } if (b.t.oro) dibBrillo(0, 0, L.sitio.w, L.sitio.h); g.restore();
 }
 /* boletos esperando turno: un montoncito torcido debajo del que está en la mesa. Cada uno guarda su ángulo mientras la pila baja */
 const GIROS = [3, -3.9, 1.9, -2.5, 4.3, -3];
@@ -2411,7 +2693,7 @@ const girada = (t, k) => spr('gir' + t.id + k + '_' + L.sitio.w + '_' + L.sitio.
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const px = x + .5 - w / 2, py = y + .5 - h / 2; if (Math.abs(px) < mx && Math.abs(py) < my) continue; const u = Math.floor(px * c + py * s + a.w / 2), v = Math.floor(py * c - px * s + a.h / 2); if (u >= 0 && v >= 0 && u < a.w && v < a.h && a.d[v * a.w + u] >>> 24) b.set(x, y, mezcla(a.d[v * a.w + u], P.ani0, .2 + (k & 1) * .1)); }
   return b.borde(P.ink);
 });
-const tapa = t => { const nv = nivelCat(t.id); return spr('tapa' + t.id + nv + '_' + L.sitio.w + '_' + L.sitio.h, () => { const a = pintaBoleto(t, L.ancho, L.sitio.w, L.sitio.h), c = a.buf.copia(); for (const z of a.zonas) c.pega(pintaLatex(t, z), z.x, z.y); for (let i = 0; i < 5; i++) c.pega(cipi(i >= nv, HEX_CIPI[t.id]), a.cip.x + i * 14, a.cip.y); return c; }); };
+const tapa = t => { const nv = nivelCat(clase(t)); return spr('tapa' + t.id + nv + '_' + L.sitio.w + '_' + L.sitio.h, () => { const a = pintaBoleto(t, L.ancho, L.sitio.w, L.sitio.h), c = a.buf.copia(); for (const z of a.zonas) c.pega(pintaLatex(t, z), z.x, z.y); for (let i = 0; i < 5; i++) c.pega(cipi(i >= nv, HEX_CIPI[t.oro ? 'oro' : t.id]), a.cip.x + i * 14, a.cip.y); return c; }); };
 function dibCuentaPila() {
   const n = E.mazo.length; if (!n || !B) return; const s = L.sitio, t = '+' + n, w = anchoTexto(t, { f: 'm', b: true }) + 12, x = s.x - 4, y = s.y + s.h - 13; poner(cuadro(w, 19, 'oro'), x, y, 2); rotulo(g, t, x + 6, y + 6, { f: 'm', b: true, c: P.red0 });
 }
@@ -2423,7 +2705,7 @@ function dibBote() {
   if (lleva) marcoVivo(d.x - 3, d.y - 3, d.w + 6, d.h + 6, css(cerca ? 'lem' : 'white')); else if (vacio(B) && (E.sabe.tb || 0) < 5) g.drawImage(ICO_FLECHA.cv(), d.x + (d.w >> 1) - 9, d.y - 15 + Math.round(Math.sin(T * 8) * 3));
 }
 const sobreBote = (x, y) => dentroDe(bote(), x, y, 22);
-function dibVuelan() { for (const v of vuelan) { const k = suave(v.k / v.d), t = BOLETOS[v.i], m = spr('mini' + v.i, () => pintaMini(t, L.tablero.mw, L.tablero.mh)), s = L.sitio; g.drawImage(m.cv(), Math.round(v.x - 26 + (s.x + s.w / 2 - v.x) * k), Math.round(v.y - 22 + (s.y + s.h - 14 - v.y) * k - Math.sin(k * 3.14) * 22)); } }
+function dibVuelan() { for (const v of vuelan) { const k = suave(v.k / v.d), t = BOLETOS[v.i], m = v.oro ? spr('dorado', () => pintaDorado(26, 36)) : spr('mini' + v.i, () => pintaMini(t, L.tablero.mw, L.tablero.mh)), s = L.sitio, a = v.a || { x: s.x + s.w / 2, y: s.y + s.h - 14 }; g.drawImage(m.cv(), Math.round(v.x - m.w / 2 + (a.x - v.x) * k), Math.round(v.y - m.h / 2 + (a.y - v.y) * k - Math.sin(k * 3.14) * 22)); } }
 /* visita del cipitillo */
 function dibCipi() {
   if (!Cipi) return; const { k, d } = Cipi, s = L.sitio, zo = pieCipi(), e = rebote(lim(k / .35, 0, 1)) - suave(lim((k - d + .3) / .3, 0, 1)), q = Math.floor(k * 7) & 1, b = spr('cipi' + q, () => pintaCipi(q)), x = Math.round(zo.x - b.w / 2), y = Math.round(zo.y - b.h * e + Math.abs(Math.sin(k * 11)) * -5); void s;
@@ -2436,11 +2718,11 @@ function dibCoraYBoleto() {
   if (b) {
     if (b.est === 'entra') { const k = rebote(b.k), q = .25 + .75 * k, x = b.de.x + (s.x + s.w / 2 - b.de.x) * suave(b.k), y = b.de.y + (s.y + s.h / 2 - b.de.y) * suave(b.k); dibujaBoleto(b, x - s.w * q / 2, y - s.h * q / 2, q); }
     else if (b.est === 'sale') dibujaBoleto(b, s.x, s.y - Math.pow(b.k, 2) * (H + 60));
-    else if (b.est === 'vuela') { const d = bote(), o = b.de && b.agarre ? b.de : { x: L.sitio.x + L.sitio.w / 2, y: L.sitio.y + L.sitio.h / 2 }, q = (b.agarre ? .48 : 1) * (1 - .8 * suave(b.k)), cx = o.x + (d.x + d.w / 2 - o.x) * b.k, cy = o.y + (d.y + 8 - o.y) * b.k - Math.sin(b.k * 3.14) * 34; if (b.k < .62) dibujaBoleto(b, cx - L.sitio.w * q / 2, cy - L.sitio.h * q / 2, q); else bola(BOLETOS.indexOf(b.t), 1, cx, cy); }
+    else if (b.est === 'vuela') { const d = bote(), o = b.de && b.agarre ? b.de : { x: L.sitio.x + L.sitio.w / 2, y: L.sitio.y + L.sitio.h / 2 }, q = (b.agarre ? .48 : 1) * (1 - .8 * suave(b.k)), cx = o.x + (d.x + d.w / 2 - o.x) * b.k, cy = o.y + (d.y + 8 - o.y) * b.k - Math.sin(b.k * 3.14) * 34; if (b.k < .62) dibujaBoleto(b, cx - L.sitio.w * q / 2, cy - L.sitio.h * q / 2, q); else bola(indiceDe(b.t), 1, cx, cy); }
     else if (b.est === 'arruga') { if (b.k < 1) { const q = 1 - .9 * suave(b.k); dibujaBoleto(b, s.x + s.w * (1 - q) / 2, s.y + s.h * (1 - q) / 2, q); } }
     else if (b.est === 'listo' && (b.mx || b.my)) {
       /* en la mano se encoge, para que se vea a dónde va */
-      const q = (b.cerca = (b.cerca || 0) + ((moviendo && sobreBote(punta.x, punta.y) ? 1 : 0) - (b.cerca || 0)) * .3, 1 - .52 * suave(Math.hypot(b.mx, b.my) / 80) - .24 * b.cerca), a = moviendo || b.agarre || { x: L.sitio.x + L.sitio.w / 2, y: L.sitio.y + 40 }, px = a.x - L.sitio.x, py = a.y - L.sitio.y, x = s.x + px * (1 - q), y = s.y + py * (1 - q); g.globalAlpha = .4; caja(x + 5, y + 7, Math.round(s.w * q), Math.round(s.h * q), css('ani0')); g.globalAlpha = 1; dibujaBoleto(b, x, y, q);
+      const q = (b.cerca = (b.cerca || 0) + ((moviendo && (sobreBote(punta.x, punta.y) || sobrePerro(punta.x, punta.y)) ? 1 : 0) - (b.cerca || 0)) * .3, 1 - .52 * suave(Math.hypot(b.mx, b.my) / 80) - .24 * b.cerca), a = moviendo || b.agarre || { x: L.sitio.x + L.sitio.w / 2, y: L.sitio.y + 40 }, px = a.x - L.sitio.x, py = a.y - L.sitio.y, x = s.x + px * (1 - q), y = s.y + py * (1 - q); g.globalAlpha = .4; caja(x + 5, y + 7, Math.round(s.w * q), Math.round(s.h * q), css('ani0')); g.globalAlpha = 1; dibujaBoleto(b, x, y, q);
     } else {
       const tx = b.no > 0 ? Math.round(Math.sin(b.no * 60) * 3) : 0; g.globalAlpha = .42; caja(s.x + 4, s.y + 5, s.w, s.h, css('ani0')); g.globalAlpha = 1; dibujaBoleto(b, s.x + tx, s.y); const muerto = !b.tres && Object.keys(b.cuenta).length > 1;
       for (const z of b.zonas) {
@@ -2491,8 +2773,10 @@ function dibVicio() {
   rotulo(g, 'VICIO', x + 6, m.y + 3, { f: 's', c: P.white, o: P.ink }); g.drawImage(CARA[n].cv(), m.x + t, m.y + 3);
 }
 function dibVoz() {
-  if (!Voz.t) return; const o = { f: 'd', c: P.cer, o: P.pur0 }, an = W - (!L.ancho && debeRec() ? 56 : 0), l = partir(Voz.t, an - 14, o); let n = Math.floor(Voz.n), y = L.voz.y + Math.round((L.voz.h - l.length * 15) / 2) + 3;
-  g.globalAlpha = Voz.k > 7 ? lim(1 - (Voz.k - 7) / .8, 0, 1) : 1; for (const f of l) { if (n <= 0) break; const w = anchoTexto(f, o); rotulo(g, f.slice(0, n), (an - w) >> 1, y, o); n -= f.length; y += 15; } g.globalAlpha = 1;
+  if (!Voz.t) return; const iz = L.perro && L.perro.abajo ? 60 : 0, an = W - (!L.ancho && debeRec() ? 56 : 0) + iz, cabe = an - iz * 2 - 14; let o = { f: 'd', c: P.cer, o: P.pur0 }, p = 15, l = partir(Voz.t, cabe, o);
+  /* si no cabe en dos renglones, letra chica */
+  if (l.length * p > L.voz.h + 4) { o = { f: 'm', c: P.cer, o: P.pur0 }; p = 11; l = partir(Voz.t, cabe, o); } let n = Math.floor(Voz.n), y = L.voz.y + Math.round((L.voz.h - l.length * p) / 2) + 3;
+  g.globalAlpha = Voz.k > 7 ? lim(1 - (Voz.k - 7) / .8, 0, 1) : 1; for (const f of l) { if (n <= 0) break; const w = anchoTexto(f, o); rotulo(g, f.slice(0, n), (an - w) >> 1, y, o); n -= f.length; y += p; } g.globalAlpha = 1;
 }
 /* pistas para quien juega por primera vez */
 function pista(txt, cx, y) { const o = { f: 'd', c: P.ink }, w = anchoTexto(txt, o) + 18, x = lim(Math.round(cx - w / 2), 4, W - w - 4); poner(cuadro(w, 23, 'papel'), x, Math.round(y), 3); rotulo(g, txt, x + 9, Math.round(y) + 6, o); }
@@ -2573,7 +2857,7 @@ function dibCharla() {
 }
 /* escenas de la historia */
 const botonSaltar = () => ({ x: W - 66, y: 7, w: 60, h: 24 });
-function dibEscenas() { Cine.ahora = T; pintaMomento(g, esc.i, esc.t, M); const s = botonSaltar(); boton('Saltar', s, 'noche'); }
+function dibEscenas() { Cine.ahora = T; pintaMomento(g, esc.otra ? relato()[esc.i] : esc.i, esc.t, M); const s = botonSaltar(); boton('Saltar', s, 'noche'); }
 /* portada, con el Licenciado esperando */
 const botonesTitulo = () => { const w = 150, y = L.ancho ? H - 74 : H - (vieja ? 122 : 88), x = L.ancho ? Math.round(W * .31 - w / 2) : (W - w) >> 1; return vieja ? [{ id: 'sigue', t: 'Continuar', x, y: L.ancho ? y - 34 : y, w, h: 32, e: 'oro' }, { id: 'nueva', t: 'Empezar de nuevo', x, y: L.ancho ? y + 4 : y + 38, w, h: 28, e: 'madera' }] : [{ id: 'nueva', t: 'Empezar', x, y, w, h: 34, e: 'oro' }]; };
 function dibTitulo() {
@@ -2588,11 +2872,11 @@ function lluviaPapel() { if (quieto.matches) return; const c = ['yel1', 'crim2',
 /* cuaderno: cuentas y ajustes */
 let borrar = false, botones = [];
 function dibLibreta() {
-  const w = Math.min(W - 10, 300), h = Math.min(H - 8, 324), x = (W - w) >> 1, y = Math.max(3, (H - h) >> 1), num = n => n.toLocaleString('en-US'), filas = [['Platos lavados', num(E.platos)], ['Boletos raspados', num(E.bol)], ['Recibos de mamá', E.rec + ' de ' + RECIBOS.length], ['Mejor boleto', dinero(E.mejor)], ['Gastado', dinero(E.gasto)], ['Ganado', dinero(E.gano)]], bal = E.gano - E.gasto, tx = (t, a, b, o) => rotulo(g, t, a, b, Object.assign({ f: 'd', c: P.ink }, o));
+  const w = Math.min(W - 10, 300), h = Math.min(H - 8, 352), x = (W - w) >> 1, y = Math.max(3, (H - h) >> 1), R = h < 320 ? 13 : 17, num = n => n.toLocaleString('en-US'), filas = [['Partida', num(E.vuelta)], ['Platos lavados', num(E.platos)], ['Boletos raspados', num(E.bol)], ['Recibos de mamá', E.rec + ' de ' + RECIBOS.length], ['Mejor boleto', dinero(E.mejor)], ['Gastado', dinero(E.gasto)], ['Ganado', dinero(E.gano)]], bal = E.gano - E.gasto, tx = (t, a, b, o) => rotulo(g, t, a, b, Object.assign({ f: 'd', c: P.ink }, o));
   g.globalAlpha = .55; caja(0, 0, W, H, css('ani0')); g.globalAlpha = 1; poner(spr('cuaderno' + w + '_' + h, () => pintaCuaderno(w, h)), x, y, 6); tx('Memorias de un lavaplatos', x + 28, y + 22, { c: P.crim1 }); botones = []; const bt = (t, bx, by, bw, e, fn, id, bh = 26) => { const r = boton(t, { x: bx, y: by, w: bw, h: bh }, e); botones.push(Object.assign(r, { fn, id })); }, m = x + 28, a = w - 40;
-  if (borrar) { partir('¿Borrar todo y empezar de nuevo? No hay forma de recuperarlo.', a, { f: 'd' }).forEach((t, i) => tx(t, m, y + 58 + i * 17)); bt('Sí, borrar', m, y + 140, 110, 'no', () => { E = deCero(E); borrar = false; vieja = null; escribeYa(); reinicia(); }); bt('No', m + 118, y + 140, a - 118, 'madera', () => { borrar = false; }); return; }
-  filas.forEach(([q, v], i) => { tx(q, m, y + 41 + i * 17, { c: P.plum }); tx(v, x + w - 14, y + 41 + i * 17, { al: 'd' }); }); tx('Balance de la suerte', m, y + 143, { c: P.plum }); tx((bal > 0 ? '+' : '') + dinero(bal), x + w - 14, y + 143, { c: bal < 0 ? P.crim2 : P.grn1, al: 'd' });
-  const d = (a - 6) >> 1, z = h < 320 ? 29 : 31, y0 = y + 166, ct = compartir && !compartir.hidden; bt('Sonido: ' + (E.son ? 'sí' : 'no'), m, y0, d, 'madera', cambiaSonido, 'sonido'); bt('Música: ' + (E.son && E.mus ? 'sí' : 'no'), m + d + 6, y0, a - d - 6, 'madera', cambiaMusica, 'musica'); bt('Ver historia', m, y0 + z, d, 'madera', () => empezar(true), 'historia'); bt('Empezar de cero', m + d + 6, y0 + z, a - d - 6, 'madera', () => { borrar = true; }, 'borrar'); if (ct) bt('Compartir', m, y0 + z * 2, d, 'si', null, 'compartir'); bt('Cerrar', ct ? m + d + 6 : m, y0 + z * 2, ct ? a - d - 6 : a, 'oro', cierraLibreta, 'cerrar');
+  if (borrar) { partir('¿Borrar todo, hasta los prestigios y las ventajas? No hay forma de recuperarlo.', a, { f: 'd' }).forEach((t, i) => tx(t, m, y + 58 + i * 17)); bt('Sí, borrar', m, y + 140, 110, 'no', () => { E = deCero(E); borrar = false; vieja = null; escribeYa(); reinicia(); }); bt('No', m + 118, y + 140, a - 118, 'madera', () => { borrar = false; }); return; }
+  filas.forEach(([q, v], i) => { tx(q, m, y + 40 + i * R, { c: P.plum }); tx(v, x + w - 14, y + 40 + i * R, { al: 'd' }); }); tx('Balance de la suerte', m, y + 40 + R * 7, { c: P.plum }); tx((bal > 0 ? '+' : '') + dinero(bal), x + w - 14, y + 40 + R * 7, { c: bal < 0 ? P.crim2 : P.grn1, al: 'd' });
+  const d = (a - 6) >> 1, z = h < 320 ? 27 : 30, yt = y + 40 + R * 8 + 5, y0 = yt + z, ct = compartir && !compartir.hidden; { const n = porRecoger(); bt('Títulos y ventajas' + (n ? '  (' + n + ')' : ''), m, yt, a, n || faseLista() ? 'oro' : 'si', abrePared, 'titulos', 25); } bt('Sonido: ' + (E.son ? 'sí' : 'no'), m, y0, d, 'madera', cambiaSonido, 'sonido'); bt('Música: ' + (E.son && E.mus ? 'sí' : 'no'), m + d + 6, y0, a - d - 6, 'madera', cambiaMusica, 'musica'); bt('Ver historia', m, y0 + z, d, 'madera', () => empezar(true), 'historia'); bt('Empezar de cero', m + d + 6, y0 + z, a - d - 6, 'madera', () => { borrar = true; }, 'borrar'); if (ct) bt('Compartir', m, y0 + z * 2, d, 'si', null, 'compartir'); bt('Cerrar', ct ? m + d + 6 : m, y0 + z * 2, ct ? a - d - 6 : a, 'madera', cierraLibreta, 'cerrar');
   tx('Es ficción: aquí no hay dinero real.', x + (w >> 1) + 8, y0 + z * 3 + 4, { f: 'm', c: P.taupe, al: 'c' });
 }
 function dibFoco() { const r = foco && zonaFoco(foco); if (r) { marcoVivo(r.x - 3, r.y - 3, r.w + 6, r.h + 6, css('white')); marcoVivo(r.x - 5, r.y - 5, r.w + 10, r.h + 10, css('ink')); } }
@@ -2601,13 +2885,123 @@ function dibLatido() { const v = E.vicio; if (v < 70 || quieto.matches || E.paso
 function dibRecaida() { if (reca <= 0) return; const k = 1.9 - reca, a = k < .12 ? k / .12 : lim(reca / .5, 0, 1); g.globalAlpha = a * .75; caja(0, 0, W, H, css('mag0')); g.globalAlpha = a; const l = spr('recaida', () => { const b = letra('¡RECAÍDA!', { f: 'd', g: [P.white, P.lem, P.yel1, P.or2] }).triple(); b.borde(P.red0, true); b.borde(P.ink, true); b.borde(P.ink, true); return b; }); g.drawImage(l.cv(), Math.round(W / 2 - l.w / 2 + (Math.random() - .5) * 4), Math.round(H * .36 - l.h / 2 + (Math.random() - .5) * 4)); g.globalAlpha = 1; }
 
 function dibuja() {
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (modo === 'titulo') dibTitulo(); else if (modo === 'escenas') dibEscenas();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (modo === 'titulo') dibTitulo(); else if (modo === 'escenas') dibEscenas(); else if (modo === 'pared' || modo === 'tienda') { modo === 'pared' ? dibPared() : dibTienda(); dibParticulas(); }
   else {
     if (temblor > .2 && !quieto.matches) g.translate(Math.round((Math.random() - .5) * temblor), Math.round((Math.random() - .5) * temblor));
-    dibMesa(); dibPenumbra(); dibPistas(); dibCipi(); dibLatido(); dibHud(); if (modo !== 'charla') dibRecibo(); if (modo === 'mesa') dibVoz(); dibMensaje(); dibParticulas(); dibRecaida(); dibLogro(); if (modo === 'charla') dibCharla(); if (modo === 'libreta') dibLibreta(); if (modo === 'mejora') dibMejora(); if (modo === 'recibo') dibTarjetaRecibo();
+    dibMesa(); dibPenumbra(); dibCumbia(); dibMarcaTitulos(); dibCompa(); dibPistas(); dibCipi(); dibLatido(); dibHud(); if (!hayDiploma()) dibMarcaTitulos(); if (modo !== 'charla') dibRecibo(); if (modo === 'mesa') dibVoz(); dibMensaje(); dibAviso(); dibParticulas(); dibRecaida(); dibLogro(); if (modo === 'charla') dibCharla(); if (modo === 'libreta') dibLibreta(); if (modo === 'mejora') dibMejora(); if (modo === 'recibo') dibTarjetaRecibo(); if (modo === 'gradua') dibGradua();
   }
   dibFoco(); if (negro > 0) { g.globalAlpha = lim(negro, 0, 1); caja(-9, -9, W + 18, H + 18, css('ink')); g.globalAlpha = 1; }
 }
+/* ============================================================
+   10b. PARED DE TÍTULOS, TIENDA DE VENTAJAS Y LO NUEVO DE LA MESA
+   ============================================================ */
+const titulin = () => spr('titulin', () => pintaTitulin(1)), logroIco = id => spr('logro_' + id, ICO_LOGRO[id]), ventIco = id => spr('vent_' + id, ICO_VENT[id]);
+/* papel tapiz con comillas: por fin alguien colgó algo en ese cuarto */
+const tapiz = () => spr('tapiz' + W + '_' + H, () => {
+  const b = new Buf(W, H), c = letra('«', { f: 'd', c: hex('3d4378') }), d = letra('»', { f: 'd', c: hex('3d4378') }); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) b.set(x, y, Math.floor(x / 14) & 1 ? P.ani1 : hex('2f3364')); for (let y = 34; y < H; y += 30) for (let x = (y / 30 & 1) ? 2 : 16; x < W; x += 28) b.pega(x / 28 & 1 ? c : d, x, y);
+  madera(b, 0, 0, W, 27, 40, 5); b.rect(0, 27, W, 1, P.red0); b.rect(0, 28, W, 2, conAlfa(P.ink, .5)); madera(b, 0, H - 32, W, 32, 40, 9); b.rect(0, H - 33, W, 1, P.red0); b.rect(0, H - 32, W, 1, P.brn4); return b;
+});
+/* botones de abajo, repartidos a lo ancho. l = [[id, texto, estilo, peso]] */
+function filaBotones(l) { const g0 = 5, tot = l.reduce((a, q) => a + q[3], 0), an = Math.min(W - 10, 520), x0 = (W - an) >> 1; let x = x0; return l.map(([id, t, e, p]) => { const w = Math.floor((an - g0 * (l.length - 1)) * p / tot), r = { id, t, e, x, y: H - 27, w, h: 22 }; x += w + g0; return r; }); }
+const botonesPared = () => filaBotones([...(faseLista() ? [['otra', 'Siguiente partida', 'oro', 1.9]] : []), modo === 'pared' ? ['tienda', 'Ventajas', 'si', 1.1] : ['pared', 'Títulos', 'si', 1.1], ['cerrar', 'Cerrar', 'madera', .9]]);
+function celdasPared() {
+  const an = L.ancho, cols = an ? 5 : 2, fil = an ? 2 : 5, sep = 4, y0 = 31, alto = H - 34 - y0 - 3, tw = Math.min(W - 8, an ? 720 : 420), w = Math.floor((tw - sep * (cols - 1)) / cols), h = Math.min(an ? 136 : 92, Math.floor((alto - sep * (fil - 1)) / fil)), x0 = (W - (w + sep) * cols + sep) >> 1, yy = y0 + ((alto - h * fil - sep * (fil - 1)) >> 1);
+  return LOGROS.map((l, i) => ({ id: 'l' + i, l, x: x0 + (i % cols) * (w + sep), y: yy + Math.floor(i / cols) * (h + sep), w, h }));
+}
+function celdasTienda() {
+  const an = L.ancho, n = VENTAJAS.length, sep = 4, y0 = 31, alto = H - 34 - y0 - 3, tw = Math.min(W - 8, an ? 720 : 420); if (an) { const w = Math.floor((tw - sep * (n - 1)) / n), h = Math.min(262, alto), x0 = (W - (w + sep) * n + sep) >> 1, y = y0 + ((alto - h) >> 1); return VENTAJAS.map((v, i) => { const x = x0 + i * (w + sep); return { id: v.id, v, x, y, w, h, compra: { x: x + 7, y: y + h - 32, w: w - 14, h: 25 } }; }); }
+  const h = Math.min(94, Math.floor((alto - sep * (n - 1)) / n)), x = (W - tw) >> 1, y1 = y0 + ((alto - h * n - sep * (n - 1)) >> 1); return VENTAJAS.map((v, i) => { const y = y1 + i * (h + sep); return { id: v.id, v, x, y, w: tw, h, compra: { x: x + tw - 65, y: y + 6, w: 59, h: 25 } }; });
+}
+const contador = () => ({ x: W - 74, y: 3, w: 70, h: 22 });
+function dibCabezaPared(t) {
+  g.drawImage(tapiz().cv(), 0, 0); rotulo(g, t, 9, 9, { f: 'd', c: P.lem, o: P.red0 }); const c = contador(), n = String(E.pre), a = anchoTexto(n, { f: 'd' }); poner(cuadro(c.w, c.h, 'papel'), c.x, c.y, 2); g.drawImage(titulin().cv(), c.x + 5, c.y - 1 - (saltaPre > 0 ? Math.round(Math.sin(saltaPre * 3.14) * 4) : 0)); rotulo(g, 'x', c.x + 36, c.y + 8, { f: 'm', c: P.taupe }); rotulo(g, n, c.x + c.w - 9 - a, c.y + 5, { f: 'd', c: P.crim1 }); if (W > 330) { const q = 'Prestigios'; rotulo(g, q, c.x - 7 - anchoTexto(q, { f: 'm' }), 10, { f: 'm', c: P.pch3, o: P.red0 }); }
+}
+let saltaPre = 0;
+function barrita(x, y, w, v, n, c) { caja(x, y, w, 7, css('ink')); caja(x + 1, y + 1, w - 2, 5, css('pel1')); caja(x + 1, y + 1, Math.round((w - 2) * lim(v / n, 0, 1)), 5, css(c)); }
+function dibPared() {
+  dibCabezaPared('Pared de títulos'); const an = L.ancho;
+  for (const c of celdasPared()) {
+    const e = E.log[c.l.id] || 0, sal = e === 1 && !quieto.matches ? Math.round(Math.abs(Math.sin(T * 4 + c.x)) * 2) : 0, y = c.y - sal, co = e ? P.crim1 : P.can0, cq = e ? P.taupe : P.can1, v = Math.min(c.l.v(), c.l.n);
+    poner(spr('tit' + c.w + '_' + c.h + '_' + e, () => pintaTitulo(c.w, c.h, e)), c.x, y, 2); const ic = logroIco(c.l.id), al = an ? 'c' : undefined, tx = an ? c.x + (c.w >> 1) : c.x + 41, tw = an ? c.w - 18 : c.w - 51; if (!e) g.globalAlpha = .75; g.drawImage(ic.cv(), an ? c.x + ((c.w - 26) >> 1) : c.x + 11, an ? y + 10 : y + ((c.h - 26) >> 1) - (e === 1 || c.l.n > 1 && !e ? 5 : 0)); g.globalAlpha = 1;
+    const gr = c.h >= 72, f1 = gr ? 'd' : 'm', p1 = gr ? 12 : 9, l1 = partir(c.l.t, tw, { f: f1 }), l2 = e === 1 ? partir('¡Listo! Tocá para recoger', tw, { f: 'm' }) : partir(c.l.q, tw, { f: 'm' }), alto = l1.length * p1 + l2.length * 9 + 3, bar = !e && c.l.n > 1 ? 11 : 0; let ty = an ? y + 40 : y + Math.max(gr ? 8 : 9, (c.h - alto - bar) >> 1);
+    for (const q of l1) { rotulo(g, q, tx, ty, { f: f1, c: co, al }); if (e && !gr) rotulo(g, q, tx + 1, ty, { f: f1, c: co, al }); ty += p1; } ty += 3; for (const q of l2) { rotulo(g, q, tx, ty, { f: 'm', c: e === 1 ? P.grn1 : cq, al }); ty += 9; }
+    if (bar) { const n = v + '/' + c.l.n, a = anchoTexto(n, { f: 'm' }), bx = c.x + 10, bw = c.w - 26 - a; barrita(bx, y + c.h - 16, bw, v, c.l.n, 'yel1'); rotulo(g, n, c.x + c.w - 10 - a, y + c.h - 16, { f: 'm', c: P.can0 }); }
+    if (e === 2) g.drawImage(spr('cera', pintaCera).cv(), c.x + c.w - 19, y + c.h - 22); if (e === 1) marcoVivo(c.x - 1, y - 1, c.w + 2, c.h + 2, css('lem')); if (punta.raton && dentroDe(c, punta.x, punta.y) && e === 1) marcoVivo(c.x - 3, y - 3, c.w + 6, c.h + 6, css('white'));
+  }
+  dibPieParedes();
+}
+function dibTienda() {
+  dibCabezaPared('Ventajas'); const an = L.ancho, lista = faseLista();
+  for (const c of celdasTienda()) {
+    const v = c.v, n = V(v.id), tope = n >= TOPE_VENT, costo = v.costo[n], puede = lista && !tope && E.pre >= costo, ic = ventIco(v.id); poner(spr('fila' + c.w + '_' + c.h, () => pintaCuadro(c.w, c.h, 'papel')), c.x, c.y, 2);
+    const mx = an ? c.x + ((c.w - 50) >> 1) : c.x + 6, my = an ? c.y + 7 : c.y + ((c.h - 50) >> 1) - 1; g.drawImage(spr('nicho', () => { const b = new Buf(50, 50); b.rect(0, 0, 50, 50, P.ink); for (let y = 1; y < 49; y++) for (let x = 1; x < 49; x++) b.set(x, y, Math.floor((x + y) / 7) & 1 ? P.blu1 : P.ani3); b.marco(1, 1, 48, 48, P.ani4); return b; }).cv(), mx, my); const br = n && !quieto.matches && parK > .2 && saltoVent === v.id ? Math.round(Math.abs(Math.sin(T * 9)) * 3) : 0; g.drawImage(ic.cv(), mx + 3, my + 3 - br);
+    const tx = an ? c.x + (c.w >> 1) : c.x + 62, tw = an ? c.w - 12 : c.w - 132; let ty = an ? c.y + 62 : c.y + 7; const lt = partir(v.t, tw, { f: 'd' }); for (const q of lt) { rotulo(g, q, tx, ty, { f: 'd', c: P.crim1, al: an ? 'c' : undefined }); ty += 13; } ty += 2;
+    /* cinco niveles; los de las fases que vienen llevan candadito */
+    const pw = 13, px = an ? c.x + ((c.w - pw * 5 - 8) >> 1) : tx; for (let k = 0; k < 5; k++) { const x = px + k * (pw + 2), cer = k >= TOPE_VENT; caja(x, ty, pw, 9, css('ink')); caja(x + 1, ty + 1, pw - 2, 7, css(k < n ? 'yel1' : cer ? 'can2' : 'paper2')); if (k < n) caja(x + 1, ty + 1, pw - 2, 2, css('lem')); else if (cer) { caja(x + 5, ty + 2, 3, 1, css('can3')); caja(x + 4, ty + 3, 5, 4, css('can3')); } else if (k === n && puede && Math.sin(T * 6) > 0) caja(x + 1, ty + 1, pw - 2, 7, css('grn3')); } ty += 13;
+    const dw = an ? c.w - 14 : c.w - 70, txt = v.d(Math.min(n + 1, tope ? n : 5)), sitio = (an ? c.compra.y - 4 : c.y + c.h - 5) - ty, gl = partir(txt, dw, { f: 'd' }), gr = gl.length * 13 <= sitio, pl = gr ? 13 : 9; (gr ? gl : partir(txt, dw, { f: 'm' }).slice(0, Math.max(2, Math.floor(sitio / 9)))).forEach(q => { rotulo(g, q, tx, ty, { f: gr ? 'd' : 'm', c: P.plum, al: an ? 'c' : undefined }); ty += pl; });
+    const b = c.compra, a = puede && Math.sin(T * 5) > .3 && !quieto.matches ? 1 : 0; poner(cuadro(b.w, b.h, tope ? 'si' : puede ? 'oro' : 'gris'), b.x, b.y - a, 2); if (tope) rotulo(g, 'Fase 2', b.x + (b.w >> 1), b.y + 7, { f: 'd', c: P.white, o: P.ink, al: 'c' }); else { const s = String(costo), sw = anchoTexto(s, { f: 'd' }), x = b.x + ((b.w - sw - 30) >> 1); rotulo(g, s, x, b.y + 7 - a, { f: 'd', c: puede ? P.red0 : P.white, o: puede ? 0 : P.ink }); g.drawImage(titulin().cv(), x + sw + 5, b.y + 2 - a); }
+  }
+  dibPieParedes();
+}
+let saltoVent = '';
+function dibPieParedes() {
+  for (const b of botonesPared()) boton(b.t, b, b.e, { a: b.id === 'otra' && Math.sin(T * 4) > 0 && !quieto.matches ? 1 : 0 });
+  for (const v of vuelaT) { const k = suave(v.k / v.d), c = contador(); g.drawImage(titulin().cv(), Math.round(v.x + (c.x + 5 - v.x) * k), Math.round(v.y + (c.y - v.y) * k - Math.sin(k * 3.14) * 26)); }
+  if (parAvisoK > 0) { const o = { f: 'd', c: P.ink }, w = Math.min(W - 16, anchoTexto(parAviso, o) + 20), l = partir(parAviso, w - 16, o), h = 10 + l.length * 14, x = (W - w) >> 1, y = H - 38 - h; poner(cuadro(w, h, 'papel'), x, y, 3); l.forEach((q, i) => rotulo(g, q, W >> 1, y + 5 + i * 14, Object.assign({ al: 'c' }, o))); }
+}
+/* confirmar la siguiente partida */
+const cajaGrad = () => { const w = Math.min(W - 12, 292), h = 232, x = (W - w) >> 1, y = Math.max(4, (H - h) >> 1); return { x, y, w, h, sube: { x: x + 14, y: y + h - 71, w: w - 28, h: 30 }, cierra: { x: x + 14, y: y + h - 35, w: w - 28, h: 24 } }; };
+function dibGradua() {
+  const c = cajaGrad(), tx = (t, x, y, o) => rotulo(g, t, x, y, Object.assign({ f: 'd', c: P.ink }, o)); g.globalAlpha = .6; caja(0, 0, W, H, css('ani0')); g.globalAlpha = 1; poner(cuadro(c.w, c.h, 'papel'), c.x, c.y, 6); g.drawImage(spr('titGrande', () => pintaTitulin(2.2)).cv(), c.x + 14, c.y + 13); tx('Graduarte otra vez', c.x + 84, c.y + 14, { c: P.crim1 }); tx('Partida ' + (E.vuelta + 1), c.x + 84, c.y + 30, { c: P.taupe });
+  let y = c.y + 66; const falta = LOGROS.length - recogidos() - porRecoger(), pon = (t, col) => { for (const q of partir(t, c.w - 28, { f: 'd' })) { tx(q, c.x + 14, y, { c: col }); y += 14; } y += 4; }; pon('Se quedan tus prestigios y ventajas.', P.grn1); pon('Se va lo demás: dinero, recibos, cora, elefantito y cipitillos.', P.plum); if (falta) pon(falta === 1 ? 'Te falta 1 logro de esta partida.' : 'Te faltan ' + falta + ' logros de esta partida.', P.crim1);
+  boton('Empezar la partida ' + (E.vuelta + 1), c.sube, 'oro', { a: Math.sin(T * 5) > .3 ? 1 : 0 }); boton('Todavía no', c.cierra, 'madera');
+}
+/* aviso de logro: baja desde arriba con su título */
+const cajaAviso = () => { const w = Math.min(W - 16, 232), h = 40, k = Aviso ? rebote(Math.min(1, Aviso.k / .35)) * (1 - suave((Aviso.k - 3.1) / .3)) : 0; return { x: (W - w) >> 1, y: Math.round(-h - 6 + (h + 6 + L.hud.h + 4) * k), w, h }; };
+function dibAviso() {
+  if (!Aviso) return; const c = cajaAviso(); poner(cuadro(c.w, c.h, 'papel'), c.x, c.y, 4); g.drawImage(titulin().cv(), c.x + 8, c.y + 9); g.drawImage(logroIco(Aviso.ic).cv(), c.x + c.w - 33, c.y + 6); rotulo(g, '¡Logro!', c.x + 40, c.y + 6, { f: 'm', c: P.grn1 }); const o = { f: 'd', c: P.crim1 }, l = anchoTexto(Aviso.t, o) > c.w - 78 ? { f: 'm', b: true, c: P.crim1 } : o; rotulo(g, Aviso.t, c.x + 40, c.y + 18, l);
+}
+/* el diploma de la mesa: cuántos títulos esperan */
+function dibGlobito(n, x, y) { const b = quieto.matches ? 0 : Math.round(Math.abs(Math.sin(T * 4)) * 2), q = spr('globito', () => icono(15, 15, w => { w.disco(7.5, 7.5, 6.4, P.crim2); w.disco(5.6, 5, 1.6, P.or3); })); poner(q, x, y - b, 1); rotulo(g, String(n), x + 8, y + 4 - b, { f: 'm', b: true, c: P.white, al: 'c' }); }
+function dibMarcaTitulos() {
+  const n = porRecoger(), d = L.deco.find(q => q.n === 'diploma'), otra = faseLista(), hb = botonesHud()[0], z = d && E.titulo ? { x: d.x + d.w - 9, y: d.y - 5 } : { x: hb.x + hb.w - 9, y: hb.y - 3 }; if (n) dibGlobito(n, z.x, z.y);
+  if (guia() === 'dip') { if (d && E.titulo) g.drawImage(ICO_FLECHA.cv(), d.x + (d.w >> 1) - 9, d.y - 16 + Math.round(Math.sin(T * 6) * 3)); else g.drawImage(ICO_FLECHA.cv(), hb.x + 5, hb.y + hb.h + 3 + Math.round(Math.sin(T * 6) * 2)); } void otra;
+}
+
+/* --- el perrito en su orilla --- */
+function dibPerro() {
+  const d = L.perro; if (!d || !V('perrito') || E.paso < 3) return; const q = quieto.matches, tr = E.per.c.length > 0, vel = turbo() > 1 ? 1.7 : 1, f = Math.floor(T * 7 * vel), duerme = !tr && Perro.quieto > 30 && Perro.mimo <= 0;
+  const pose = { cola: q ? 0 : Perro.feliz > 0 ? [-1, 0, 1, 0][Math.floor(T * 14) & 3] : tr || Perro.quieto < 12 ? [-1, 0, 1, 0][Math.floor(T * 5) & 3] : 0 }; if (duerme) { pose.ojos = 'cerrados'; pose.dy = 3 + (Math.floor(T * .8) & 1); pose.oreja = 0; } else if (Perro.mimo > 0 || Perro.feliz > .9) { pose.ojos = 'feliz'; pose.boca = Perro.feliz > 1.4 ? 'guau' : 'lengua'; pose.dy = Math.floor(T * 8) & 1 ? -1 : 0; pose.oreja = 1; } else if (Perro.triste > 0) { pose.dy = 2; pose.oreja = 0; pose.ojos = 'cerrados'; } else if (tr) { const a = f & 3; pose.pi = q ? 0 : a === 0 ? 1 : a === 1 ? .4 : 0; pose.pd = q ? 0 : a === 2 ? 1 : a === 3 ? .4 : 0; pose.dy = 1 + (f >> 1 & 1); pose.lado = a < 2 ? -1 : 1; pose.boca = Math.floor(T / 5) & 1 ? 'lengua' : ''; } else { const t = T % 6; if (t < .14) pose.ojos = 'cerrados'; pose.lado = t > 3.4 && t < 4.6 ? 1 : 0; pose.mira = t > 2 && t < 3 ? 1 : 0; pose.oreja = t > 5.3 && t < 5.6 ? 1.5 : 0; pose.boca = Math.floor(T / 7) & 1 ? 'lengua' : ''; }
+  const k = JSON.stringify(pose), s = spr('perro' + k, () => pintaPerro(pose)), y = d.y - Math.round(Math.sin(Perro.brinca * 3.14) * 9); poner(s, d.x, y, 3, .35);
+  if (duerme && !q) for (let i = 0; i < 2; i++) { const z = (T * .4 + i * .5) % 1; g.globalAlpha = Math.sin(z * 3.14); rotulo(g, 'z', d.x + 46 + z * 8, d.y + 8 - z * 16, { f: i ? 'm' : 'd', c: P.white, o: P.ani0 }); g.globalAlpha = 1; }
+  if (tr) {
+    const t = boletoPor(E.per.c[0]), p = lim(E.per.k / tardaPerro(), 0, 1), v = Math.floor(p * 3 + .4), b = spr('bolet' + t.id + v, () => pintaBoletito(t, v / 3)); g.drawImage(b.cv(), d.x + 13, d.y + 43); if ((f & 1) && !q) caja(d.x + 20 + (f * 7) % 22, d.y + 44 + (f * 3) % 6, 2, 1, cssDe(t.cir[0]));
+    const w = 34; caja(d.x + 13, d.y + 61, w, 5, css('ink')); caja(d.x + 14, d.y + 62, w - 2, 3, css('pel1')); caja(d.x + 14, d.y + 62, Math.round((w - 2) * p), 3, css(turbo() > 1 ? 'lem' : 'grn3'));
+  }
+  const n = E.per.c.length; if (n || moviendo) { const t = n + '/' + cabePerro(), w = anchoTexto(t, { f: 'm' }) + 8; poner(cuadro(w, 13, 'oro'), d.x + 1, d.y + 1, 1); rotulo(g, t, d.x + 5, d.y + 3, { f: 'm', c: P.red0 }); }
+  if (moviendo && B && !B.tocado && !B.t.oro) marcoVivo(d.x + 2, d.y - 2, d.w - 4, d.h + 2, css(sobrePerro(punta.x, punta.y) ? 'lem' : 'white'));
+  if (!E.sabe.pe && !n && (E.mazo.length || B && !B.tocado && B.est === 'listo') && modo === 'mesa' && !Msj && !guia()) g.drawImage(ICO_FLECHA.cv(), d.x + 21, d.y - 15 + Math.round(Math.sin(T * 6) * 3));
+}
+const sobrePerro = (x, y) => !!L.perro && V('perrito') > 0 && E.paso >= 3 && dentroDe(L.perro, x, y, 10);
+/* --- radio y estampita en la caja de herramientas --- */
+function dibNuevas() {
+  if (E.paso < 3) return;
+  if (V('radio')) { const c = casilla(2), on = Rad.on > 0, f = Math.floor(T * 7), s = spr('radio' + (on ? 1 : 0) + (on ? f & 3 : 0), () => pintaRadio(on ? 1 : 0, f & 3)), y = c.y + ((c.h - s.h) >> 1) + 1 - (on && !quieto.matches ? Math.abs(f % 2) * 2 : 0); g.drawImage(s.cv(), c.x + ((c.w - s.w) >> 1), y); if (on) { const w = c.w - 6, k = Rad.on / RADIO.dura[V('radio') - 1]; caja(c.x + 3, c.y + c.h - 5, w, 4, css('ink')); caja(c.x + 4, c.y + c.h - 4, Math.round((w - 2) * k), 2, css('lem')); } }
+  if (V('estampita')) { const libre = !bote().chico, c = casilla(libre ? 3 : 1), s = libre ? spr('estampa', () => pintaEstampita(c.h > 44 ? 1 : .8)) : spr('estampaCh', () => pintaEstampita(.5)); if (libre) g.drawImage(s.cv(), c.x + ((c.w - s.w) >> 1), c.y + ((c.h - s.h) >> 1)); else g.drawImage(s.cv(), c.x + c.w - s.w + 2, c.y - 3); }
+}
+/* notas que salen del radio y foquitos en la orilla mientras suena la cumbia */
+function dibCumbia() {
+  if (Rad.on <= 0 || quieto.matches) return; const c = casilla(2); for (let i = 0; i < 4; i++) { const k = (T * .55 + i * .25) % 1, s = spr('nota' + i, () => pintaNota(['lem', 'tea3', 'ros3', 'blu4'][i], i & 1)); g.globalAlpha = Math.sin(k * 3.14); g.drawImage(s.cv(), Math.round(c.x + 12 + Math.sin(k * 7 + i * 2) * 14 + (i - 1.5) * 6), Math.round(c.y + 4 - k * 40)); } g.globalAlpha = 1;
+  const f = Math.floor(T * 6), y0 = L.tela.y, y1 = L.tela.y + L.tela.h - 4; for (let x = 4, i = 0; x < W - 4; x += 13, i++) { const q = css(['lem', 'crim2', 'tea3', 'mag2'][(i + f) & 3]); caja(x, y0 + 1, 4, 3, q); caja(x, y1, 4, 3, q); }
+}
+/* --- Chepe se asoma por la orilla derecha --- */
+const cajaCompa = () => { const k = Cha ? rebote(Math.min(1, Cha.k / .4)) * (1 - suave((Cha.k - 3.9) / .45)) : 0; return { x: Math.round(W - 74 * k), y: L.voz.y - 70, w: 74, h: 74 }; };
+function dibCompa() {
+  if (!Cha) return; const c = cajaCompa(), habla = Cha.k < 2.6 && Math.floor(T * 9) & 1; g.save(); g.beginPath(); g.rect(0, 0, W, L.voz.y + 5); g.clip(); poner(spr('compa' + (Cha.dado ? 'v' : '') + (habla ? 1 : 0), () => { const s = pintaCompa(habla ? 'habla' : 'grande', 0); if (Cha.dado) for (let y = 0; y < s.h; y++) for (let x = 0; x < 31; x++) if (y < 47) s.set(x, y, 0); return s; }), c.x, c.y, 3); g.restore();
+  if (Cha.k > .45 && Cha.k < 3.7) globo(g, W, Cha.t, c.x + 40, c.y + 4, Math.floor((Cha.k - .45) * 40), { max: 168 });
+}
+/* brillo que cruza el boleto dorado */
+function dibBrillo(x, y, w, h) { if (quieto.matches) return; const k = (T % 2.6) / 1.1; if (k > 1) return; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.globalAlpha = .34; g.fillStyle = css('white'); const X = x - 40 + (w + 80) * k; for (let j = 0; j < h; j += 2) g.fillRect(Math.round(X - j * .35), y + j, 16, 2); g.restore(); g.globalAlpha = 1; }
 /* ============================================================
    11. MANOS A LA MESA: puntero, teclado y ciclo del juego
    ============================================================ */
@@ -2631,20 +3025,24 @@ function baja(e) {
   if (modo === 'escenas') return dentroDe(botonSaltar(), x, y, 7) ? aLaMesa() : avanzaEscena(); if (modo === 'charla') return avanzaCharla();
   if (modo === 'mejora') { const c = cajaMej(); if (dentroDe(c.sube, x, y, 2)) return subeMejora(); if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) return cierraMejora(); return; }
   if (modo === 'recibo') { const c = cajaRec(); if (dentroDe(c.sube, x, y, 2)) return abona(); if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) return cierraRecibo(); return; }
+  if (modo === 'pared' || modo === 'tienda') return tocaPared(x, y);
+  if (modo === 'gradua') { const c = cajaGrad(); if (dentroDe(c.sube, x, y, 2)) { Son.fanfarria(); return otraPartida(); } if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) { modo = 'tienda'; Son.toque(); } return; }
   if (modo === 'libreta') { const b = botones.find(q => dentroDe(q, x, y, 2)); if (b) { if (b.fn) { Son.toque(); b.fn(); } } else if (!borrar && Math.abs(x - W / 2) > Math.min(W - 10, 300) / 2) cierraLibreta(); return; }
   if (sobreMsj(x, y)) { const c = cajaMsj(); if (Msj.k > .3) { if (dentroDe(c.si, x, y, 3)) respondeMensaje(true); else if (dentroDe(c.no, x, y, 3)) respondeMensaje(false); } return; }
+  if (Aviso && Aviso.k > .3 && Aviso.k < 3.1 && dentroDe(cajaAviso(), x, y, 3)) { Aviso = null; return abrePared(); }
   for (const b of botonesHud()) if (dentroDe(b, x, y, 4)) return b.id === 'sonido' ? giraSonido() : abreLibreta();
   if (debeRec() && dentroDe(L.recibo, x, y, 3)) return abreRecibo();
   const m = E.paso >= 3 && medidor(); if (m && dentroDe(m, x, y, 4)) { Son.toque(); return voz(E.vicio > 60 && Math.random() < .5 ? DECIR.vicio[1] : DECIR.vicio[0], true); }
   if (B && dentroDe(L.sitio, x, y, 7)) { if (B.est === 'sello' && B.k > .15) B.k = 9; if (B.est === 'listo') { if (enAsa(x, y)) { moviendo = { x, y }; return; } punta.h = 'cora'; raspando = true; raspar(x, y); } return; }
   if (E.paso >= 3 && dentroDe(bote(), x, y, 3)) { if (B && B.est === 'listo' && !B.act.regalo && !B.tocado) { Son.toque(); saltoBote = 1; return voz('Ese ni lo has raspado. Si de verdad querés tirarlo, arrastralo.', true); } if (tiraBoleto()) return; if (!B) { Son.toque(); saltoBote = 1; voz(elegir(DECIR.bote), true); } return; }
+  if (L.perro && V('perrito') && E.paso >= 3 && dentroDe({ x: L.perro.x + 4, y: L.perro.y, w: L.perro.w - 12, h: L.perro.h }, x, y) && Math.hypot(x - L.huacal.x, y - L.huacal.y) > R_HUACAL - 6) return tocaPerro();
   if (sobreHuacal(x, y)) { punta.h = 'paste'; frotando = true; tallarEn(x, y); return; }
-  if (dentroDe(L.caja, x, y, 2)) { const i = [0, 1, 2, 3].find(k => dentroDe(casilla(k), x, y, 3)); if (E.paso >= 3 && i < 2) return abreMejora(i); Son.toque(); return voz(elegir(DECIR.caja), true); }
+  if (dentroDe(L.caja, x, y, 2)) { const i = [0, 1, 2, 3].find(k => dentroDe(casilla(k), x, y, 3)); if (E.paso >= 3 && i < 2) return abreMejora(i); Son.toque(); if (E.paso >= 3 && i === 2 && V('radio')) return voz(elegir(Rad.on > 0 ? DECIR.radioOn : DECIR.radio), true); if (E.paso >= 3 && i === 3 && V('estampita')) return voz(elegir(DECIR.estampita), true); return voz(elegir(DECIR.caja), true); }
   if (E.paso >= 3) {
     const t = L.tablero; if (dentroDe(t, x, y, 3)) { const i = lim(Math.floor((x - t.x - 2) / t.paso), 0, BOLETOS.length - 1); if (comprar(i)) { punta.mini = i; punta.sig = T + .42; } return; }
     if (!B && !B0 && E.bol >= 2 && dentroDe(L.sitio, x, y)) { const i = BOLETOS.findIndex(b => b.id === E.ult), n = cuantosMas(BOLETOS[i]); return n > 1 && dentroDe(botonCinco(), x, y, 2) ? comprarVarios(i, n) : comprar(i); }
   }
-  for (const d of L.deco) if (dentroDe(d, x, y) && (d.n !== 'bote' || E.paso >= 3)) { if (d.n === 'diploma' && !E.titulo) return recuperaTitulo(); Son.toque(); return voz(elegir(DECIR[d.n]), true); }
+  for (const d of L.deco) if (dentroDe(d, x, y) && (d.n !== 'bote' || E.paso >= 3)) { if (d.n === 'diploma') return E.titulo ? E.paso >= 3 ? abrePared() : (Son.toque(), voz(elegir(DECIR.diploma), true)) : recuperaTitulo(); Son.toque(); return voz(elegir(DECIR[d.n]), true); }
   for (const k of ['sucios', 'limpios']) if (Math.hypot(x - L[k].x, y - L[k].y - 8) < 48) { Son.toque(); return voz(elegir(DECIR[k]), true); }
 }
 /* con dos dedos manda el último que tocó */
@@ -2662,13 +3060,26 @@ function mueve(e) {
   lienzo.style.cursor = moviendo ? 'grabbing' : punta.h ? 'none' : punta.raton && modo === 'mesa' && !sobreMsj(punta.x, punta.y) && enAsa(punta.x, punta.y) ? 'grab' : punta.raton && activo(punta.x, punta.y) ? 'pointer' : 'default';
 }
 function activo(x, y) {
-  if (modo === 'titulo') return botonesTitulo().some(b => dentroDe(b, x, y)); if (modo === 'escenas' || modo === 'charla') return true; if (modo === 'mejora' || modo === 'recibo') { const c = modo === 'recibo' ? cajaRec() : cajaMej(); return dentroDe(c.sube, x, y) || dentroDe(c.cierra, x, y); } if (modo === 'libreta') return botones.some(b => dentroDe(b, x, y));
-  if (sobreMsj(x, y)) { const c = cajaMsj(); return dentroDe(c.si, x, y) || dentroDe(c.no, x, y); } return botonesHud().some(b => dentroDe(b, x, y, 2)) || dentroDe(L.caja, x, y) || debeRec() && dentroDe(L.recibo, x, y) || enAsa(x, y) || E.paso >= 3 && (dentroDe(L.tablero, x, y) || !B && E.bol >= 2 && dentroDe(L.sitio, x, y)) || L.deco.some(d => dentroDe(d, x, y) && (d.n !== 'bote' || E.paso >= 3));
+  if (modo === 'titulo') return botonesTitulo().some(b => dentroDe(b, x, y)); if (modo === 'escenas' || modo === 'charla') return true; if (modo === 'mejora' || modo === 'recibo') { const c = modo === 'recibo' ? cajaRec() : cajaMej(); return dentroDe(c.sube, x, y) || dentroDe(c.cierra, x, y); } if (modo === 'libreta') return botones.some(b => dentroDe(b, x, y)); if (modo === 'gradua') return dentroDe(cajaGrad().sube, x, y) || dentroDe(cajaGrad().cierra, x, y); if (modo === 'pared' || modo === 'tienda') return botonesPared().some(b => dentroDe(b, x, y)) || (modo === 'pared' ? celdasPared().some(c => E.log[c.l.id] === 1 && dentroDe(c, x, y)) : celdasTienda().some(c => dentroDe(c.compra, x, y)));
+  if (sobreMsj(x, y)) { const c = cajaMsj(); return dentroDe(c.si, x, y) || dentroDe(c.no, x, y); } return botonesHud().some(b => dentroDe(b, x, y, 2)) || dentroDe(L.caja, x, y) || debeRec() && dentroDe(L.recibo, x, y) || enAsa(x, y) || L.perro && V('perrito') && dentroDe(L.perro, x, y) || E.paso >= 3 && (dentroDe(L.tablero, x, y) || !B && E.bol >= 2 && dentroDe(L.sitio, x, y)) || L.deco.some(d => dentroDe(d, x, y) && (d.n !== 'bote' || E.paso >= 3));
 }
 /* al soltar: basurero, de vuelta a su lugar o, si fue un toque, cuánto falta para el otro cipitillo */
 function sueltaArrastre() {
-  if (B) B.agarre = moviendo; moviendo = null; if (!B || B.est !== 'listo') return; const d = Math.hypot(B.mx, B.my); if ((sobreBote(punta.x, punta.y) && d > 20 || d > 105 && perdido(B)) && tiraBoleto()) { B.de = { x: punta.x, y: punta.y }; return; } B.vuelve = 1;
-  if (d < 6) { B.mx = B.my = 0; const id = B.t.id, n = nivelCat(id), f = n < 5 ? CIPIS[id][n] - (E.cat[id] || 0) : 0; Son.toque(); voz(f ? 'Cipitillos: ' + n + ' de 5. ' + (f > 1 ? 'Faltan ' + f + ' boletos' : 'Falta un boleto') + ' de estos para el otro.' : 'Los cinco cipitillos ya viven aquí.', true); }
+  if (B) B.agarre = moviendo; moviendo = null; if (!B || B.est !== 'listo') return; const d = Math.hypot(B.mx, B.my); if (sobrePerro(punta.x, punta.y) && d > 20) { if (daMesaAlPerro({ x: punta.x, y: punta.y })) return; } else if ((sobreBote(punta.x, punta.y) && d > 20 || d > 105 && perdido(B)) && tiraBoleto()) { B.de = { x: punta.x, y: punta.y }; return; } B.vuelve = 1;
+  if (d < 6) { B.mx = B.my = 0; const id = clase(B.t), n = nivelCat(id), f = n < 5 ? CIPIS[id][n] - (E.cat[id] || 0) : 0; Son.toque(); voz(f ? 'Cipitillos: ' + n + ' de 5. ' + (f > 1 ? 'Faltan ' + f + ' boletos' : 'Falta un boleto') + ' de estos para el otro.' : 'Los cinco cipitillos ya viven aquí.', true); }
+}
+/* --- pared de títulos y tienda: toques y teclas --- */
+function botonPared(id) { if (id === 'tienda') return abreTienda(); if (id === 'pared') return abrePared(); if (id === 'cerrar') return cierraPared(); if (id === 'otra') { Son.toque(); E.sabe.ti = 1; if (modo === 'pared') return abreTienda(); modo = 'gradua'; di('¿Empezar la partida ' + (E.vuelta + 1) + '?'); } }
+function recogeCelda(c) { if (!recoge(c.l)) return false; vuelaT.push({ x: c.x + (c.w >> 1) - 13, y: c.y + (c.h >> 1) - 10, k: 0, d: .5 }); for (let i = 0; i < 7; i++) chis.push({ x: c.x + Math.random() * c.w, y: c.y + Math.random() * c.h, k: -i * .04, d: .4 }); if (recogidos() === LOGROS.length) { confeti(120); avisaPared('¡Los diez títulos! Ya no cabe otro clavo.'); } return true; }
+function tocaPared(x, y) {
+  const b = botonesPared().find(q => dentroDe(q, x, y, 3)); if (b) return botonPared(b.id);
+  if (modo === 'pared') { const c = celdasPared().find(q => dentroDe(q, x, y)); if (c && !recogeCelda(c)) { Son.toque(); if (E.log[c.l.id] === 2) avisaPared(c.l.t + '. Ya está en la pared.'); else { const v = c.l.v(); avisaPared(c.l.q + (c.l.n > 1 ? '. Vas ' + v + ' de ' + c.l.n + '.' : '.')); } } return; }
+  const c = celdasTienda().find(q => dentroDe(q.compra, x, y, 3)); if (c) { saltoVent = c.id; parK = .3; compraVentaja(c.v); }
+}
+function teclaPared(n) {
+  if (modo === 'gradua') { if (n === 'libreta') { modo = 'tienda'; return Son.toque(); } if (n === 'ok' || n === 'raspar') { Son.fanfarria(); otraPartida(); } return; }
+  if (n === 'libreta') return cierraPared(); if (n === 'titulos') return modo === 'pared' ? abreTienda() : abrePared(); const m = /^boleto(\d)$/.exec(n); if (modo === 'tienda') { if (m) { const v = VENTAJAS[+m[1]]; if (v) { saltoVent = v.id; compraVentaja(v); } } else if (n === 'ok' && faseLista()) botonPared('otra'); return; }
+  const c = celdasPared().find(q => E.log[q.l.id] === 1); if (c) recogeCelda(c); else if (n === 'ok') abreTienda();
 }
 function sube(e) { if (otroDedo(e)) return; Son.abre(); punta.abajo = false; punta.falta = 0; punta.mini = -1; if (moviendo) sueltaArrastre(); frotando = raspando = false; if (!punta.raton) punta.h = null; else punta.h = mano(punta.x, punta.y); }
 lienzo.addEventListener('pointerdown', e => { if (e.button) return; try { lienzo.setPointerCapture(e.pointerId); } catch (x) { /* sigue */ } e.preventDefault(); baja(e); });
@@ -2678,33 +3089,36 @@ for (const n of ['contextmenu', 'touchstart', 'touchmove']) lienzo.addEventListe
 /* teclado y lectores de pantalla: botones de verdad, invisibles hasta enfocarlos */
 const acciones = {
   lavar: () => { tarea = { t: 'lavar', q: .8 }; }, raspar: () => { if (B && B.est === 'sello') B.k = 9; else if (B) tarea = { t: 'raspar', q: .8 }; else if (E.paso >= 3) comprar(BOLETOS.findIndex(b => b.id === E.ult)); },
-  boleto0: () => comprar(0), boleto1: () => comprar(1), boleto2: () => comprar(2), cora: () => abreMejora(0), ele: () => abreMejora(1), contestar: () => respondeMensaje(true), ignorar: () => respondeMensaje(false), tirar: () => { if (!tiraBoleto() && !B) voz(elegir(DECIR.bote), true); }, recibo: () => abreRecibo(), sonido: cambiaSonido, musica: cambiaMusica, libreta: () => modo === 'libreta' ? cierraLibreta() : abreLibreta()
+  boleto0: () => comprar(0), boleto1: () => comprar(1), boleto2: () => comprar(2), cora: () => abreMejora(0), ele: () => abreMejora(1), contestar: () => respondeMensaje(true), ignorar: () => respondeMensaje(false), tirar: () => { if (!tiraBoleto() && !B) voz(elegir(DECIR.bote), true); }, recibo: () => abreRecibo(), titulos: () => abrePared(), perro: () => { if (V('perrito')) tocaPerro(); }, sonido: cambiaSonido, musica: cambiaMusica, libreta: () => modo === 'libreta' ? cierraLibreta() : abreLibreta()
 };
-const zonaFoco = f => modo === 'titulo' ? botonesTitulo()[0] : modo === 'mejora' ? cajaMej().sube : modo === 'recibo' ? cajaRec().sube : modo !== 'mesa' ? null : f === 'tirar' ? bote() : f === 'recibo' ? (debeRec() ? L.recibo : null) : f === 'lavar' ? { x: L.huacal.x - R_HUACAL, y: L.huacal.y - R_HUACAL, w: R_HUACAL * 2, h: R_HUACAL * 2 } : f === 'raspar' ? L.sitio : f === 'cora' ? casilla(0) : f === 'ele' ? casilla(1) : f === 'contestar' || f === 'ignorar' ? (Msj ? cajaMsj()[f === 'contestar' ? 'si' : 'no'] : null) : f.startsWith('boleto') ? (E.paso >= 3 ? { x: L.tablero.x + 5 + f.slice(6) * L.tablero.paso, y: L.tablero.y + 6, w: L.tablero.mw, h: L.tablero.mh } : null) : botonesHud().find(b => b.id === f);
+const zonaFoco = f => modo === 'titulo' ? botonesTitulo()[0] : modo === 'mejora' ? cajaMej().sube : modo === 'recibo' ? cajaRec().sube : modo === 'gradua' ? cajaGrad().sube : modo !== 'mesa' ? null : f === 'titulos' ? L.deco.find(d => d.n === 'diploma') || botonesHud()[0] : f === 'perro' ? (V('perrito') ? L.perro : null) : f === 'tirar' ? bote() : f === 'recibo' ? (debeRec() ? L.recibo : null) : f === 'lavar' ? { x: L.huacal.x - R_HUACAL, y: L.huacal.y - R_HUACAL, w: R_HUACAL * 2, h: R_HUACAL * 2 } : f === 'raspar' ? L.sitio : f === 'cora' ? casilla(0) : f === 'ele' ? casilla(1) : f === 'contestar' || f === 'ignorar' ? (Msj ? cajaMsj()[f === 'contestar' ? 'si' : 'no'] : null) : f.startsWith('boleto') ? (E.paso >= 3 ? { x: L.tablero.x + 5 + f.slice(6) * L.tablero.paso, y: L.tablero.y + 6, w: L.tablero.mw, h: L.tablero.mh } : null) : botonesHud().find(b => b.id === f);
 function accion(n) {
-  if (!L) return; ultimoToque = T; Son.abre(); Son.prende(E.son); if (n === 'sonido' || n === 'musica') return acciones[n](); if (modo === 'titulo') return tocaTitulo(vieja ? 'sigue' : 'nueva'); if (modo === 'escenas') return avanzaEscena(); if (modo === 'charla') return avanzaCharla(); if (modo === 'recibo') return n === 'libreta' ? cierraRecibo() : abona(); if (modo === 'mejora') return n === 'libreta' ? cierraMejora() : (n === 'cora' || n === 'ele') && (n === 'ele' ? 1 : 0) !== mejora ? abreMejora(n === 'ele' ? 1 : 0) : subeMejora();
-  if (modo === 'libreta' && n !== 'libreta') return; if (E.paso < 3 && /^(boleto|cora|ele|tirar|recibo)/.test(n)) return; acciones[n]();
+  if (!L) return; ultimoToque = T; Son.abre(); Son.prende(E.son); if (n === 'sonido' || n === 'musica') return acciones[n](); if (modo === 'titulo') return tocaTitulo(vieja ? 'sigue' : 'nueva'); if (modo === 'escenas') return avanzaEscena(); if (modo === 'charla') return avanzaCharla(); if (modo === 'recibo') return n === 'libreta' ? cierraRecibo() : abona(); if (modo === 'pared' || modo === 'tienda' || modo === 'gradua') return teclaPared(n); if (modo === 'mejora') return n === 'libreta' ? cierraMejora() : (n === 'cora' || n === 'ele') && (n === 'ele' ? 1 : 0) !== mejora ? abreMejora(n === 'ele' ? 1 : 0) : subeMejora();
+  if (modo === 'libreta' && n !== 'libreta') return; if (E.paso < 3 && /^(boleto|cora|ele|tirar|recibo|titulos|perro)/.test(n)) return; if (acciones[n]) acciones[n]();
 }
 for (const b of document.querySelectorAll('[data-acc]')) { b.addEventListener('click', () => accion(b.dataset.acc)); b.addEventListener('focus', () => { foco = b.matches(':focus-visible') ? b.dataset.acc : null; }); b.addEventListener('blur', () => { foco = null; }); }
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), n = { l: 'lavar', r: 'raspar', 1: 'boleto0', 2: 'boleto1', 3: 'boleto2', c: 'cora', e: 'ele', y: 'contestar', n: 'ignorar', t: 'tirar', p: 'recibo', m: 'sonido', b: 'musica', escape: 'libreta' }[k];
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), n = { l: 'lavar', r: 'raspar', 1: 'boleto0', 2: 'boleto1', 3: 'boleto2', c: 'cora', e: 'ele', y: 'contestar', n: 'ignorar', t: 'tirar', p: 'recibo', g: 'titulos', d: 'perro', 4: 'boleto3', 5: 'boleto4', m: 'sonido', b: 'musica', escape: 'libreta' }[k];
   if (n) { e.preventDefault(); if (e.repeat && n !== 'lavar' && n !== 'raspar') return; if (n === 'libreta' && modo === 'escenas') return aLaMesa(); if (n === 'libreta' && modo === 'titulo') return; accion(n); }
+  else if ((k === ' ' || k === 'enter') && (modo === 'pared' || modo === 'tienda' || modo === 'gradua')) { e.preventDefault(); if (!e.repeat) teclaPared('ok'); }
   else if ((k === ' ' || k === 'enter') && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.acc)) { e.preventDefault(); accion(B ? 'raspar' : 'lavar'); }
 });
 
 /* --- lo que pasa en cada instante --- */
 function pasa(dt) {
-  T += dt; Mus.late(modo === 'titulo' ? 'mirador' : modo === 'escenas' ? HISTORIA[esc.i].fondo : 'mesa'); negro = Math.max(0, negro - dt * 2.6); temblor *= Math.pow(.02, dt); avisaDinero = Math.max(0, avisaDinero - dt); salto = Math.max(0, salto - dt * 5); mejK = Math.max(0, mejK - dt * 3); vicLat = Math.max(0, vicLat - dt * 2.4); reca = Math.max(0, reca - dt); logro = Math.max(0, logro - dt); recK = Math.max(0, recK - dt * 3); saltoBote = Math.max(0, saltoBote - dt * 3); { const q = E.mama && E.rec === 0 ? 0 : 1; luzK += lim(q - luzK, -dt * 1.4, dt * 2.6); } if (Cipi && (Cipi.k += dt) > Cipi.d) Cipi = null; vive(vuelan, dt); vicVis += (E.vicio - vicVis) * Math.min(1, dt * 7);
+  T += dt; Mus.late(modo === 'titulo' ? 'mirador' : modo === 'escenas' ? relato()[esc.i].fondo : 'mesa'); negro = Math.max(0, negro - dt * 2.6); temblor *= Math.pow(.02, dt); avisaDinero = Math.max(0, avisaDinero - dt); salto = Math.max(0, salto - dt * 5); mejK = Math.max(0, mejK - dt * 3); vicLat = Math.max(0, vicLat - dt * 2.4); reca = Math.max(0, reca - dt); logro = Math.max(0, logro - dt); recK = Math.max(0, recK - dt * 3); saltoBote = Math.max(0, saltoBote - dt * 3); { const q = E.mama && E.rec === 0 ? 0 : 1; luzK += lim(q - luzK, -dt * 1.4, dt * 2.6); } if (Cipi && (Cipi.k += dt) > Cipi.d) Cipi = null; vive(vuelan, dt); vicVis += (E.vicio - vicVis) * Math.min(1, dt * 7);
   punta.vel += ((punta.rec || 0) / Math.max(dt, .001) - punta.vel) * .4; punta.vx = (punta.dx || 0) / Math.max(dt, .001); punta.vy = (punta.dy || 0) / Math.max(dt, .001); punta.rec = punta.dx = punta.dy = 0; giroCora += (lim(punta.vx * .001, -.42, .42) - giroCora) * .25;
-  if (modo === 'escenas') { const h = HISTORIA[esc.i]; esc.t += dt; if (esc.t > pausaMomento(h) && !quieto.matches && negro <= 0) { avanzaEscena(true); return; } while (esc.s < h.sfx.length && esc.t >= h.sfx[esc.s][0]) h.sfx[esc.s++][1](); for (const x of h.textos) { const n = (esc.t - x.t) * VEL; if (n > 0 && n < (x.narra || x.cartel || x.globo).length && Math.floor(n) % 3 === 0 && Math.floor(n) !== esc.l) { esc.l = Math.floor(n); Son.letra(x.de); } } }
+  if (modo === 'escenas') { const h = relato()[esc.i]; esc.t += dt; if (esc.t > pausaMomento(h) && !quieto.matches && negro <= 0) { avanzaEscena(true); return; } while (esc.s < h.sfx.length && esc.t >= h.sfx[esc.s][0]) h.sfx[esc.s++][1](); for (const x of h.textos) { const n = (esc.t - x.t) * VEL; if (n > 0 && n < (x.narra || x.cartel || x.globo).length && Math.floor(n) % 3 === 0 && Math.floor(n) !== esc.l) { esc.l = Math.floor(n); Son.letra(x.de); } } }
   if (charla) { const t = charla.l[charla.i][1], a = Math.floor(charla.n); charla.n = Math.min(t.length, charla.n + dt * 44); if (Math.floor(charla.n) > a && a % 3 === 0) Son.letra(charla.l[charla.i][0]); }
-  if (modo === 'titulo' || modo === 'escenas' || modo === 'libreta' || modo === 'mejora' || modo === 'recibo') { Son.roce('frote', 0); Son.roce('raspe', 0); if (modo !== 'mejora' && modo !== 'recibo') return; }
+  if (modo === 'pared' || modo === 'tienda') { parK += dt; parAvisoK = Math.max(0, parAvisoK - dt); saltaPre = Math.max(0, saltaPre - dt * 4); vive(vuelaT, dt, (v, fin) => { if (fin) saltaPre = 1; }); vive(chis, dt); vive(conf, dt, p => { p.x += p.vx * dt; p.y += p.vy * dt; }); }
+  if (/^(titulo|escenas|libreta|mejora|recibo|pared|tienda|gradua)$/.test(modo)) { Son.roce('frote', 0); Son.roce('raspe', 0); if (modo !== 'mejora' && modo !== 'recibo') return; }
+  if (modo === 'mesa') pasaPrestigio(dt);
   if (tarea && modo === 'mesa') { tarea.q -= dt; tarea.t === 'lavar' ? lavarSolo(dt) : rasparSolo(dt); if (tarea.q <= 0) { tarea = null; delete auto.paste; delete auto.cora; } }
   const v = lim(punta.vel / 640, 0, 1), sp = Lav.plato && Lav.k >= 1 && Math.hypot(punta.x - L.huacal.x, punta.y - L.huacal.y) < R_PLATO + 12; Son.roce('frote', frotando && sp ? .05 + v * .3 : tarea && tarea.t === 'lavar' ? .2 : 0, 700 + v * 900 + Math.sin(T * 22) * 120); Son.roce('raspe', raspando && punta.vel > 12 ? .04 + v * .34 : tarea && tarea.t === 'raspar' ? .2 : 0, 2700 + v * 1900);
   /* platos */
-  if (Lav.plato && Lav.k >= 1 && (frotando && sp && punta.vel > 25 || tarea && tarea.t === 'lavar')) { Lav.seg += dt; if (Lav.seg > 2.3) ablanda(Lav.plato, dt); }
+  if (Lav.plato && Lav.k >= 1 && (frotando && sp && punta.vel > 25 || tarea && tarea.t === 'lavar')) { Lav.seg += dt; if (Lav.seg > 2.3 / esponja()) ablanda(Lav.plato, dt); }
   if (Lav.k < 1) { Lav.k = Math.min(1, Lav.k + dt / .26); if (Lav.k >= 1 && Lav.plato) { Son.llega(); for (let i = 0; i < 8; i++) { const a = Math.random() * 6.28; mig.push({ x: L.huacal.x + Math.cos(a) * 42, y: L.huacal.y + Math.sin(a) * 42, vx: Math.cos(a) * 105, vy: Math.sin(a) * 105, c: P.blu4, s: 2, k: 0, d: .3 }); } } }
-  if (Lav.sale) { Lav.sale.k += dt / .34; if (Lav.sale.k >= 1) { Lav.sale = null; Lav.limpios++; if (Lav.limpios >= L.limpios.n) Lav.seva = .001; } }
+  if (Lav.sale) { Lav.sale.k += dt / .34; if (Lav.sale.k >= 1) { Lav.sale.p.cv.width = 0; Lav.sale = null; Lav.limpios++; if (Lav.limpios >= L.limpios.n) Lav.seva = .001; } }
   if (Lav.seva) { Lav.seva += dt / .5; if (Lav.seva >= 1.2) { Lav.seva = 0; Lav.limpios = 0; } }
   /* apretar el mostrador sigue comprando */
   if (punta.abajo && punta.mini >= 0 && modo === 'mesa' && T > punta.sig) { punta.sig = T + .15; if (E.din < BOLETOS[punta.mini].precio || E.mazo.length >= topeMazo() || !comprar(punta.mini)) punta.mini = -1; }
@@ -2717,7 +3131,7 @@ function pasa(dt) {
     else if (B.fin > 0) { B.fin -= dt; if (B.fin <= 0) { B.fin = 0; raspando = false; punta.h = null; tarea = null; delete auto.cora; terminaBoleto(); } }
     else if (B.est === 'sello') { B.k += dt; if (B.k > (B.pagado ? E.mazo.length ? .8 : 1.2 : E.mazo.length ? .45 : .85)) { B.est = B.pagado ? 'sale' : 'arruga'; B.k = 0; B.pagado ? Son.papel() : Son.arruga(); } }
     else if (B.est === 'sale') { B.k += dt / .32; if (B.k >= 1) sueltaBoleto(); }
-    else if (B.est === 'arruga') { B.k += dt / .2; if (B.k >= 1) { B0 = { t: BOLETOS.indexOf(B.t), bote: B.bote, k: 0, x: L.sitio.x + L.sitio.w / 2, y: L.sitio.y + L.sitio.h / 2 }; sueltaBoleto(); } }
+    else if (B.est === 'arruga') { B.k += dt / .2; if (B.k >= 1) { B0 = { t: indiceDe(B.t), bote: B.bote, k: 0, x: L.sitio.x + L.sitio.w / 2, y: L.sitio.y + L.sitio.h / 2 }; sueltaBoleto(); } }
   }
   if (B && B.est === 'vuela') { B.k += dt / .3; if (B.k >= 1) { saltoBote = 1; Son.golpe(300, 0, .07, .2); sueltaBoleto(); } }
   if (B0) { B0.k += dt / .36; if (B0.k >= 1) { if (B0.bote) saltoBote = 1; B0 = null; } } if (entraTablero < 1) entraTablero = Math.min(1, entraTablero + dt / .5);
@@ -2733,11 +3147,11 @@ function pasa(dt) {
 let ultFondo = 0; function adelanta() { if (T - ultFondo < .5) return; ultFondo = T; const f = ['mirador', 'calle', 'casa', 'jat'].find(k => !Cine.fondos.has(k + W + 'x' + H)); if (f) fondoCine(f, M); }
 let antes = 0, ultimoToque = 0, salteo = 0;
 /* sin nadie jugando baja a 20 cuadros por segundo, para cuidar la batería */
-const ocioso = () => (modo === 'mesa' && !Msj || modo === 'titulo') && T - ultimoToque > 6 && !tarea && !mon.length && !flo.length && !B0 && !Lav.seva && !reca && (!B || B.est === 'listo');
+const ocioso = () => (modo === 'mesa' && !Msj && !Aviso && !Cha && Rad.on <= 0 || modo === 'titulo') && T - ultimoToque > 6 && !tarea && !mon.length && !flo.length && !B0 && !Lav.seva && !reca && (!B || B.est === 'listo');
 function ciclo(t) { requestAnimationFrame(ciclo); if (ocioso() && (salteo = (salteo + 1) % 3)) return; const dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; if (W) { pasa(dt); dibuja(); if (modo === 'titulo' || modo === 'escenas') adelanta(); if (compartir) ubicaCompartir(); } }
 /* el botón real de compartir se coloca encima del dibujado */
 function ubicaCompartir() { const b = modo === 'libreta' && !borrar && botones.find(q => q.id === 'compartir'); compartir.style.display = b ? 'block' : 'none'; if (b) Object.assign(compartir.style, { left: b.x * ESC + 'px', top: b.y * ESC + 'px', width: b.w * ESC + 'px', height: b.h * ESC + 'px' }); }
-function reinicia() { for (const a of [mig, burb, chis, mon, flo, conf, vuelan]) a.length = 0; Cipi = null; moviendo = null; logro = 0; Voz.hasta = 0; luzK = E.mama && E.rec === 0 ? 0 : 1; B = B0 = null; charla = Msj = tarea = null; Voz.t = ''; dinVis = E.din; vicVis = E.vicio; reca = 0; Lav.plato = null; Lav.sale = null; Lav.seva = 0; Lav.tocado = E.platos > 0; entraTablero = 1; Lav.limpios = E.platos % L.limpios.n; siguientePlato(); Lav.k = 1; if (E.act) B = crearBoleto(E.act); if (B && completo()) B.fin = .3; modo = vieja || E.paso === 0 ? 'titulo' : 'mesa'; }
+function reinicia() { for (const a of [mig, burb, chis, mon, flo, conf, vuelan]) a.length = 0; Cipi = null; moviendo = null; logro = 0; Voz.hasta = 0; bolas.length = vuelaT.length = avisos.length = 0; Aviso = Cha = null; Rad.on = 0; Mus.pone(''); for (const k in Perro) Perro[k] = 0; if (E.paso) revisaLogros(true); luzK = E.mama && E.rec === 0 ? 0 : 1; B = B0 = null; charla = Msj = tarea = null; Voz.t = ''; dinVis = E.din; vicVis = E.vicio; reca = 0; Lav.plato = null; Lav.sale = null; Lav.seva = 0; Lav.tocado = E.platos > 0; entraTablero = 1; Lav.limpios = E.platos % L.limpios.n; siguientePlato(); Lav.k = 1; if (E.act) B = crearBoleto(E.act); if (B && completo()) B.fin = .3; modo = vieja || E.paso === 0 ? 'titulo' : 'mesa'; }
 let arrancado = false;
 function arranca(d) {
   if (arrancado) return; arrancado = true; const h = d && d.E, n = cargar(h) || cargar(trae(CLAVE)), v = h && h.v === 1 ? h : trae(CLAVE_VIEJA);
