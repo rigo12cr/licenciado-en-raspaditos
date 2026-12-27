@@ -834,19 +834,19 @@ const BOLETOS = [
     id: 'pupusa', nombre: 'Pupusa de Oro', corto: 'PUPUSA', precio: 150, desde: 0, dureza: 16,
     titulo: ['PUPUSA', 'DE ORO'], marco: ['2238b0', '3f62e6', '141f70'], panel: ['2f86de', '1b5cb8'], cir: ['f79617', 'fbb954', 'cd683d'], arena: ['fbb954', 'e6904e'],
     icono: 'pupusa', iconos: ['pupusa', 'elote', 'cafe', 'maranon', 'tamal', 'coco'], glifos: ['trebol', 'moneda', 'estrella'],
-    premios: [[150, 16], [300, 10], [500, 5.5], [1500, 2], [3000, .5], [6000, .13], [15000, .025], [50000, .004]]
+    premios: [[150, 28.2], [300, 13], [500, 7.2], [1500, 2.6], [3000, .65], [6000, .17], [15000, .033], [50000, .0052]]
   },
   {
     id: 'izote', nombre: 'Flor de Izote', corto: 'IZOTE', precio: 1000, desde: 10, dureza: 26,
     titulo: ['FLOR DE', 'IZOTE'], marco: ['0f7a4a', '1ebc73', '0a4a34'], panel: ['12998a', '0b6f6f'], cir: ['f04f78', 'fca790', 'c32454'], arena: ['91db69', '1ebc73'],
     icono: 'izote', iconos: ['izote', 'torogoz', 'maquilishuat', 'sol', 'mariposa', 'casa'], glifos: ['sol', 'flor', 'corazon'],
-    premios: [[1000, 16], [2000, 10], [4000, 4.5], [10000, 1.8], [25000, .4], [50000, .12], [100000, .03], [250000, .008]]
+    premios: [[1000, 28.5], [2000, 13], [4000, 5.85], [10000, 2.35], [25000, .52], [50000, .156], [100000, .039], [250000, .0104]]
   },
   {
     id: 'volcan', nombre: 'Volcán de Pisto', corto: 'VOLCÁN', precio: 2500, desde: 25, dureza: 42,
     titulo: ['VOLCÁN', 'DE PISTO'], marco: ['8a2fa0', 'c45be0', '4b1562'], panel: ['5b2a8c', '3d1a66'], cir: ['f9c22b', 'fbff86', 'f79617'], arena: ['cf657f', 'a24b6f'],
     icono: 'volcan', iconos: ['volcan', 'cora', 'bolsa', 'billete', 'lingote', 'gema'], glifos: ['corona', 'gema', 'rayo'],
-    premios: [[2500, 16], [5000, 10], [10000, 4.5], [25000, 1.6], [50000, .5], [100000, .15], [500000, .02], [2500000, .004]]
+    premios: [[2500, 28.5], [5000, 13], [10000, 5.85], [25000, 2.1], [50000, .65], [100000, .195], [500000, .026], [2500000, .0052]]
   }
 ];
 for (const t of BOLETOS) { for (const k of ['marco', 'panel', 'cir', 'arena']) t[k] = t[k].map(hex); t.max = t.premios[t.premios.length - 1][0]; }
@@ -1948,9 +1948,9 @@ const CONSUELO = [.7, .25, .05]; /* qué trae: casi siempre el premio menor, a v
    cora: costo, radio en pixeles, fuerza, nombre. En el 4 un boleto se raspa en un par de pasadas */
 const CORAS = [[0, 6, 1, 'gastada'], [250, 7.4, 1.75, 'con filo'], [600, 9, 2.8, 'de plata'], [1500, 11, 4.6, 'de oro']];
 /* elefantito: costo de cada nivel. SUERTE_MAS son los puntos que agrega con los cuatro niveles a cada premio, del menor al mayor:
-   sale premiado más de uno de cada dos boletos, pero lo grande no cambia y la plata no se dispara.
+   ayuda a que salgan más seguido los premios menores; los grandes casi no cambian con él.
    En pantalla nunca se dicen estos números: la suerte es un misterio */
-const ELES = [300, 600, 1500, 4000], SUERTE_MAS = [14, 1, .2], SUERTE_VICIO = .4;
+const ELES = [300, 600, 1500, 4000], SUERTE_MAS = [15, 1.3, .26], SUERTE_VICIO = .4;
 const VICIO = { boleto: [4, 4, 5], plato: 8, rato: .1, si: 14, no: 6, avisos: [40, 60, 80], tope: 100 };
 /* FASE 1: lo que hay que pagarle a mamá, en orden. Se paga por abonos y cada recibo deja una ventaja */
 const RECIBOS = [
@@ -1960,7 +1960,7 @@ const RECIBOS = [
 const debeRec = () => E.mama && E.rec < RECIBOS.length ? RECIBOS[E.rec] : null;
 const topeMazo = () => E.rec > 2 ? 20 : 10; /* cuántos boletos caben esperando en la mesa */
 /* cipitillos: boletos abiertos de cada clase para llegar a cada nivel. Ablandan la capa y a veces doblan el premio */
-const CIPIS = { pupusa: [3, 12, 28, 52, 90], izote: [2, 6, 13, 24, 40], volcan: [2, 5, 10, 18, 30] }, CIPI_SUAVE = .08, CIPI_DOBLE = .02;
+const CIPIS = { pupusa: [3, 12, 28, 52, 90], izote: [2, 6, 13, 24, 40], volcan: [2, 5, 10, 18, 30] }, CIPI_SUAVE = .08, CIPI_DOBLE = .026;
 const nivelCat = id => CIPIS[id].filter(n => (E.cat[id] || 0) >= n).length;
 const COSTO_TITULO = 500, EMPENO = 300;
 const CLAVE = 'licenciado-raspaditos-v2', CLAVE_VIEJA = 'licenciado-raspaditos-v1';
