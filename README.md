@@ -9,7 +9,7 @@ Te graduaste de Letras, no salió trabajo y terminaste de lavaplatos. Un amigo t
 ## Cómo se juega
 
 - **Lavá platos:** frotá el plato con el dedo o el mouse. Cada uno paga $2, y $3 cuando vuelve la luz.
-- **Raspá boletos:** comprá uno en el mostrador y raspalo con la cora. En la fase 1 cada boleto trae su propio juego: tres iguales, números de la suerte, tres en raya, bingo y la escalera, donde vos decidís si cobrás o seguís subiendo. El premio mayor es treinta veces lo que cuesta. Los boletos más caros se abren cuando juntás suficiente dinero.
+- **Raspá boletos:** comprá uno en el mostrador y raspalo con la cora. Cada boleto trae su propio juego. En la fase 1: tres iguales, números de la suerte, tres en raya, bingo y la escalera. En la fase 2: tragamonedas, el cofre, carrera de gallos, ruleta y buscaminas. El premio mayor es treinta veces lo que cuesta. Los boletos más caros se abren cuando juntás suficiente dinero.
 - **Acumulá:** tocá varias veces el mostrador, o dejalo apretado, y los boletos se apilan en la mesa.
 - **Tirá lo que no sirve:** si ya salieron figuras distintas, revisá el bono y arrastrá el boleto al basurero.
 - **Ayudá a tu mamá:** pagá por abonos la luz, el agua, la renta, la vacuna del chucho y el gas. Cada cosa deja una ayuda para esa partida: un foco que avisa, platos de dos en dos, una alcancía, un chucho que escarba el basurero y pupusas que dan boletos gratis.
@@ -19,17 +19,17 @@ Te graduaste de Letras, no salió trabajo y terminaste de lavaplatos. Un amigo t
 
 ## Las fases
 
-- **Fase 1, Pizza Jat:** juntá $25,000 y firmá el contrato de Chepe: entregás todo lo que tenés por el Boleto del Millón. Si te salen tres comodines, sos millonario.
-- **Fase 2, Pollo Cuzcatlán:** trabajo nuevo, boletos más caros y un gallo de jefe. Cuando cuelgue un papelito, tocalo y armá el pedido antes de que se acabe la propina. Con lo que ganés vas pagando un carro, tu propia pupusería, la casita de tu mamá y un viaje a la playa.
+- **Fase 1, Pizza Wolf:** lavaplatos. Al juntar $25,000 podés renunciar por las buenas y buscar un trabajo mejor. No se gastan: se van con vos.
+- **Fase 2, Pollo Cuzcatlán:** supervisor, con un gallo de jefe. Se empieza con $25,000 y la meta son $250,000. Cuando cuelgue un papelito, tocalo y armá el pedido antes de que se acabe la propina. Con lo que ganés vas pagando un carro, tu propia pupusería, la casita de tu mamá y un viaje a la playa.
 
 ## Títulos y ventajas
 
 - **Ganá títulos:** hay diez logros por fase. Cada uno es un título de Letras y Literatura, y cada título es un prestigio. Tocá el diploma de la mesa, o abrí el cuaderno, para recogerlos.
-- **Empezá otra partida:** cuando pagás los cinco recibos, o en cualquier momento de la fase 2, podés volver a empezar. El dinero se reinicia, pero los prestigios y las ventajas se quedan para siempre: un perrito que abre boletos, una esponja mágica, una estampita de la suerte, un radio que pone tu cumbia y un compa que trae boletos dorados.
+- **Empezá otra partida:** cuando pagás las cosas de mamá, llegás a la meta o ya vas en la fase 2, Chepe te ofrece el Boleto del Millón. Firmás, entregás todo lo que tenés y, si no salen los tres comodines, te despiden y volvés a la fase 1. El dinero se pierde, pero los prestigios y las ventajas se quedan para siempre: un perrito que abre boletos, una esponja mágica, una estampita de la suerte, un radio que pone tu cumbia y un compa que trae boletos dorados.
 
 La partida se guarda sola en tu navegador. Con la bocina de arriba se apaga la música o todo el sonido.
 
-En compu también se puede con el teclado: `L` lava, `R` raspa, `1` a `5` compran boletos, `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido y ahí `1` a `6` ponen cada cosa, `O` abre el Boleto del Millón, `D` le da un boleto al perrito, `G` abre los títulos y las ventajas, `C` y `E` abren las mejoras.
+En compu también se puede con el teclado: `L` lava, `R` raspa, `1` a `5` compran boletos, `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido y ahí `1` a `6` ponen cada cosa, `A` abre el trabajo que sigue, `O` abre el Boleto del Millón, `D` le da un boleto al perrito, `G` abre los títulos y las ventajas, `C` y `E` abren las mejoras.
 
 ## Aclaraciones
 
