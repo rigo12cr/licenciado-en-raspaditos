@@ -1418,6 +1418,21 @@ function capaCasilla(b, t, z) {
   const [c1, c2, c3] = t.cir; for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) b.set(x, y, x < 1 || y < 1 ? c2 : x > z.w - 2 || y > z.h - 2 ? c3 : ((x + y * 1.6) % 26) < 6 ? mezcla(c1, c2, .4) : c1);
   if (!z.g) return; const l = letra(z.g, { f: 'd', c: P.white }); l.borde(t.marco[2], true); b.pega(l, (z.w - l.w) >> 1, (z.h - l.h) >> 1);
 }
+/* --- segunda capa de las casillas con trampa (calaveras y bombas) ---
+   Es la misma en todas y tapa hasta el color de fondo, así que raspando un pedacito no se adivina nada.
+   Lo que hay debajo se pinta en el boleto hasta que la casilla termina de rasparse */
+const VELADA = { esc: 'esc', mina: 'mi' };
+const OJITO = ['#...........#', '.##.......##.', '...#######...', '..#..#.#..#..', '.#...#.#...#.'];
+const memoVelo = new Map();
+function pintaVelo(t, w, h) {
+  const k = [t.id, w, h].join(); if (memoVelo.has(k)) return memoVelo.get(k); const b = new Buf(w, h), f0 = mezcla(t.panel[1], P.ink, .35), f1 = mezcla(f0, t.cir[0], .22), f2 = mezcla(f0, t.cir[0], .5), luz = mezcla(t.cir[1], P.white, .35);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x - (w >> 1), Y = y - (h >> 1), a = ((X + Y) % 8 + 8) % 8, c = ((X - Y) % 8 + 8) % 8; b.set(x, y, !a || !c ? f1 : f0); }
+  const o = { f: 's', c: luz }, ojo = (cx, cy) => { b.rect(cx - 8, cy - 1, 17, 7, f0); OJITO.forEach((q, j) => { for (let i = 0; i < q.length; i++) if (q[i] === '#') b.set(cx - 6 + i, cy + j, luz); }); };
+  const dice = (q, cx, y) => { const n = anchoTexto(q, o); b.rect(cx - (n >> 1) - 2, y - 3, n + 3, 10, f0); escribe(b, q, cx, y, { ...o, al: 'c' }); };
+  if (w > h * 2) { const n = anchoTexto('NO ESPIÉS', o), cy = h >> 1; dice('NO ESPIÉS', w >> 1, cy - 1); if (w > n + 44) for (const l of [-1, 1]) ojo((w >> 1) + l * ((n >> 1) + 11), cy - 2); }
+  else { const cabe = anchoTexto('ESPIÉS', o) <= w - 2 && h > 25, y0 = (h - (cabe ? 23 : 5)) >> 1; ojo(w >> 1, y0); if (cabe) { dice('NO', w >> 1, y0 + 9); dice('ESPIÉS', w >> 1, y0 + 18); } }
+  b.marco(0, 0, w, h, f2); memoVelo.set(k, b); return b;
+}
 const CALACA = ['..#######..', '.#########.', '###########', '##...#...##', '##...#...##', '#####.#####', '.####.####.', '..#######..', '..#.#.#.#..', '..#.#.#.#..'];
 const pintaCalaca = () => { const b = new Buf(13, 12); CALACA.forEach((f, j) => { for (let i = 0; i < f.length; i++) if (f[i] === '#') b.set(i + 1, j + 1, P.ink); }); return b; };
 /* lo que hay debajo de cada casilla */
@@ -3539,7 +3554,8 @@ function crearBoleto(act) {
   art.zonas.forEach((z, n) => {
     if (s.g) void 0; else if (z.tipo === 'fig') c.pega(FIG[t.iconos[s.figs[z.i]]], z.x + z.R - 17, z.y + z.R - 17); else if (z.tipo === 'premio') cabe(pesos(s.muestra, 1), z, rojo); else cabe(s.bono ? pesos(s.bono, 1) : s.nada, z, s.bono ? rojo : [P.taupe]);
     const capa = pintaLatex(t, z).copia(), cv = document.createElement('canvas'); cv.width = z.w; cv.height = z.h; const a = aguante(z, capa, t.dureza, (act.se || 1) * 7 + n), ok = act.hechas.includes(n); if (ok) { capa.d.fill(0); a.hp.fill(0); }
-    zonas.push({ ...z, n, capa, cv, x2: cv.getContext('2d'), hp: a.hp, ini: a.hp.slice(), tot: a.tot, resta: ok ? 0 : a.tot, ok, pulso: 0, sucio: true });
+    let velo = 0, real = 0; if (!ok && z.rol && VELADA[s.g] === z.rol) { real = new Buf(z.w, z.h); real.cada((p, x, y) => c.get(z.x + x, z.y + y)); velo = pintaVelo(t, z.w, z.h); c.pega(velo, z.x, z.y); }
+    zonas.push({ ...z, n, velo, real, capa, cv, x2: cv.getContext('2d'), hp: a.hp, ini: a.hp.slice(), tot: a.tot, resta: ok ? 0 : a.tot, ok, pulso: 0, sucio: true });
   });
   const nv = nivelCat(clase(t)); for (let i = 0; i < 5; i++) c.pega(cipi(i >= nv, HEX_CIPI[t.oro ? 'oro' : t.id]), art.cip.x + i * 14, art.cip.y);
   const b = { t, act, s, cv: c.cv(), asa: art.asa, mx: 0, my: 0, zonas, est: 'listo', k: 0, cuenta: {}, n: 0, tres: false, pago: false, pagado: act.pagado || 0, tocado: act.hechas.length > 0 };
@@ -3596,7 +3612,7 @@ function raspar(x, y) {
 function migaja(x, y, v) { if (mig.length > 260 || !B) return; const a = Math.random() * 6.28, f = v * (.3 + Math.random()), c = B.t; mig.push({ x: x + Math.cos(a) * 8, y: y + Math.sin(a) * 6, vx: Math.cos(a) * f + (punta.vx || 0) * .25, vy: Math.sin(a) * f + (punta.vy || 0) * .25, c: elegir([c.cir[0], c.cir[2], c.panel[0], P.st3]), s: Math.random() < .4 ? 2 : 1, k: 0, d: 5 + Math.random() * 7 }); }
 function destapa(z) {
   for (let i = 0; i < z.hp.length; i += 9) if (z.hp[i] > 0) migaja(L.sitio.x + z.x + i % z.w, L.sitio.y + z.y + Math.floor(i / z.w), 60);
-  z.hp.fill(0); z.capa.d.fill(0); z.sucio = true; z.resta = 0; z.ok = true; z.pulso = 1; B.act.hechas.push(z.n); vibra(8); Son.destapa(B.act.hechas.length);
+  z.hp.fill(0); z.capa.d.fill(0); z.sucio = true; z.resta = 0; z.ok = true; z.pulso = 1; if (z.real) { B.cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(z.real.d.buffer.slice(0)), z.w, z.h), z.x, z.y); z.real = 0; } B.act.hechas.push(z.n); vibra(8); Son.destapa(B.act.hechas.length);
   const px = L.sitio.x + z.x + z.w / 2, py = L.sitio.y + z.y;
   if (B.s.g) destapaJuego(z, px, py); else if (z.tipo === 'fig') {
     const f = B.s.figs[z.i]; B.n++; const n = B.cuenta[f] = (B.cuenta[f] || 0) + 1; if (n === 2 && !B.tres && B.n < 3) { Son.par(); flota('¡Van dos!', px, py - 2, { f: 'd', c: P.lem, o: P.ink }, .9); }
@@ -4442,6 +4458,7 @@ function dibuja() {
 function dibJuego(b, s) {
   const g0 = b.s.g, en = Math.floor(T * 6) & 1, c1 = css(en ? 'grn3' : 'lem'), marco = (z, c) => marcoVivo(s.x + z.x - 2, s.y + z.y - 2, z.w + 4, z.h + 4, c), tapa1 = (z, a) => { g.globalAlpha = a; caja(s.x + z.x, s.y + z.y, z.w, z.h, css('ink')); g.globalAlpha = 1; };
   for (const z of b.zonas) if (z.pulso > 0) { g.globalAlpha = z.pulso * .8; caja(s.x + z.x, s.y + z.y, z.w, z.h, css('white')); g.globalAlpha = 1; }
+  for (const z of b.zonas) if (z.velo && z.ok && z.pulso > 0 && !quieto.matches) { const v = z.velo.cv(), m = z.w >> 1, d = Math.round((1 - z.pulso) * 9), y = s.y + z.y - Math.round((1 - z.pulso) * 4); g.globalAlpha = z.pulso; g.drawImage(v, 0, 0, m, z.h, s.x + z.x - d, y, m, z.h); g.drawImage(v, m, 0, z.w - m, z.h, s.x + z.x + m + d, y, z.w - m, z.h); g.globalAlpha = 1; }
   if (DIB_J[g0]) return DIB_J[g0](b, s, { marco, tapa1, c1 });
   if (g0 === 'num') { const pag = b.act.pag || []; for (const z of b.zonas) if (z.ok) { if (z.rol === 'tu') { if (pag.includes(z.i)) marco(z, c1); else if (seVe(b, 'gan', 0) && seVe(b, 'gan', 1)) tapa1(z, .38); } else if (pag.some(i => b.s.tus[i].n === b.s.gan[z.i])) marco(z, c1); } }
   else if (g0 === 'raya') { const l = b.linea; for (const z of b.zonas) if (z.rol === 'raya') { if (l) { if (l.includes(z.i)) marco(z, c1); else tapa1(z, .35); } else if (z.ok && !b.s.c[z.i]) tapa1(z, .28); } if (l && !b.pago) { const z = b.zonas[9]; marco(z, css('lem')); g.drawImage(ICO_FLECHA.cv(), s.x + z.x + (z.w >> 1) - 9, s.y + z.y - 15 + Math.round(Math.sin(T * 8) * 3)); } else if (!l) tapa1(b.zonas[9], .4); }
