@@ -918,7 +918,7 @@ function titChepe(b, X, Y, u, p) {
   for (const [x, y, r] of [[-17, -2, 7], [17, -2, 7], [-17, -12, 8], [17, -12, 8], [-9, -20, 9], [9, -20, 9], [0, -24, 9]]) T.el(x, H + y, r, r, P.neg1, P.neg0, P.neg3); for (const l of [-1, 1]) { T.el(l * 18.6, H + 4, 3.8, 5, P.pi2, P.pi3); } T.el(19, H + 9, 1.3, 1.6, P.yel1, 0, 0, T.a, 0);
   T.el(0, H + 1, 18, 18, P.pi2, P.pi3, P.pi1); for (const [x, y, r] of [[-12, -13, 6], [-4, -15, 6.4], [5, -15, 6.4], [13, -12, 5.4]]) T.el(x, H + y, r, r * .8, P.neg1, P.neg0, P.neg3, T.a, 0);
   for (const l of [-1, 1]) { T.el(l * 7.4, H + 1, 5, 5.4, P.white, 0, 0, T.a, P.ink); T.el(l * 7.4 + (p.mira || 0) * 2, H + 1.6, 2.8, 3.2, P.ink, 0, 0, T.a, 0); T.el(l * 7.4 + (p.mira || 0) * 2 - 1, H + .4, 1, 1, P.white, 0, 0, T.a, 0); T.raya(l * 3, H - 7.5 - (p.ceja || 0), l * 12, H - 8.5 + (p.ceja || 0), P.neg0, 2.4); }
-  T.el(0, H + 7, 3, 2.2, P.pi3, 0, 0, T.a, 0); pintaBoca(T, p.boca || 'sonrisa', 0, H + 11, 6.5); if (p.boca === 'grande' || p.boca === 'habla') { const [x, y] = T.a(1.6, H + 10.6); b.rect(x, y, 2 * u, 1.6 * u, P.yel1); } T.el(0, H + 18.4, 3.6, 3, P.neg1, 0, 0, T.a, 0);
+  T.el(0, H + 7, 3, 2.2, P.pi3, 0, 0, T.a, 0); pintaBoca(T, p.boca || 'sonrisa', 0, H + 11, 6.5); if (/^(grande|habla|va|ve)$/.test(p.boca)) { const [x, y] = T.a(1.6, H + 10.6); b.rect(x, y, 2 * u, 1.6 * u, P.yel1); } T.el(0, H + 18.4, 3.6, 3, P.neg1, 0, 0, T.a, 0);
 }
 const RETRATO = () => ({ Vos: [titVos, 'pur2', 'pur1', { ropa: E.fase > 1 ? 'pollo' : 'delantal' }], Chepe: [titChepe, 'or2', 'or1', {}], 'Mamá': [(b, X, Y, u, p) => titMama(b, X, Y, u, p), 'tea2', 'tea1', { cruza: 1 }], Lobo: [(b, X, Y, u, p) => titLobo(b, X, Y, u, p), 'jat1', 'jat2', {}], Gallo: [(b, X, Y, u, p) => titGallo(b, X, Y, u, p), 'blu2', 'blu1', {}] });
 function pintaRetrato(quien, boca, o = {}) {
@@ -1654,6 +1654,9 @@ function Titere(b, X, Y, u, p) {
 function pintaBoca(T, tipo, x, y, w, oscuro = P.ink) {
   const { b, u } = T, [cx, cy] = T.a(x, y), W = w * u, g = Math.max(1, Math.round(u));
   const arco = (s, h) => { for (let i = -W; i <= W; i += .5) { const k = i / W; b.rect(cx + i, cy + s * h * u * (1 - k * k) - (s > 0 ? 0 : -h * u * .5), 1, g, oscuro); } };
+  /* bocas de vocales, para hablar */
+  if (tipo === 'vm') return void b.rect(cx - W * .62, cy + u, W * 1.24, g, oscuro);
+  if (tipo[0] === 'v' && tipo.length === 2) { const [a, h] = { a: [.92, 7], e: [.96, 4.6], i: [1.06, 3.1], o: [.6, 6], u: [.42, 3.8] }[tipo[1]], y0 = cy + u * 1.4, A = Math.max(2, W * a), H = Math.max(1.6, h * u * .62); b.elipse(cx, y0, A + 1, H + 1, oscuro); b.elipse(cx, y0, A, H, (px, py, dx, dy) => 'aei'.includes(tipo[1]) && dy < (tipo[1] === 'i' ? .1 : -.42) ? P.white : 'aeo'.includes(tipo[1]) && dy > .4 ? P.pch1 : P.jat2); return; }
   if (tipo === 'sonrisa') arco(1, 3); else if (tipo === 'triste') arco(-1, 3); else if (tipo === 'recta') b.rect(cx - W, cy, W * 2, g, oscuro);
   else if (tipo === 'chueca') b.linea(cx - W, cy + u, cx + W, cy - 2 * u, oscuro, g);
   else if (tipo === 'o') { b.elipse(cx, cy + u, W * .5 + 1, W * .62 + 1, oscuro); b.elipse(cx, cy + 1.6 * u, W * .34, W * .4, P.jat2); }
@@ -1728,7 +1731,7 @@ const posa = (...l) => Object.assign({}, POSE, ...l);
 /* mano con pulgar; el pulgar queda del lado del cuerpo o hacia arriba */
 function manoDe(T, B, l, c = [P.pi1, P.pi2, P.pi0]) { const [, E, M] = B, dx = M[0] - E[0], dy = M[1] - E[1], n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, hx = M[0] + ux * 1.8, hy = M[1] + uy * 1.8, s = (ux * l > .35 || uy < -.4 ? -1 : 1) * l; T.el(hx + uy * s * 3.7 + ux * .8, hy - ux * s * 3.7 + uy * .8, 1.7, 1.7, c[0], 0, 0); T.el(hx, hy, 4.3, 4.3, c[0], c[1], c[2]); }
 function titVos(b, X, Y, u, p) {
-  if (enEscena(b)) { const n = p.paso === undefined ? -1 : Math.floor(p.paso); if (n > 0 && n !== Cine.paso) Son.paso(n); Cine.paso = n; p = fluye('vos', p); } pisa(b, X, u, p, p.ropa === 'toga' ? 25 : 20);
+  if (enEscena(b)) { const n = p.paso === undefined ? -1 : Math.floor(p.paso); if (n > 0 && n !== Cine.paso) Son.paso(n); Cine.paso = n; p = fluye('vos', conBoca('vos', p)); } pisa(b, X, u, p, p.ropa === 'toga' ? 25 : 20);
   const T = Titere(b, X, Y, u, p), toga = p.ropa === 'toga', cx = p.cabx || 0, cy = p.caby || 0, m = (p.mira || 0) * 5, H = -88 + cy, pe = lim(p.perfil || 0, 0, 1), sh = (toga ? 14 : 13) - pe * 4.5, g3 = pe * 4;
   const manga = toga ? [P.ani2, P.ani0] : [P.cer, P.st2], rb = toga ? 6 : 4.4;
   const BI = T.brazo(-1, p.bi[0], p.bi[1], sh, -61, 15, 14), BD = T.brazo(1, p.bd[0], p.bd[1], sh, -61, 15, 14);
@@ -1785,7 +1788,7 @@ function birrete(T, x, y, inc) { T.po([[x - 13, y - 4], [x + 13, y - 4], [x + 14
 
 /* --- Mamá --- */
 function titMama(b, X, Y, u, p) {
-  if (p.cruza) p = Object.assign({}, p, { cruza: 1, bi: [.27, -2.06], bd: [.3, -1.93] }); if (enEscena(b)) p = fluye('mama', p); pisa(b, X, u, p, 24);
+  if (p.cruza) p = Object.assign({}, p, { cruza: 1, bi: [.27, -2.06], bd: [.3, -1.93] }); if (enEscena(b)) p = fluye('mama', conBoca('mama', p)); pisa(b, X, u, p, 24);
   const T = Titere(b, X, Y, u, p), H = -79 + (p.caby || 0), cx = p.cabx || 0, m = (p.mira || 0) * 4, cz = lim(p.cruza || 0, 0, 1);
   /* al cruzarse, los antebrazos se alargan hasta el codo contrario */
   const BI = T.brazo(-1, p.bi[0], p.bi[1], 14, -53, 13, 13 + cz * 9), BD = T.brazo(1, p.bd[0], p.bd[1], 14, -53, 13, 13 + cz * 9);
@@ -1818,7 +1821,7 @@ function titMama(b, X, Y, u, p) {
 /* --- Lobo Wolf, la mascota --- */
 let _j; const SPJ = () => _j || (_j = letra('W', { f: 'd', c: P.white }).doble());
 function titLobo(b, X, Y, u, p) {
-  if (enEscena(b)) p = fluye('lobo', p); pisa(b, X, u, p, 28);
+  if (enEscena(b)) p = fluye('lobo', conBoca('lobo', p)); pisa(b, X, u, p, 28);
   const T = Titere(b, X, Y, u, p), H = -101 + (p.caby || 0), cx = p.cabx || 0, m = (p.mira || 0) * 4;
   const BI = T.brazo(-1, p.bi[0], p.bi[1], 17, -69, 17, 16), BD = T.brazo(1, p.bd[0], p.bd[1], 17, -69, 17, 16);
   const pata = (x, y) => { T.el(x, y, 7, 6.6, P.nie0, P.nie1); T.raya(x - 2, y + 2, x - 2, y + 5, P.nie3); T.raya(x + 2, y + 2, x + 2, y + 5, P.nie3); };
@@ -1845,7 +1848,7 @@ function titLobo(b, X, Y, u, p) {
     const ce = (p.ceja || 0) - .8; T.raya(ex - 4 * l, H - 12 + ce * 2.4, ex + 4 * l, H - 12.6 - ce * 2, P.nie3, 2);
   }
   /* hocico */
-  const hx = cx + m * 1.7, ab = p.boca === 'grande' || p.boca === 'habla'; if (ab) { T.el(hx, H + 13, 7, p.boca === 'grande' ? 7 : 4.6, P.jat2); T.el(hx, H + 16, 4, 2.6, P.pch1, 0, 0, T.a, 0); }
+  const hx = cx + m * 1.7, ab = { grande: [7, 7], habla: [7, 4.6], va: [7, 7], ve: [7.4, 4.8], vi: [7.6, 3], vo: [5, 6.6], vu: [3.8, 4] }[p.boca]; if (ab) { T.el(hx, H + 13, ab[0], ab[1], P.jat2); if (ab[1] > 4) T.el(hx, H + 16, 4, 2.6, P.pch1, 0, 0, T.a, 0); }
   T.el(hx, H + 7.4, 12, 7.4, P.nie0, P.nie1); T.el(hx, H + 7.4, 11, 6, P.nie0, P.nie1, 0, T.a, 0); T.el(hx, H + 2.4, 4.6, 3.2, P.neg1, 0, P.neg3); T.raya(hx, H + 5, hx, H + 9, P.ink, 1.2);
   if (!ab) { T.raya(hx, H + 9, hx - 6, H + 11, P.ink, 1.2); T.raya(hx, H + 9, hx + 6, H + 11, P.ink, 1.2); T.raya(hx - 6, H + 11, hx - 8, H + 9, P.ink, 1.2); T.raya(hx + 6, H + 11, hx + 8, H + 9, P.ink, 1.2); } for (const l of [-1, 1]) { T.el(hx + l * 6, H + 7, .7, .7, P.nie3, 0, 0, T.a, 0); T.el(hx + l * 8.6, H + 9, .7, .7, P.nie3, 0, 0, T.a, 0); }
   if (p.frente) p.frente(T, BI, BD, brazo);
@@ -1894,7 +1897,7 @@ function alaDe(T, B, l, abre = 1) {
 /* pluma larga que se dobla y termina en punta redonda */
 function pluma(T, x, y, a, largo, dobla, r, c1, c2) { const pt = []; let px = x, py = y, g = a; for (let i = 0; i <= 9; i++) { pt.push([px, py, r * (.62 + .5 * Math.sin(i / 9 * 2.5 + .3))]); px += Math.cos(g) * largo / 9; py += Math.sin(g) * largo / 9; g += dobla / 9; } for (const [i, j, q] of pt) T.el(i, j, q, q, P.ink, 0, 0, T.b0, P.ink); pt.forEach(([i, j, q]) => T.el(i, j, q, q, c1, 0, 0, T.b0, 0)); for (let i = 2; i < 9; i++) T.raya(pt[i][0], pt[i][1], pt[i + 1][0], pt[i + 1][1], c2, 1.2, T.b0); }
 function titGallo(b, X, Y, u, p) {
-  if (enEscena(b)) p = fluye('gallo', p); pisa(b, X, u, p, 22); const T = Titere(b, X, Y, u, p), H = -86 + (p.caby || 0), cx = p.cabx || 0, m = (p.mira || 0) * 4, en = lim(p.enojo || 0, 0, 1), cara = en ? mezcla(P.white, P.pch1, en * .8) : P.white, caraS = en ? mezcla(P.st3, P.pch1, en * .8) : P.st3;
+  if (enEscena(b)) p = fluye('gallo', conBoca('gallo', p)); pisa(b, X, u, p, 22); const T = Titere(b, X, Y, u, p), H = -86 + (p.caby || 0), cx = p.cabx || 0, m = (p.mira || 0) * 4, en = lim(p.enojo || 0, 0, 1), cara = en ? mezcla(P.white, P.pch1, en * .8) : P.white, caraS = en ? mezcla(P.st3, P.pch1, en * .8) : P.st3;
   const BI = T.brazo(-1, p.bi[0], p.bi[1], 16, -58, 14, 12), BD = T.brazo(1, p.bd[0], p.bd[1], 16, -58, 14, 12), ab = p.dedos ?? 1;
   /* cola de plumas en azul, naranja y blanco */
   const c = (p.cola || 0) * .12; pluma(T, -10, -34, 3.0 + c, 34, 1.5, 4.4, AZUL_C, AZUL_P); pluma(T, -10, -38, 3.35 + c, 40, 1.7, 4.6, P.white, P.st2); pluma(T, -10, -42, 3.75 + c, 44, 1.7, 4.8, NARANJA, NARANJA_O); pluma(T, -9, -46, 4.15 + c, 44, 1.5, 4.8, AZUL_P, AZUL_O);
@@ -1916,7 +1919,7 @@ function titGallo(b, X, Y, u, p) {
     const ce = (p.ceja || 0) - en * 1.5; T.raya(ex - 4.6 * l, H - 11.4 - ce * 2.6, ex + 4.4 * l, H - 10.6 + ce * 2.2, P.neg0, 2.2);
   }
   /* pico y barbas */
-  const hx = cx + m * 1.5, bo = p.boca === 'grande' ? 7 : p.boca === 'habla' ? 4 : p.boca === 'o' ? 3 : 0; for (const l of [-1, 1]) T.el(hx + l * 3.4, H + 13 + bo * .8, 3.2, 5, P.crim2, P.crim1);
+  const hx = cx + m * 1.5, bo = { grande: 7, habla: 4, o: 3, va: 7, ve: 4.6, vi: 2.6, vo: 5.8, vu: 3.6 }[p.boca] || 0; for (const l of [-1, 1]) T.el(hx + l * 3.4, H + 13 + bo * .8, 3.2, 5, P.crim2, P.crim1);
   if (bo) { T.po([[hx - 6.6, H + 4], [hx + 6.6, H + 4], [hx + 4, H + 8 + bo], [hx, H + 11 + bo], [hx - 4, H + 8 + bo]], NARANJA); T.po([[hx - 4.6, H + 5], [hx + 4.6, H + 5], [hx, H + 7 + bo]], P.jat2, T.a, 0); }
   T.po([[hx - 7.6, H + 2.4], [hx, H - 1], [hx + 7.6, H + 2.4], [hx, H + (bo ? 8 : 11)]], (x) => x > T.a(hx + 2, 0)[0] ? NARANJA : NARANJA_C); if (!bo) T.raya(hx - 6, H + 4, hx + 6, H + 4, NARANJA_O, 1); T.el(hx - 2, H + 2.4, .7, .7, NARANJA_O, 0, 0, T.a, 0); T.el(hx + 2, H + 2.4, .7, .7, NARANJA_O, 0, 0, T.a, 0);
   if (en > .6) for (const l of [-1, 1]) for (const k of [0, 1]) { const [vx, vy] = T.a(cx + l * (19 + k * 5), H - 14 - k * 5); b.disco(vx, vy, (3 - k * .8) * u, P.white); }
@@ -2211,6 +2214,85 @@ const Mus = {
 </script>
 <script>
 /* ============================================================
+   5c. VOCES: cada personaje balbucea lo que dice su texto
+   No son grabaciones. Se lee la frase sílaba por sílaba y una garganta
+   sintetizada le da a cada vocal su color; de ahí sale también la boca.
+   f = tono · k = tamaño de la garganta (menos = más hueca) · vel = sílabas por segundo
+   ============================================================ */
+const VOZ = {
+  /* el Licenciado: medio tontín. Hueco, arrastrado, sube tarde al tono y se le quiebra la voz */
+  vos: { f: 138, k: .86, vel: 6.7, onda: 'sawtooth', cuchara: .3, gallito: .13, cola: 1.9, mece: 46, rit: 4.2, nasal: 1.1, gan: .56 },
+  mama: { f: 226, k: 1.17, vel: 7.2, onda: 'triangle', brillo: 1.6, cuchara: .06, cola: 1.35, mece: 34, rit: 5.6, aire: .035, gan: .4 },
+  lobo: { f: 86, k: .8, vel: 6.8, onda: 'sawtooth', cuchara: .05, cola: 1.35, mece: 8, rit: 4, ronco: 27, aire: .07, gan: .62 },
+  gallo: { f: 335, k: 1.32, vel: 9.6, onda: 'square', cuchara: .16, brinca: .3, cola: 1.1, mece: 60, rit: 9, gan: .3 },
+  chepe: { f: 116, k: .97, vel: 8.2, onda: 'sawtooth', cuchara: .1, cola: 1.6, mece: 14, rit: 4.6, gan: .62 },
+  /* los carteles de empleo: una bocina sin ganas */
+  cartel: { f: 172, k: 1.05, vel: 9.5, onda: 'square', cuchara: 0, plano: 1, cola: 1, mece: 0, rit: 1, tel: 1, gan: .8 }
+};
+const QUIEN = { Vos: 'vos', 'Mamá': 'mama', Lobo: 'lobo', Gallo: 'gallo', Chepe: 'chepe' };
+/* resonancias de cada vocal */
+const FORMANTES = { a: [760, 1300, 2550], e: [470, 1880, 2550], i: [300, 2250, 2950], o: [480, 900, 2450], u: [330, 760, 2300], m: [270, 1050, 2200] };
+/* frase -> sílabas: { v: vocal, o: cómo empieza, ac: acentuada, d: cuánto dura, t: cuándo, p: tono } */
+function silabas(txt, V) {
+  const l = [], s = txt.toLowerCase().replace(/[«»"]/g, '').replace(/kikirik[ií]+/g, '~').replace(/\$?[\d][\d,.]*/g, n => ' ' + 'mileno'.repeat(Math.min(2, Math.ceil(n.length / 4))) + ' ').replace(/qu(?=[eéií])/g, 'k').replace(/gu(?=[eéií])/g, 'g').replace(/y(?![aeiouáéíóú])/g, 'i'), AC = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u' }; let o = '', pre = false, t = 0;
+  for (const c of s) {
+    if (c === '¿') { pre = true; continue; } if (c === '~') { l.push({ v: '', d: .95 }); continue; } const v = AC[c] || ('aeiou'.includes(c) ? c : '');
+    if (v) { const u = l[l.length - 1]; if (!o && u && u.v && !u.fin && u.v !== v) { u.v2 = v; u.d *= 1.25; if (c !== v) u.ac = 1; } else l.push({ v, o, ac: c !== v ? 1 : 0, d: 1 / V.vel }); o = ''; continue; }
+    const u = l[l.length - 1]; if (/[a-zñ]/.test(c)) { o = c; if (u && u.v && c === 'm') u.cierra = 1; } else if (c === ' ') { if (u && u.v) u.fin = 1; if (o && u) o = ''; } else if (',;:'.includes(c)) { if (u && u.v) { u.fin = 1; l.push({ v: '', d: .13 }); } o = ''; }
+    else if ('.!?…'.includes(c)) { if (u && u.v) { u.final = c; u.preg = pre && c === '?'; u.d *= V.cola; l.push({ v: '', d: .2 }); } o = ''; if (c === '?') pre = false; }
+  }
+  while (l.length && !l[l.length - 1].v) l.pop(); const u = l[l.length - 1]; if (u && !u.final) u.d *= V.cola;
+  /* tono: cae a lo largo de la frase, sube en los acentos y al final de las preguntas */
+  let i0 = 0; l.forEach((q, i) => { if (!q.v) { if (q.d > .15) i0 = i + 1; return; } let f = i; while (f < l.length - 1 && !l[f].final) f++; const k = f > i0 ? (i - i0) / (f - i0) : 1, r = ((i * 7 + q.v.charCodeAt(0) * 3 + txt.length) % 11) / 10 - .5; q.p = V.plano ? 1 : 1.1 - .2 * k + r * (.1 + (V.brinca || 0)) + (q.ac ? .12 : 0) + (l[f].final === '!' ? .1 : 0); if (l[f].preg && f - i < 2) q.p += f === i ? .42 : .14; if (q.ac) q.d *= 1.2; if (V.gallito && ((i * 13 + txt.length * 5) % 23) / 23 < V.gallito && !q.final) q.quiebra = 1; });
+  for (const q of l) { q.t = t; t += q.d; } l.dura = t; return l;
+}
+const Habla = {
+  on: true, quien: '', l: [], k: 0, dura: 0, clave: null, sub: null, nodos: null,
+  /* max = segundos que hay antes de que hable otro */
+  di(quien, txt, o = {}) {
+    this.corta(); const V = VOZ[quien]; if (!V) return; const l = silabas(txt, V), a = o.max && l.dura > o.max ? Math.max(.55, o.max / l.dura) : 1; if (!l.length) return; for (const q of l) { q.t *= a; q.d *= a; } this.quien = quien; this.l = l; this.k = 0; this.dura = l.dura * a; if (this.on && Son.on && Son.c && Son.c.state === 'running') { try { this.nodos = this.garganta(Son.c, Son.sal, V, l, this.dura, (o.gan || 1) * V.gan, V.tel || o.tel); Mus.agacha(this.dura * .9); } catch (e) { this.nodos = null; } }
+  },
+  corta() { this.quien = ''; this.l = []; this.k = this.dura = 0; const n = this.nodos; this.nodos = null; if (!n) return; const x = n.g.context.currentTime; try { n.g.gain.cancelScheduledValues(x); n.g.gain.setTargetAtTime(0, x, .018); for (const s of n.s) s.stop(x + .12); } catch (e) {} },
+  pasa(dt) { if (!this.quien) return; this.k += dt; if (this.k > this.dura + .05) { this.quien = ''; this.nodos = null; } },
+  /* forma de la boca de quien habla en este instante; vacío si está callado */
+  boca(q) {
+    if (q !== this.quien || !this.quien) return ''; const k = this.k, s = this.l.find(z => k >= z.t && k < z.t + z.d); if (!s) return ''; if (!s.v) return s.d > .5 ? '' : 'vm'; const f = (k - s.t) / s.d;
+    if (f < .26) return 'mbp'.includes(s.o || '-') ? 'vm' : 'fv'.includes(s.o || '-') ? 'vi' : s.o ? 'vu' : 'v' + s.v; if (f > .84 && (s.cierra || s.fin)) return 'vm'; return 'v' + (s.v2 && f > .6 ? s.v2 : s.v);
+  },
+  garganta(c, sal, V, l, dura, gan, tel) {
+    const t0 = c.currentTime + .03, G = () => c.createGain(), F = (t, f, q) => { const x = c.createBiquadFilter(); x.type = t; x.frequency.value = f; if (q) x.Q.value = q; return x; }, o = c.createOscillator(), lfo = c.createOscillator(), lg = G(), env = G(), m = G(), s = [o, lfo]; o.type = V.onda; o.frequency.value = V.f; lfo.frequency.value = V.rit; lg.gain.value = V.mece; lfo.connect(lg); lg.connect(o.detune); env.gain.value = 0; m.gain.value = gan;
+    /* tres resonancias en paralelo y un poco de cuerpo */
+    const fo = [[1, 7], [.85, 10], [.4, 11]].map(([g0, q]) => { const f = F('bandpass', 500, q), g = G(); g.gain.value = g0 * (V.brillo || 1) * 2.1; o.connect(f); f.connect(g); g.connect(env); return f; }), cu = F('lowpass', V.f * 2.2), cg = G(); cg.gain.value = .3; o.connect(cu); cu.connect(cg); cg.connect(env);
+    if (V.nasal) { const n = F('bandpass', 1050, 5), g = G(); g.gain.value = V.nasal * .5; o.connect(n); n.connect(g); g.connect(env); }
+    let fin = env; if (V.ronco) { const am = G(), r = c.createOscillator(), rg = G(); am.gain.value = .72; r.type = 'triangle'; r.frequency.value = V.ronco; rg.gain.value = .42; r.connect(rg); rg.connect(am.gain); env.connect(am); fin = am; s.push(r); }
+    /* soplido para eses, jotas y golpes de té */
+    const ru = c.createBufferSource(), rf = F('bandpass', 4000, 1.1), rg = G(); ru.buffer = Son.ruido; ru.loop = true; rg.gain.value = 0; ru.connect(rf); rf.connect(rg); s.push(ru); if (V.aire) { const a = G(), af = F('bandpass', 1500 * V.k, .8); a.gain.value = V.aire * 6; ru.connect(af); af.connect(a); a.connect(env); }
+    const sa = tel ? F('bandpass', 1500, .8) : F('lowpass', 6200); fin.connect(sa); rg.connect(sa); sa.connect(m); m.connect(sal);
+    for (const q of l) {
+      if (!q.v) continue; const t = t0 + q.t, d = q.d, f = V.f * q.p, c0 = q.o || '', sorda = 'ptkc'.includes(c0 || '-'), sop = 'sfjzxh'.includes(c0 || '-') && c0 !== 'h', na = 'mnñ'.includes(c0 || '-'), at = c0 ? Math.min(d * .4, sop ? .075 : sorda ? .055 : .045) : .012, e = env.gain, n = (v, x, T) => fo.forEach((z, i) => z.frequency.setTargetAtTime(FORMANTES[v][i] * V.k, x, T));
+      e.setTargetAtTime(sorda || sop ? 0 : na ? .42 : c0 ? .3 : .7, t, .008); if (na) n('m', t, .008); n(q.v, t + at * .8, na || !c0 ? .012 : .02); if (q.v2) n(q.v2, t + d * .5, .03); e.setTargetAtTime(q.ac ? 1.15 : 1, t + at, .014); e.setTargetAtTime(q.fin || q.final ? 0 : .42, t + d * (q.final ? .8 : .86), q.final ? .035 : .016);
+      if (sop) { rf.frequency.setValueAtTime(c0 === 'j' ? 1700 * V.k : c0 === 'f' ? 5200 : 5600, t); rg.gain.setTargetAtTime(c0 === 'f' ? .12 : .24, t, .012); rg.gain.setTargetAtTime(0, t + at, .012); } else if (sorda) { rf.frequency.setValueAtTime(c0 === 'p' ? 900 : c0 === 't' ? 3800 : 2100, t + at - .012); rg.gain.setTargetAtTime(.34, t + at - .012, .002); rg.gain.setTargetAtTime(0, t + at + .004, .009); }
+      /* el tono entra desde abajo; al Licenciado a veces se le va un gallito */
+      const h = o.frequency; h.setValueAtTime(f * (1 - V.cuchara), t); h.linearRampToValueAtTime(f * (1 + V.cuchara * .22), t + d * .55); if (q.quiebra) { h.setValueAtTime(f * 1.62, t + d * .56); h.linearRampToValueAtTime(f * 1.5, t + d * .8); h.setValueAtTime(f, t + d * .81); } h.linearRampToValueAtTime(f * (q.preg ? 1.25 : q.final ? .84 : .97), t + d * .98);
+    }
+    env.gain.setTargetAtTime(0, t0 + dura, .02); for (const x of s) { x.start(t0); x.stop(t0 + dura + .25); } return { g: m, s };
+  },
+  /* qué se está diciendo en pantalla; cuando cambia, habla quien toca */
+  mira() {
+    let a = null, b = 0, d = null; if (modo === 'escenas' && esc) { const h = relato()[esc.i]; let u = -1; h.textos.forEach((x, i) => { if (!x.narra && esc.t >= x.t && !(x.hasta && esc.t > x.hasta)) u = i; }); if (u >= 0) { const x = h.textos[u], z = h.textos.find(y => y.t > x.t); a = h; b = u + 1; d = [x.cartel ? 'cartel' : x.de, x.globo || x.cartel, { max: (z ? z.t : x.hasta || 9) - x.t }]; } }
+    else if (modo === 'charla' && charla) { a = charla; b = charla.i + 1; d = [QUIEN[charla.l[charla.i][0]], charla.l[charla.i][1]]; }
+    else if (modo === 'recibo') { const r = debeRec(); if (r) { a = r; b = 1; d = ['mama', TARJETA_RECIBO[r.id][0], { gan: .85 }]; } }
+    else if (modo === 'pedido' && Ped.dice) { a = Ped.act; b = Ped.dice; d = ['gallo', Ped.dice, { gan: .8 }]; }
+    else if (modo === 'mesa' && Msj && !Msj.sale && Msj.k > .45) { a = Msj; b = 1; d = [QUIEN[Msj.q], Msj.t, { gan: .8, tel: 1 }]; }
+    else if (modo === 'mesa' && Cha && Cha.k > .45) { a = Cha; b = 1; d = ['chepe', Cha.t, { max: 3 }]; }
+    if (a === this.clave && b === this.sub) return; this.clave = a; this.sub = b; if (d) this.di(...d); else this.corta();
+  }
+};
+/* solo en las escenas: el títere que habla cambia su boca */
+let bocaViva = false; const conBoca = (q, p) => { const b = bocaViva && Habla.boca(q); return b ? Object.assign({}, p, { boca: b }) : p; };
+</script>
+<script>
+/* ============================================================
    4. HISTORIA ANIMADA: escenarios, momentos y textos
    ============================================================ */
 /* medidas del escenario según la pantalla */
@@ -2466,7 +2548,8 @@ momento('calle', 5, narra('El único que se quedó con tu currículum fue un chu
 
 /* 3. la casa */
 const lugarVos = m => m.W * (m.an ? .34 : .25), lugarMama = m => m.W * (m.an ? .62 : .74);
-const habla = (t, dur, si, no) => t < dur && (t * 8 | 0) & 1 ? si : no;
+/* la boca abierta la pone la voz (43-voces); aquí queda la cara de cuando está callado */
+const habla = (t, dur, si, no) => no;
 const mamaEsp = (t, o) => posa({ cruza: 1, boca: 'recta', mira: -1, ceja: .2, taconeo: Math.max(0, sen(t * 9)), caby: sen(t * 1.7) * .5 }, o);
 /* manitas nerviosas al frente */
 const nervios = t => ({ bi: vMano(-1, -3.4 + sen(t * 9) * 1.1, -51 + cosn(t * 9) * .9), bd: vMano(1, 3.4 + sen(t * 9 + 2) * 1.1, -50 + cosn(t * 9 + 2) * .9) });
@@ -2882,7 +2965,7 @@ function pintaMomento(g, i, t, m) {
   const sx = tiembla ? Math.round((Math.random() - .5) * tiembla * 2) : 0, sy = tiembla ? Math.round((Math.random() - .5) * tiembla * 2) : 0; g.drawImage(f.cv, -Math.round(cam) + sx, sy);
   /* carteles: el sello de rechazado */
   if (q.fondo === 'calle') for (let k = 0; k < 5; k++) { const n = i - 3, listo = n > k + 1 || (n === k + 1 && t > T_NO); if (!listo) continue; const [x, y, w, h] = f.car[k], X = x - cam + w / 2, a = n === k + 1 ? tramo(t, T_NO, T_NO + .1) : 1, e = selloNo(); if (X < -160 || X > m.W + 160) continue; const z = 1 + (1 - a) * 1.2; g.drawImage(e.cv(), Math.round(X - e.w * z / 2) + sx, Math.round(y + 62 - e.h * z / 2) + sy, Math.round(e.w * z), Math.round(e.h * z)); }
-  actores(g, m, b => q.actua(b, t, m));
+  bocaViva = true; actores(g, m, b => q.actua(b, t, m)); bocaViva = false;
   /* luz apagada en la casa: solo se ven los ojos de mamá */
   if (q.fondo === 'casa' && i === 11 && t < 3.3) { g.globalAlpha = .84; g.fillStyle = css('ani0'); g.fillRect(0, 0, m.W, m.H); g.globalAlpha = 1; const [x, y] = [lugarMama(m) - 4 * m.u, m.suelo - 78 * m.u], pa = (t % 1.9) < .12; g.fillStyle = css('lem'); for (const l of [-1, 1]) { const ex = Math.round(x + l * 6.6 * m.u); if (pa) g.fillRect(ex - 5, Math.round(y), 10, 2); else { g.fillRect(ex - 5, Math.round(y) - 1, 11, 5); g.fillRect(ex - 4, Math.round(y) + 4, 9, 2); g.fillStyle = css('ink'); g.fillRect(ex - 3, Math.round(y), 5, 5); g.fillStyle = css('lem'); } } }
   /* acercamiento dramático a la cara de mamá */
@@ -3087,13 +3170,13 @@ const CIPIS = { pupusa: [3, 12, 28, 52, 90], izote: [2, 6, 13, 24, 40], volcan: 
 const nivelCat = id => CIPIS[id].filter(n => (E.cat[id] || 0) >= n).length;
 const rescate = () => E.fase > 1 ? 150000 : 4000, empeno = () => E.fase > 1 ? 75000 : 2000;
 const CLAVE = 'licenciado-raspaditos-v2', CLAVE_VIEJA = 'licenciado-raspaditos-v1';
-const partidaNueva = () => ({ v: 5, lis: 0, sue: {}, ab: 1, alc: 0, gra: 0, paso: 0, din: 0, platos: 0, bol: 0, gasto: 0, gano: 0, mejor: 0, nada: 0, seco: 0, ult: 'pupusa', son: true, mus: true, act: null, restos: [], cora: 1, ele: 0, vicio: 0, titulo: true, pide: false, msj: 0, reca: 0, sabe: {}, mama: false, rec: 0, abo: 0, mazo: [], cat: {}, basu: 0,
+const partidaNueva = () => ({ v: 5, lis: 0, sue: {}, ab: 1, alc: 0, gra: 0, paso: 0, din: 0, platos: 0, bol: 0, gasto: 0, gano: 0, mejor: 0, nada: 0, seco: 0, ult: 'pupusa', son: true, mus: true, voces: true, act: null, restos: [], cora: 1, ele: 0, vicio: 0, titulo: true, pide: false, msj: 0, reca: 0, sabe: {}, mama: false, rec: 0, abo: 0, mazo: [], cat: {}, basu: 0,
   /* prestigios: número de partida, títulos sin gastar, ventajas y logros (1 = listo, 2 = recogido) con sus cuentas */
   vuelta: 1, pre: 0, vent: {}, log: {}, cm: 0, tir: 0, gr: 0, va: 0, per: { c: [], k: 0 },
   /* fases: la de ahora y la más alta que se ha visto. b2 y p2 = boletos y platos que ya había al empezar la fase 2; mill = Boleto del Millón a medio raspar; cin = falta ver la cinemática */
   fase: 1, fmax: 1, b2: 0, p2: 0, mill: null, cin: 0, ped: { n: 0, r: 0, g: 0, s: 0, m: 0, c: 0, h: 0 }, g2: 0 });
 /* empezar de cero sin perder los ajustes de sonido */
-const deCero = e => Object.assign(partidaNueva(), { son: e.son !== false, mus: e.mus !== false });
+const deCero = e => Object.assign(partidaNueva(), { son: e.son !== false, mus: e.mus !== false, voces: e.voces !== false });
 /* paso: 0 historia · 1 lavando · 2 boleto regalado · 3 juego libre */
 let E = partidaNueva();
 /* los cinco boletos del mostrador en la fase en que se va */
@@ -3775,7 +3858,7 @@ function compraVentaja(v) {
 }
 /* otra partida: se quedan los prestigios, las ventajas y lo aprendido */
 function otraPartida() {
-  for (const l of LOGROS) if (E.log[l.id] === 1) { E.log[l.id] = 2; E.pre++; } const k = E; E = Object.assign(partidaNueva(), { son: k.son, mus: k.mus, vuelta: k.vuelta + 1, pre: k.pre, vent: k.vent, sabe: Object.assign({}, k.sabe), paso: 1, fmax: k.fmax });
+  for (const l of LOGROS) if (E.log[l.id] === 1) { E.log[l.id] = 2; E.pre++; } const k = E; E = Object.assign(partidaNueva(), { son: k.son, mus: k.mus, voces: k.voces !== false, vuelta: k.vuelta + 1, pre: k.pre, vent: k.vent, sabe: Object.assign({}, k.sabe), paso: 1, fmax: k.fmax });
   Ped.cola.length = 0; Ped.act = null; Ped.num = 0; Pup.k = 0; Rad.on = 0; Rad.prox = 45; Cha = null; proxCompa = 75; avisos.length = 0; Aviso = null; escribeYa(); armar(); reinicia(); modo = 'escenas'; Cine.fl = {}; Cine.lugar = null; Cine.paso = -1; esc = { i: 0, t: 0, s: 0, otra: 1 }; negro = 1; leeMomento();
 }
 /* la segunda graduación, más corta */
@@ -4062,7 +4145,7 @@ function dibParticulas() {
 const cajaMsj = () => { const w = Math.min(W - 12, 286), k = Msj ? rebote(Math.min(1, Msj.k / .35)) * (1 - suave(Msj.sale / .25)) : 0, h = 92, x = L.ancho ? W - w - 8 : (W - w) >> 1, y = Math.round(-h - 6 + (h + 6 + L.hud.h + 4) * k); return { x, y, w, h, si: { x: x + 60, y: y + 64, w: Math.floor((w - 74) / 2), h: 23 }, no: { x: x + 66 + Math.floor((w - 74) / 2), y: y + 64, w: Math.floor((w - 74) / 2), h: 23 } }; };
 function dibMensaje() {
   if (!Msj) return; const c = cajaMsj(); poner(spr('msj' + c.w, () => { const b = new Buf(c.w, c.h); b.rect(3, 0, c.w - 6, c.h, P.ink); b.rect(0, 3, c.w, c.h - 6, P.ink); b.rect(1, 1, c.w - 2, c.h - 2, P.ink); b.rect(3, 2, c.w - 6, c.h - 4, P.can0); b.rect(2, 3, c.w - 4, c.h - 6, P.can0); b.rect(3, 2, c.w - 6, 2, P.white); b.rect(3, c.h - 5, c.w - 6, 3, P.can1); return b; }), c.x, c.y, 5);
-  const r = spr('ret' + Msj.q, () => pintaRetrato(Msj.q, 'sonrisa', { n: 46 })); g.drawImage(r.cv(), c.x + 8, c.y + 9 + (Msj.k < .8 ? Math.round(Math.sin(Msj.k * 60)) : 0)); g.drawImage(ICO_TEL.cv(), c.x + 24, c.y + 61); rotulo(g, Msj.q, c.x + 62, c.y + 9, { f: 'd', c: Msj.q === 'Lobo' ? P.jat1 : Msj.q === 'Gallo' ? NARANJA_O : P.pur1 });
+  const bo = Habla.boca(QUIEN[Msj.q]), r = spr('ret' + Msj.q + bo, () => pintaRetrato(Msj.q, bo || 'sonrisa', { n: 46 })); g.drawImage(r.cv(), c.x + 8, c.y + 9 + (Msj.k < .8 ? Math.round(Math.sin(Msj.k * 60)) : 0)); g.drawImage(ICO_TEL.cv(), c.x + 24, c.y + 61); rotulo(g, Msj.q, c.x + 62, c.y + 9, { f: 'd', c: Msj.q === 'Lobo' ? P.jat1 : Msj.q === 'Gallo' ? NARANJA_O : P.pur1 });
   partir(Msj.t, c.w - 74, { f: 'd' }).slice(0, 2).forEach((l, i) => rotulo(g, l, c.x + 62, c.y + 25 + i * 14, { f: 'd', c: P.ink })); boton('Contestar', c.si, 'si'); boton('Ignorar', c.no, 'gris');
 }
 
@@ -4095,7 +4178,7 @@ function dibRecibo() {
 }
 function dibTarjetaRecibo() {
   const r = debeRec(); if (!r) { modo = 'mesa'; return; } const c = cajaRec(), puedo = E.din >= r.abono, tx = (t, x, y, o) => rotulo(g, t, x, y, Object.assign({ f: 'd', c: P.ink }, o)), [q, v] = TARJETA_RECIBO[r.id];
-  g.globalAlpha = .55; caja(0, 0, W, H, css('ani0')); g.globalAlpha = 1; poner(cuadro(c.w, c.h, 'papel'), c.x, c.y, 6); g.drawImage(spr('mamaRec', () => pintaRetrato('Mamá', 'recta')).cv(), c.x + 12, c.y + 12); g.drawImage(servicio(r.id).cv(), c.x + 56, c.y + 54 - Math.round(recK * 6));
+  g.globalAlpha = .55; caja(0, 0, W, H, css('ani0')); g.globalAlpha = 1; poner(cuadro(c.w, c.h, 'papel'), c.x, c.y, 6); g.drawImage(spr('mamaRec' + Habla.boca('mama'), () => pintaRetrato('Mamá', Habla.boca('mama') || 'recta')).cv(), c.x + 12, c.y + 12); g.drawImage(servicio(r.id).cv(), c.x + 56, c.y + 54 - Math.round(recK * 6));
   tx(r.titulo, c.x + 86, c.y + 14, { c: P.crim1 }); tx('Abonado ' + pesos(r.abono * E.abo, 1) + ' de ' + pesos(r.abono * r.abonos, 1), c.x + 86, c.y + 30, { c: P.taupe }); pips(c.x + 86, c.y + 48, c.w - 100, E.abo, r.abonos, puedo && Math.sin(T * 6) > 0);
   partir(q, c.w - 28, { f: 'd' }).slice(0, 2).forEach((l, k) => tx(l, c.x + 14, c.y + 88 + k * 15, { c: P.plum })); tx(v, c.x + 14, c.y + 123, { c: P.grn1 });
   /* los cuatro en fila: pagados, el de ahora y los que vienen */
@@ -4117,8 +4200,8 @@ function dibLogro() { if (logro <= 0) return; const k = 3.4 - logro, a = k < .2 
 
 /* cuadro de diálogo */
 function dibCharla() {
-  const c = charla, [q, t, cara = 'sonrisa'] = c.l[c.i], w = Math.min(W - 10, 440), x = (W - w) >> 1, l = partir(t, w - 96, { f: 'd' }), h = Math.max(80, l.length * 15 + 40), y = H - h - 7, n = Math.floor(c.n), hab = n < t.length && Math.floor(T * 9) & 1;
-  g.globalAlpha = .3; caja(0, 0, W, H, css('ani0')); g.globalAlpha = 1; poner(cuadro(w, h, 'papel'), x, y, 4); g.drawImage(spr('char' + E.fase + q + (hab || cara), () => pintaRetrato(q, hab ? 'habla' : cara)).cv(), x + 9, y + 9);
+  const c = charla, [q, t, cara = 'sonrisa'] = c.l[c.i], w = Math.min(W - 10, 440), x = (W - w) >> 1, l = partir(t, w - 96, { f: 'd' }), h = Math.max(80, l.length * 15 + 40), y = H - h - 7, n = Math.floor(c.n), hab = Habla.boca(QUIEN[q]);
+  g.globalAlpha = .3; caja(0, 0, W, H, css('ani0')); g.globalAlpha = 1; poner(cuadro(w, h, 'papel'), x, y, 4); g.drawImage(spr('char' + E.fase + q + (hab || cara), () => pintaRetrato(q, hab || cara)).cv(), x + 9, y + 9);
   rotulo(g, q, x + 82, y + 12, { f: 'd', c: q === 'Vos' ? P.pur1 : P.crim1 }); let k = n; l.forEach((f, i) => { if (k > 0) rotulo(g, f.slice(0, k), x + 82, y + 30 + i * 15, { f: 'd', c: P.ink }); k -= f.length + 1; });
   if (n >= t.length && Math.floor(T * 2.5) & 1) rotulo(g, '▶', x + w - 16, y + h - 17, { f: 'd', c: P.crim2 });
 }
@@ -4144,7 +4227,7 @@ function dibLibreta() {
   if (borrar) { partir('¿Borrar todo, hasta los prestigios y las ventajas? No hay forma de recuperarlo.', a, { f: 'd' }).forEach((t, i) => tx(t, m, y + 58 + i * 17)); bt('Sí, borrar', m, y + 140, 110, 'no', () => { E = deCero(E); borrar = false; vieja = null; escribeYa(); reinicia(); }); bt('No', m + 118, y + 140, a - 118, 'madera', () => { borrar = false; }); return; }
   if (preguntaAdelanto) { partir('Vas a ver la fase 2 con $25,000 prestados. Tu partida queda guardada aparte y podés volver desde este cuaderno.', a, { f: 'd' }).forEach((t, i) => tx(t, m, y + 44 + i * 17)); bt('Desde la renuncia', m, y + 134, a, 'oro', () => saltaFase(false), 'adMillon'); bt('Directo a la mesa nueva', m, y + 164, a, 'si', () => saltaFase(true), 'adMesa'); bt('No', m, y + 194, a, 'madera', () => { preguntaAdelanto = false; }, 'adNo'); return; }
   filas.forEach(([q, v], i) => { tx(q, m, y + 40 + i * R, { c: P.plum }); tx(v, x + w - 14, y + 40 + i * R, { al: 'd' }); }); tx('Balance de la suerte', m, y + 40 + R * 7, { c: P.plum }); tx((bal > 0 ? '+' : '') + dinero(bal), x + w - 14, y + 40 + R * 7, { c: bal < 0 ? P.crim2 : P.grn1, al: 'd' });
-  const d = (a - 6) >> 1, z = h < 320 ? 27 : 30, yt = y + 40 + R * 8 + 5, y0 = yt + z, ct = compartir && !compartir.hidden, ad = hayAdelanto() && (trae(CLAVE_MIA) || E.fase < 2 && E.paso >= 3), bajo = h < 340, adB = (bx, by, bw) => trae(CLAVE_MIA) ? bt(bw < 150 ? 'Mi partida' : 'Volver a mi partida', bx, by, bw, 'oro', vuelveMia, 'mia') : bt(bw < 150 ? 'Ver fase 2' : 'Adelantar a la fase 2', bx, by, bw, 'oro', () => { preguntaAdelanto = true; }, 'adelanta'); { const n = porRecoger(); bt('Títulos y ventajas' + (n ? '  (' + n + ')' : ''), m, yt, a, n || faseLista() ? 'oro' : 'si', abrePared, 'titulos', 25); } bt('Sonido: ' + (E.son ? 'sí' : 'no'), m, y0, d, 'madera', cambiaSonido, 'sonido'); bt('Música: ' + (E.son && E.mus ? 'sí' : 'no'), m + d + 6, y0, a - d - 6, 'madera', cambiaMusica, 'musica'); bt('Ver historia', m, y0 + z, d, 'madera', () => empezar(true), 'historia'); if (ad && bajo) adB(m + d + 6, y0 + z, a - d - 6); else bt('Empezar de cero', m + d + 6, y0 + z, a - d - 6, 'madera', () => { borrar = true; }, 'borrar'); if (ct) bt('Compartir', m, y0 + z * 2, d, 'si', null, 'compartir'); bt('Cerrar', ct ? m + d + 6 : m, y0 + z * 2, ct ? a - d - 6 : a, 'madera', cierraLibreta, 'cerrar'); const mas = ad && !bajo ? 1 : 0; if (mas) adB(m, y0 + z * 3, a);
+  const d = (a - 6) >> 1, z = h < 320 ? 27 : 30, yt = y + 40 + R * 8 + 5, y0 = yt + z, ct = compartir && !compartir.hidden, ad = hayAdelanto() && (trae(CLAVE_MIA) || E.fase < 2 && E.paso >= 3), bajo = h < 340, adB = (bx, by, bw) => trae(CLAVE_MIA) ? bt(bw < 150 ? 'Mi partida' : 'Volver a mi partida', bx, by, bw, 'oro', vuelveMia, 'mia') : bt(bw < 150 ? 'Ver fase 2' : 'Adelantar a la fase 2', bx, by, bw, 'oro', () => { preguntaAdelanto = true; }, 'adelanta'); { const n = porRecoger(); bt('Títulos y ventajas' + (n ? '  (' + n + ')' : ''), m, yt, a, n || faseLista() ? 'oro' : 'si', abrePared, 'titulos', 25); } { const t = Math.floor((a - 8) / 3); bt('Sonido: ' + (E.son ? 'sí' : 'no'), m, y0, t, 'madera', cambiaSonido, 'sonido'); bt('Música: ' + (E.son && E.mus ? 'sí' : 'no'), m + t + 4, y0, t, 'madera', cambiaMusica, 'musica'); bt('Voces: ' + (E.son && E.voces ? 'sí' : 'no'), m + t * 2 + 8, y0, a - t * 2 - 8, 'madera', cambiaVoces, 'voces'); } bt('Ver historia', m, y0 + z, d, 'madera', () => empezar(true), 'historia'); if (ad && bajo) adB(m + d + 6, y0 + z, a - d - 6); else bt('Empezar de cero', m + d + 6, y0 + z, a - d - 6, 'madera', () => { borrar = true; }, 'borrar'); if (ct) bt('Compartir', m, y0 + z * 2, d, 'si', null, 'compartir'); bt('Cerrar', ct ? m + d + 6 : m, y0 + z * 2, ct ? a - d - 6 : a, 'madera', cierraLibreta, 'cerrar'); const mas = ad && !bajo ? 1 : 0; if (mas) adB(m, y0 + z * 3, a);
   tx('Es ficción: aquí no hay dinero real.', x + (w >> 1) + 8, y0 + z * (3 + mas) + 4, { f: 'm', c: P.taupe, al: 'c' });
 }
 function dibFoco() { const r = foco && zonaFoco(foco); if (r) { marcoVivo(r.x - 3, r.y - 3, r.w + 6, r.h + 6, css('white')); marcoVivo(r.x - 5, r.y - 5, r.w + 10, r.h + 10, css('ink')); } }
@@ -4328,7 +4411,7 @@ function dibCumbia() {
 /* --- Chepe se asoma por la orilla derecha --- */
 const cajaCompa = () => { const k = Cha ? rebote(Math.min(1, Cha.k / .4)) * (1 - suave((Cha.k - 3.9) / .45)) : 0; return { x: Math.round(W - 74 * k), y: L.voz.y - 70, w: 74, h: 74 }; };
 function dibCompa() {
-  if (!Cha) return; const c = cajaCompa(), habla = Cha.k < 2.6 && Math.floor(T * 9) & 1; g.save(); g.beginPath(); g.rect(0, 0, W, L.voz.y + 5); g.clip(); poner(spr('compa' + (Cha.dado ? 'v' : '') + (habla ? 1 : 0), () => { const s = pintaCompa(habla ? 'habla' : 'grande', 0); if (Cha.dado) for (let y = 0; y < s.h; y++) for (let x = 0; x < 31; x++) if (y < 47) s.set(x, y, 0); return s; }), c.x, c.y, 3); g.restore();
+  if (!Cha) return; const c = cajaCompa(), habla = Habla.boca('chepe'); g.save(); g.beginPath(); g.rect(0, 0, W, L.voz.y + 5); g.clip(); poner(spr('compa' + (Cha.dado ? 'v' : '') + habla, () => { const s = pintaCompa(habla || 'grande', 0); if (Cha.dado) for (let y = 0; y < s.h; y++) for (let x = 0; x < 31; x++) if (y < 47) s.set(x, y, 0); return s; }), c.x, c.y, 3); g.restore();
   if (Cha.k > .45 && Cha.k < 3.7) globo(g, W, Cha.t, c.x + 40, c.y + 4, Math.floor((Cha.k - .45) * 40), { max: 168 });
 }
 /* brillo que cruza el boleto dorado */
@@ -4416,7 +4499,7 @@ function dibPedido() {
   const q = c.papel; poner(spr('papelG' + q.w, () => { const b = new Buf(q.w, q.h + 2); b.rect(0, 0, q.w, q.h, P.ink); b.rect(1, 1, q.w - 2, q.h - 2, P.white); b.rect(1, 1, q.w - 2, 13, POLLO.a2); b.rect(1, 14, q.w - 2, 1, NARANJA); for (let y = 29; y < q.h - 3; y += 13) b.rect(5, y, q.w - 10, 1, P.can0); for (let x = 1; x < q.w; x += 4) b.rect(x, q.h, 2, 2, P.ink); return b; }), q.x, q.y, 2); tx(p.q, q.x + 7, q.y + 4, { f: 'm', b: true, c: P.white });
   p.it.forEach((it, i) => { const y = q.y + 18 + i * 13.5, ok = it.v >= it.n, t = dimeItem(it, p.mal), o = { f: anchoTexto(t, { f: 'd' }) > q.w - 26 ? 'm' : 'd', c: ok ? P.can2 : P.plum }; tx(t, q.x + 7, Math.round(y), o); if (ok) { caja(q.x + 6, y + 5, anchoTexto(t, o) + 2, 1, css('can2')); g.fillStyle = css('grn2'); for (let k = 0; k < 8; k++) g.fillRect(q.x + q.w - 16 + k, Math.round(y) + (k < 3 ? 4 + k : 9 - k), 2, 3); } else if (it.v) tx(it.v + '/' + it.n, q.x + q.w - 6, Math.round(y) + 1, { f: 'm', c: P.crim1, al: 'd' }); });
   /* el gallo mira. Cada error le sube el color */
-  const en = Ped.fin && Ped.dice && E.ped.g ? 1 : Math.max(E.ped.g * .38, Ped.bravo), habla = Ped.dK < 1.4 && Math.floor(T * 10) & 1, cara = en > .85 ? 'grande' : habla ? 'habla' : E.ped.g ? 'recta' : 'sonrisa', nv = Math.round(en * 4) / 4, oj = Ped.listo && !Ped.err ? 'feliz' : 'normal', gx = c.gallo.x + (Ped.bravo > 0 ? Math.round(Math.sin(T * 60) * 2) : 0); poner(spr('galloP' + cara + nv + oj, () => pintaRetrato('Gallo', cara, { n: 62, p: { enojo: nv, ojos: oj, cresta: nv > .8 ? 1 : 0 } })), gx, c.gallo.y, 2);
+  const en = Ped.fin && Ped.dice && E.ped.g ? 1 : Math.max(E.ped.g * .38, Ped.bravo), habla = Habla.boca('gallo'), cara = habla ? habla : en > .85 ? 'grande' : E.ped.g ? 'recta' : 'sonrisa', nv = Math.round(en * 4) / 4, oj = Ped.listo && !Ped.err ? 'feliz' : 'normal', gx = c.gallo.x + (Ped.bravo > 0 ? Math.round(Math.sin(T * 60) * 2) : 0); poner(spr('galloP' + cara + nv + oj, () => pintaRetrato('Gallo', cara, { n: 62, p: { enojo: nv, ojos: oj, cresta: nv > .8 ? 1 : 0 } })), gx, c.gallo.y, 2);
   for (let i = 0; i < 3; i++) { const x = c.gallo.x + 7 + i * 17, y = c.gallo.y + 67, f = i < E.ped.g || Ped.fin && Ped.err; g.drawImage(spr('llama' + (f ? 1 : 0), () => icono(15, 18, b => { b.poli([[7, 1], [12, 8], [12, 13], [9, 16], [5, 16], [2, 13], [3, 8], [5, 9]], f ? P.crim2 : P.can1); b.poli([[7, 7], [10, 11], [9, 15], [5, 15], [4, 11]], f ? P.yel1 : P.can0); })).cv(), x, y - (f && !quieto.matches ? Math.round(Math.abs(Math.sin(T * 7 + i))) : 0)); }
   if (Ped.dice) partir('«' + Ped.dice.slice(0, Math.floor(Ped.dK * 46)) + '»', c.dice.w, { f: 'm' }).slice(0, 2).forEach((l, i) => tx(l, c.dice.x + 2, c.dice.y + 2 + i * 10, { f: 'm', c: en > .5 ? P.crim1 : POLLO.a1 })); else tx(p.t > p.T ? 'Apurate, que se enfría.' : 'Tocá lo que pide el papelito.', c.dice.x + 2, c.dice.y + 7, { f: 'm', c: P.taupe });
   /* bandeja y lo que ya lleva */
@@ -4443,6 +4526,7 @@ const sobreMsj = (x, y) => Msj && !Msj.sale && dentroDe(cajaMsj(), x, y, 3);
 const enAsa = (x, y) => B && B.est === 'listo' && !B.act.regalo && !(B.fin > 0) && (dentroDe({ x: L.sitio.x, y: L.sitio.y, w: B.asa.w, h: B.asa.h }, x, y, 2) || perdido(B) && dentroDe(L.sitio, x, y) && !B.zonas.some(z => !z.ok && dentroDe({ x: L.sitio.x + z.x, y: L.sitio.y + z.y, w: z.w, h: z.h }, x, y, 7)));
 function mano(x, y) { if (modo !== 'mesa' || sobreMsj(x, y)) return null; if (B && B.est === 'listo' && dentroDe(L.sitio, x, y, 7)) return enAsa(x, y) ? null : 'cora'; if (sobreHuacal(x, y)) return 'paste'; return null; }
 function cambiaSonido() { E.son = !E.son; Son.prende(E.son); if (E.son) Son.toque(); guarda(); }
+function cambiaVoces() { if (!E.son) { E.son = true; Son.prende(true); E.voces = true; } else E.voces = !E.voces; Habla.on = E.voces; Habla.corta(); Son.toque(); if (E.voces) Habla.di('vos', '¿Aló? Sí, bueno.'); guarda(); }
 function cambiaMusica() { if (!E.son) { E.son = true; Son.prende(true); E.mus = true; } else E.mus = !E.mus; Mus.on = E.mus; Son.toque(); guarda(); }
 /* la bocina de arriba da la vuelta: todo, solo efectos, silencio */
 function giraSonido() { if (E.son && E.mus) { cambiaMusica(); voz('Sin música. Quedan los efectos.', true); } else if (E.son) { cambiaSonido(); voz('Todo en silencio.', true); } else { cambiaMusica(); voz('Con música y efectos.', true); } }
@@ -4541,9 +4625,10 @@ addEventListener('keydown', e => {
 /* --- lo que pasa en cada instante --- */
 function pasa(dt) {
   T += dt; Mus.late(modo === 'titulo' ? 'mirador' : modo === 'escenas' ? relato()[esc.i].fondo : 'mesa'); negro = Math.max(0, negro - dt * 2.6); temblor *= Math.pow(.02, dt); avisaDinero = Math.max(0, avisaDinero - dt); salto = Math.max(0, salto - dt * 5); mejK = Math.max(0, mejK - dt * 3); vicLat = Math.max(0, vicLat - dt * 2.4); reca = Math.max(0, reca - dt); logro = Math.max(0, logro - dt); recK = Math.max(0, recK - dt * 3); saltoBote = Math.max(0, saltoBote - dt * 3); { const q = E.mama && E.rec === 0 ? 0 : 1; luzK += lim(q - luzK, -dt * 1.4, dt * 2.6); } if (Cipi && (Cipi.k += dt) > Cipi.d) Cipi = null; vive(vuelan, dt); vicVis += (E.vicio - vicVis) * Math.min(1, dt * 7);
+  Habla.pasa(dt); Habla.mira();
   punta.vel += ((punta.rec || 0) / Math.max(dt, .001) - punta.vel) * .4; punta.vx = (punta.dx || 0) / Math.max(dt, .001); punta.vy = (punta.dy || 0) / Math.max(dt, .001); punta.rec = punta.dx = punta.dy = 0; giroCora += (lim(punta.vx * .001, -.42, .42) - giroCora) * .25;
-  if (modo === 'escenas') { const h = relato()[esc.i]; esc.t += dt; if (esc.t > pausaMomento(h) && !quieto.matches && negro <= 0) { avanzaEscena(true); return; } while (esc.s < h.sfx.length && esc.t >= h.sfx[esc.s][0]) h.sfx[esc.s++][1](); for (const x of h.textos) { const n = (esc.t - x.t) * VEL; if (n > 0 && n < (x.narra || x.cartel || x.globo).length && Math.floor(n) % 3 === 0 && Math.floor(n) !== esc.l) { esc.l = Math.floor(n); Son.letra(x.de); } } }
-  if (charla) { const t = charla.l[charla.i][1], a = Math.floor(charla.n); charla.n = Math.min(t.length, charla.n + dt * 44); if (Math.floor(charla.n) > a && a % 3 === 0) Son.letra(charla.l[charla.i][0]); }
+  if (modo === 'escenas') { const h = relato()[esc.i]; esc.t += dt; if (esc.t > pausaMomento(h) && !quieto.matches && negro <= 0) { avanzaEscena(true); return; } while (esc.s < h.sfx.length && esc.t >= h.sfx[esc.s][0]) h.sfx[esc.s++][1](); for (const x of h.textos) { const n = (esc.t - x.t) * VEL; if (n > 0 && n < (x.narra || x.cartel || x.globo).length && Math.floor(n) % 3 === 0 && Math.floor(n) !== esc.l && (x.narra || !Habla.on)) { esc.l = Math.floor(n); Son.letra(x.de); } } }
+  if (charla) { const t = charla.l[charla.i][1], a = Math.floor(charla.n); charla.n = Math.min(t.length, charla.n + dt * 44); if (Math.floor(charla.n) > a && a % 3 === 0 && !Habla.on) Son.letra(charla.l[charla.i][0]); }
   if (modo === 'pared' || modo === 'tienda') { parK += dt; parAvisoK = Math.max(0, parAvisoK - dt); saltaPre = Math.max(0, saltaPre - dt * 4); vive(vuelaT, dt, (v, fin) => { if (fin) saltaPre = 1; }); vive(chis, dt); vive(conf, dt, p => { p.x += p.vx * dt; p.y += p.vy * dt; }); }
   if (/^(titulo|escenas|libreta|mejora|recibo|pared|tienda|oferta|ascenso|pedido)$/.test(modo)) { Son.roce('frote', 0); Son.roce('raspe', 0); if (!/^(mejora|recibo|oferta|ascenso|pedido)$/.test(modo)) return; }
   if (modo === 'millon') { if (tarea && tarea.t === 'millon') { tarea.q -= dt; rasparMillonSolo(dt); if (tarea && tarea.q <= 0) tarea = null; } pasaMillon(dt); if (modo !== 'millon') return; } else if (modo === 'pedido') pasaPedido(dt);
@@ -4590,7 +4675,7 @@ function reinicia() { for (const a of [mig, burb, chis, mon, flo, conf, vuelan])
 let arrancado = false;
 function arranca(d) {
   if (arrancado) return; arrancado = true; const h = d && d.E, n = cargar(h) || cargar(trae(CLAVE)), v = h && h.v === 1 ? h : trae(CLAVE_VIEJA);
-  if (n) E = n; else if (v && v.v === 1 && v.paso >= 1) { vieja = convierte(v); E = deCero(vieja); } Son.on = E.son; Mus.on = E.mus; medir(); reinicia();
+  if (n) E = n; else if (v && v.v === 1 && v.paso >= 1) { vieja = convierte(v); E = deCero(vieja); } Son.on = E.son; Mus.on = E.mus; E.voces = E.voces !== false; Habla.on = E.voces; medir(); reinicia();
   if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(lienzo.parentElement); } addEventListener('resize', medir); requestAnimationFrame(ciclo);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (E.paso) escribeYa(); if (Son.c) Son.c.suspend(); } else if (Son.c) Son.c.resume(); }); addEventListener('pagehide', () => { if (E.paso) escribeYa(); });

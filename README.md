@@ -34,6 +34,7 @@ En compu también se puede con el teclado: `L` lava, `R` raspa, `1` a `5` compra
 ## Aclaraciones
 
 - Es ficción. No se apuesta ni se gana dinero de verdad.
+- Los personajes hablan: cada uno balbucea su texto con voz propia, hecha por código. Se apagan en el cuaderno.
 - Es una parodia. No tiene relación con ninguna pizzería, pollería, lotería ni institución real.
 
 ## Créditos
