@@ -2019,10 +2019,25 @@ TIT.gallo = [['fbff86', 'fde03a', 'f9c22b', 'f79617', 'e8602a'], '3a1206', ['fff
 /* ============================================================
    5. SONIDO: todo sintetizado, sin archivos
    ============================================================ */
+/* El iPhone calla los juegos de navegador cuando el teléfono está en silencio, aunque el volumen esté arriba.
+   Se le pide sonar como un video. Donde no se deja pedir (dentro de otra página), una pista muda logra lo mismo. */
+const ES_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const PISTA_MUDA = 'data:audio/mpeg;base64,//sQxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFX/+xLEKYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFX/+xDEU4PAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EsR9A8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EMSnA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBV//sSxNCDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBV//sQxNYDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFX/+xLE1YPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFX/+xDE1gPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EsTVg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EMTWA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBV//sSxNWDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBV//sQxNYDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFX/+xLE1YPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFX/+xDE1gPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EsTVg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EMTWA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBV//sSxNWDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBV//sQxNYDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xLE1YPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDE1gPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7EsTVg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7EMTWA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sSxNWDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
 const Son = {
-  c: null, on: true, frote: null, raspe: null,
+  c: null, on: true, frote: null, raspe: null, pista: null, pedido: 0, visto: 0, ux: -1,
+  /* al volver de otra app o de una llamada, el motor a veces ya no despierta o se queda pegado: se tira y se arma otro */
+  dormido() { const c = this.c, t = performance.now(); return !!c && (c.state === 'closed' || (c.state !== 'running' ? this.pedido > 0 && t - this.pedido > 500 : this.visto > 0 && t - this.visto > 1500)); },
+  apaga() { const c = this.c; Habla.corta(); this.c = this.frote = this.raspe = null; this.pedido = this.visto = 0; this.ux = -1; Mus.suena = false; Mus.bus = null; if (c) try { const p = c.close(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ya estaba cerrado */ } },
+  /* en cada cuadro: anota si el reloj del sonido sigue caminando */
+  mide() { const c = this.c; if (!c || c.state !== 'running') return; const x = c.currentTime; if (x !== this.ux) { this.ux = x; this.visto = performance.now(); } },
+  comoVideo() {
+    const v = this.on && !document.hidden, q = v ? 'playback' : 'auto', s = navigator.audioSession; try { if (s && s.type !== q) s.type = q; } catch (e) { /* no se deja */ } if (!ES_IOS) return;
+    try { let a = this.pista; if (v && s && s.type === 'playback') { if (a && !a.paused) a.pause(); return; } if (!v) { if (a && !a.paused) a.pause(); return; } if (!a) { a = this.pista = document.createElement('audio'); a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.disableRemotePlayback = true; a.src = PISTA_MUDA; } if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* sin pista */ }
+  },
+  /* se llama en cada toque */
   abre() {
     try {
+      if (this.dormido()) this.apaga();
       if (!this.c) {
         const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
         const c = this.c = new A(); this.sal = c.createGain(); this.sal.gain.value = this.on ? .55 : 0;
@@ -2030,12 +2045,14 @@ const Son = {
         const n = c.sampleRate, b = this.ruido = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
         this.frote = this.lazo(900, .9, 'bandpass'); this.raspe = this.lazo(3600, .7, 'bandpass');
       }
-      if (this.c.state !== 'running') this.c.resume();
+      if (this.c.state !== 'running') { if (!this.pedido) this.pedido = performance.now(); const p = this.c.resume(); if (p && p.catch) p.catch(() => {}); } else this.pedido = 0; this.comoVideo();
     } catch (e) { this.c = null; }
   },
   lazo(f, q, t) { const c = this.c, s = c.createBufferSource(), x = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.ruido; s.loop = true; x.type = t; x.frequency.value = f; x.Q.value = q; g.gain.value = 0; s.connect(x); x.connect(g); g.connect(this.sal); s.start(); return { g, x }; },
   roce(cual, v, f) { const l = this[cual]; if (!l || !this.c) return; const t = this.c.currentTime; l.g.gain.setTargetAtTime(v * .55, t, .025); if (f) l.x.frequency.setTargetAtTime(f, t, .03); },
-  prende(v) { this.on = v; if (this.sal) this.sal.gain.setTargetAtTime(v ? .55 : 0, this.c.currentTime, .02); },
+  prende(v) { this.on = v; if (this.sal && this.c) this.sal.gain.setTargetAtTime(v ? .55 : 0, this.c.currentTime, .02); this.comoVideo(); },
+  /* la página se esconde o vuelve */
+  duerme() { if (this.c) this.c.suspend(); this.comoVideo(); }, vuelve() { const c = this.c; this.comoVideo(); if (!c) return; this.visto = performance.now(); this.pedido = 0; const r = () => { if (this.c === c && c.state !== 'running') { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } }; r(); setTimeout(r, 250); },
   nota(f, t = 0, d = .12, tipo = 'square', v = .12, f2) {
     if (!this.c || !this.on) return; const c = this.c, t0 = c.currentTime + t, o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v * 2.1, t0 + .006); g.gain.exponentialRampToValueAtTime(.0005, t0 + d); o.connect(g); g.connect(this.sal); o.start(t0); o.stop(t0 + d + .03);
@@ -4701,9 +4718,10 @@ const sobreMsj = (x, y) => Msj && !Msj.sale && dentroDe(cajaMsj(), x, y, 3);
 /* la parte ilustrada del boleto sirve para agarrarlo; lo demás se raspa */
 const enAsa = (x, y) => B && B.est === 'listo' && !B.act.regalo && !(B.fin > 0) && (dentroDe({ x: L.sitio.x, y: L.sitio.y, w: B.asa.w, h: B.asa.h }, x, y, 2) || perdido(B) && dentroDe(L.sitio, x, y) && !B.zonas.some(z => !z.ok && dentroDe({ x: L.sitio.x + z.x, y: L.sitio.y + z.y, w: z.w, h: z.h }, x, y, 7)));
 function mano(x, y) { if (modo !== 'mesa' || sobreMsj(x, y)) return null; if (B && B.est === 'listo' && dentroDe(L.sitio, x, y, 7)) return enAsa(x, y) ? null : 'cora'; if (sobreHuacal(x, y)) return 'paste'; return null; }
-function cambiaSonido() { E.son = !E.son; Son.prende(E.son); if (E.son) Son.toque(); guarda(); }
-function cambiaVoces() { if (!E.son) { E.son = true; Son.prende(true); E.voces = true; } else E.voces = !E.voces; Habla.on = E.voces; Habla.corta(); Son.toque(); if (E.voces) Habla.di(Habla.guion('vos', '¿Aló? Sí, bueno.')); guarda(); }
-function cambiaMusica() { if (!E.son) { E.son = true; Son.prende(true); E.mus = true; } else E.mus = !E.mus; Mus.on = E.mus; Son.toque(); guarda(); }
+/* prender el sonido también estrena motor: si algo lo dejó mudo, con esto vuelve */
+function cambiaSonido() { E.son = !E.son; if (E.son) { Son.apaga(); Son.on = true; Son.abre(); } Son.prende(E.son); if (E.son) Son.toque(); guarda(); }
+function cambiaVoces() { if (!E.son) { E.son = true; Son.apaga(); Son.on = true; Son.abre(); Son.prende(true); E.voces = true; } else E.voces = !E.voces; Habla.on = E.voces; Habla.corta(); Son.toque(); if (E.voces) Habla.di(Habla.guion('vos', '¿Aló? Sí, bueno.')); guarda(); }
+function cambiaMusica() { if (!E.son) { E.son = true; Son.apaga(); Son.on = true; Son.abre(); Son.prende(true); E.mus = true; } else E.mus = !E.mus; Mus.on = E.mus; Son.toque(); guarda(); }
 /* la bocina de arriba da la vuelta: todo, solo efectos, silencio */
 function giraSonido() { if (E.son && E.mus) { cambiaMusica(); voz('Sin música. Quedan los efectos.', true); } else if (E.son) { cambiaSonido(); voz('Todo en silencio.', true); } else { cambiaMusica(); voz('Con música y efectos.', true); } }
 function abreLibreta() { modo = 'libreta'; borrar = preguntaAdelanto = false; Son.toque(); } function cierraLibreta() { modo = 'mesa'; borrar = false; if (compartir) compartir.style.display = 'none'; Son.toque(); }
@@ -4800,7 +4818,7 @@ addEventListener('keydown', e => {
 
 /* --- lo que pasa en cada instante --- */
 function pasa(dt) {
-  T += dt; Mus.late(modo === 'titulo' ? 'mirador' : modo === 'escenas' ? relato()[esc.i].fondo : 'mesa'); negro = Math.max(0, negro - dt * 2.6); temblor *= Math.pow(.02, dt); avisaDinero = Math.max(0, avisaDinero - dt); salto = Math.max(0, salto - dt * 5); mejK = Math.max(0, mejK - dt * 3); vicLat = Math.max(0, vicLat - dt * 2.4); reca = Math.max(0, reca - dt); logro = Math.max(0, logro - dt); recK = Math.max(0, recK - dt * 3); saltoBote = Math.max(0, saltoBote - dt * 3); { const q = E.mama && E.rec === 0 ? 0 : 1; luzK += lim(q - luzK, -dt * 1.4, dt * 2.6); } if (Cipi && (Cipi.k += dt) > Cipi.d) Cipi = null; vive(vuelan, dt); vicVis += (E.vicio - vicVis) * Math.min(1, dt * 7);
+  T += dt; Son.mide(); Mus.late(modo === 'titulo' ? 'mirador' : modo === 'escenas' ? relato()[esc.i].fondo : 'mesa'); negro = Math.max(0, negro - dt * 2.6); temblor *= Math.pow(.02, dt); avisaDinero = Math.max(0, avisaDinero - dt); salto = Math.max(0, salto - dt * 5); mejK = Math.max(0, mejK - dt * 3); vicLat = Math.max(0, vicLat - dt * 2.4); reca = Math.max(0, reca - dt); logro = Math.max(0, logro - dt); recK = Math.max(0, recK - dt * 3); saltoBote = Math.max(0, saltoBote - dt * 3); { const q = E.mama && E.rec === 0 ? 0 : 1; luzK += lim(q - luzK, -dt * 1.4, dt * 2.6); } if (Cipi && (Cipi.k += dt) > Cipi.d) Cipi = null; vive(vuelan, dt); vicVis += (E.vicio - vicVis) * Math.min(1, dt * 7);
   punta.vel += ((punta.rec || 0) / Math.max(dt, .001) - punta.vel) * .4; punta.vx = (punta.dx || 0) / Math.max(dt, .001); punta.vy = (punta.dy || 0) / Math.max(dt, .001); punta.rec = punta.dx = punta.dy = 0; giroCora += (lim(punta.vx * .001, -.42, .42) - giroCora) * .25;
   /* primero avanza la voz; la escena, el texto y los gestos van a su paso */
   Habla.pasa(dt); if (modo === 'escenas') esc.t = Habla.G && Habla.ata === esc && Habla.ati === esc.i ? Math.max(esc.t, Habla.x0 + Habla.k) : esc.t + dt; Habla.mira();
@@ -4855,7 +4873,9 @@ function arranca(d) {
   if (n) E = n; else if (v && v.v === 1 && v.paso >= 1) { vieja = convierte(v); E = deCero(vieja); } Son.on = E.son; Mus.on = E.mus; E.voces = E.voces !== false; Habla.on = E.voces; medir(); reinicia();
   if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(lienzo.parentElement); } addEventListener('resize', medir); requestAnimationFrame(ciclo);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (E.paso) escribeYa(); if (Son.c) Son.c.suspend(); } else if (Son.c) Son.c.resume(); }); addEventListener('pagehide', () => { if (E.paso) escribeYa(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (E.paso) escribeYa(); Son.duerme(); } else Son.vuelve(); });
+/* el sonido solo se deja despertar con un toque de verdad: se intenta con todos */
+for (const n of ['touchend', 'click']) document.addEventListener(n, () => { if (Son.c || L) Son.abre(); }, { capture: true, passive: true }); addEventListener('pagehide', () => { if (E.paso) escribeYa(); });
 const vivo = window.claude && window.claude.hot; if (vivo && vivo.snapshot) vivo.snapshot(() => ({ E: vieja || E })); if (vivo && vivo.ready) { vivo.ready(arranca); setTimeout(() => arranca({}), 2500); } else arranca(vivo && vivo.data || {});
 </script>
 </body>
