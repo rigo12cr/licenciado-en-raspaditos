@@ -34,10 +34,11 @@ En compu también se puede con el teclado: `L` lava, `R` raspa, `1` a `5` compra
 ## Aclaraciones
 
 - Es ficción. No se apuesta ni se gana dinero de verdad.
-- Los personajes hablan: cada uno balbucea su texto con voz propia, hecha por código. Se apagan en el cuaderno.
+- Los personajes hablan un idioma inventado, cada uno con su propia voz. No hay que entenderles: para eso está el texto. Se apagan en el cuaderno.
 - Es una parodia. No tiene relación con ninguna pizzería, pollería, lotería ni institución real.
 
 ## Créditos
 
-- Dibujos, música y código hechos para este juego con ayuda de Claude, sin archivos de terceros.
+- Dibujos, música y código hechos para este juego con ayuda de Claude.
+- Voces: las palabras y la melodía se inventan por código. La forma de la boca en cada sílaba sale de las voces libres de CMU Flite, © Carnegie Mellon University; su aviso completo va dentro de `index.html`.
 - Paleta de colores: Resurrect 64, de Kerrie Lake.
