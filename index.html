@@ -3340,7 +3340,7 @@ const SECO_MAX = 3;              /* tras tantos boletos sin nada, el siguiente s
 const CONSUELO = [0, .3, .3, .2, .15, .05]; /* qué trae: alguno de los premios menores, nunca el más chiquito */
 /* Cuatro niveles de cora y cuatro de suerte en cada fase.
    cora: costo, radio en pixeles, fuerza, nombre. En el último de la fase un boleto se raspa en un par de pasadas */
-const CORAS = [[0, 6, 1, 'gastada'], [2500, 7.4, 1.75, 'con filo'], [15000, 9, 2.8, 'de plata'], [90000, 11, 4.6, 'de oro'], [300000, 12, 7, 'de jade'], [900000, 13, 10.4, 'de rubí'], [2200000, 14, 15, 'de zafiro'], [4500000, 15.4, 21.5, 'de diamante']];
+const CORAS = [[0, 6, 1, 'gastada'], [2500, 7.4, 1.75, 'con filo'], [15000, 9, 2.8, 'de plata'], [90000, 11, 4.6, 'de oro'], [1200000, 12, 7, 'de jade'], [2800000, 13, 10.4, 'de rubí'], [5500000, 14, 15, 'de zafiro'], [10000000, 15.4, 21.5, 'de diamante']];
 /* elefantito: costo de cada nivel. SUERTE_MAS son los puntos que agrega con los cuatro niveles a cada premio, del menor al mayor. Se reparte entre varios para que no salga siempre el mismo:
    ayuda a que salgan más seguido los premios menores; los grandes casi no cambian con él.
    En pantalla nunca se dicen estos números: la suerte es un misterio */
@@ -3739,7 +3739,9 @@ const CHICOS = [[2, .5], [3, .28], [4, .14], [5, .08]], GRANDES = [[8, .5], [12,
 /* escalera: qué tan seguido el escalón es firme, sin suerte y con toda */
 const FIRME = [[.32, .58, .53, .48, .43, .38], [.8, .76, .7, .64, .58, .52]];
 const SUE_K = [1.5, 3, 5, 8, 12], TOPE_SUE = 5; /* lo que cuesta cada nivel, en boletos de esos */
-const nivSue = t => (E.sue && E.sue[clase(t)]) || 0, costoSue = t => nivSue(t) < TOPE_SUE ? t.fase ? Math.round(t.precio * SUE_K[nivSue(t)] * 1.6 / 10000) * 10000 : t.precio * SUE_K[nivSue(t)] : 0;
+/* en la fase 2 cada boleto tiene su lista, en dólares. Con la base de $25,000 alcanza para la cora y un nivel de suerte, no para todo de un solo */
+const SUE_F2 = { cusuco: [5000, 10000, 16000, 24000, 35000], tiburon: [8000, 14000, 23000, 36000, 55000], gallo: [14000, 25000, 42000, 66000, 100000], garrobo: [28000, 50000, 85000, 135000, 200000], cohete: [70000, 130000, 220000, 350000, 520000] };
+const nivSue = t => (E.sue && E.sue[clase(t)]) || 0, costoSue = t => { const n = nivSue(t), l = SUE_F2[clase(t)]; return n < TOPE_SUE ? l ? l[n] * 100 : t.precio * SUE_K[n] : 0; };
 const nivEle = () => nivSue(boletoPor(E.ult) || primero());
 const pesa = l => { let r = Math.random(); for (const [v, p] of l) { if (r < p) return v; r -= p; } return l[0][0]; };
 const revuelve = l => { for (let i = l.length - 1; i > 0; i--) { const j = azar(i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
