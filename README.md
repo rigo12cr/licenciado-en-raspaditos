@@ -27,7 +27,7 @@ Te graduaste de Letras, no salió trabajo y terminaste de lavaplatos. Un amigo t
 - **Ganá títulos:** hay diez logros por fase. Cada uno es un título de Letras y Literatura, y cada título es un prestigio. Tocá el diploma de la mesa, o abrí el cuaderno, para recogerlos.
 - **Empezá otra partida:** cuando pagás las cosas de mamá, llegás a la meta o ya vas en la fase 2, Chepe te ofrece el Boleto del Millón. Firmás, entregás todo lo que tenés y, si no salen los tres comodines, te despiden y volvés a la fase 1. El dinero se pierde, pero los prestigios y las ventajas se quedan para siempre: un perrito que abre boletos, una esponja mágica, una estampita de la suerte, un radio que pone tu cumbia y un compa que trae boletos dorados.
 
-La partida se guarda sola en tu navegador. Con la bocina de arriba se apaga la música o todo el sonido.
+La partida se guarda sola en tu navegador, con una copia de respaldo. Si abrís el juego en varias pestañas, sigue siempre la partida más nueva. Con la bocina de arriba se apaga la música o todo el sonido.
 
 En compu también se puede con el teclado: `L` lava, `R` raspa, `1` a `5` compran boletos, `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido y ahí `1` a `6` ponen cada cosa, `A` abre el trabajo que sigue, `O` abre el Boleto del Millón, `D` le da un boleto al perrito, `G` abre los títulos y las ventajas, `C` y `E` abren las mejoras.
 

@@ -404,9 +404,11 @@ function letra(t, o = {}) {
 function escribe(b, t, x, y, o = {}) { const l = letra(t, o), w = anchoTexto(t, o); b.pega(l, x - l.ox - (o.al === 'c' ? Math.floor(w / 2) : o.al === 'd' ? w : 0), y - l.oy); return w; }
 /* escribe en pantalla, con memoria para no redibujar */
 const MEMO = new Map();
+/* al vaciar una memoria se devuelven también sus lienzos, sin esperar a que el navegador los recoja */
+const vacia = m => { for (const b of m.values()) if (b._c) { b._c.width = b._c.height = 0; b._c = null; } m.clear(); };
 function rotulo(g, t, x, y, o = {}) {
   const k = t + '|' + (o.f || '') + (o.c ?? '') + (o.g ? o.g.join() : '') + (o.b ? 'b' : '') + '|' + (o.o || '') + '|' + (o.o2 || '') + '|' + (o.sh || '') + (o.shy || '') + '|' + (o.sp ?? '');
-  let l = MEMO.get(k); if (!l) { if (MEMO.size > 500) MEMO.clear(); l = letra(t, o); MEMO.set(k, l); }
+  let l = MEMO.get(k); if (!l) { if (MEMO.size > 500) vacia(MEMO); l = letra(t, o); MEMO.set(k, l); }
   const w = anchoTexto(t, o); g.drawImage(l.cv(), Math.round(x) - l.ox - (o.al === 'c' ? Math.floor(w / 2) : o.al === 'd' ? w : 0), Math.round(y) - l.oy); return w;
 }
 function partir(t, ancho, o = {}) { const r = []; for (const par of t.split('\n')) { let l = ''; for (const p of par.split(' ')) { const n = l ? l + ' ' + p : p; if (anchoTexto(n, o) > ancho && l) { r.push(l); l = p; } else l = n; } r.push(l); } return r; }
@@ -3378,11 +3380,15 @@ const CIPIS = { pupusa: [3, 12, 28, 52, 90], izote: [2, 6, 13, 24, 40], volcan: 
 const nivelCat = id => CIPIS[id].filter(n => (E.cat[id] || 0) >= n).length;
 const rescate = () => E.fase > 1 ? 150000 : 4000, empeno = () => E.fase > 1 ? 75000 : 2000;
 const CLAVE = 'licenciado-raspaditos-v2', CLAVE_VIEJA = 'licenciado-raspaditos-v1';
+/* La misma partida puede estar abierta en varias pestañas: cada vez que se toca el enlace en un chat se abre otra.
+   Cada guardado lleva un número que solo sube (sg) y se apunta qué pestaña lo hizo. Si otra ya guardó algo más nuevo,
+   esta no escribe encima: se pone al día. La copia aparte rescata la partida si una versión vieja del juego borra la de siempre. */
+const CLAVE_COPIA = CLAVE + '-copia', CLAVE_TURNO = CLAVE + '-turno', YO = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const partidaNueva = () => ({ v: 5, lis: 0, sue: {}, ab: 1, alc: 0, gra: 0, paso: 0, din: 0, platos: 0, bol: 0, gasto: 0, gano: 0, mejor: 0, nada: 0, seco: 0, ult: 'pupusa', son: true, mus: true, voces: true, act: null, restos: [], cora: 1, ele: 0, vicio: 0, titulo: true, pide: false, msj: 0, reca: 0, sabe: {}, mama: false, rec: 0, abo: 0, mazo: [], cat: {}, basu: 0,
   /* prestigios: número de partida, títulos sin gastar, ventajas y logros (1 = listo, 2 = recogido) con sus cuentas */
   vuelta: 1, pre: 0, vent: {}, log: {}, cm: 0, tir: 0, gr: 0, va: 0, per: { c: [], k: 0 },
-  /* fases: la de ahora y la más alta que se ha visto. b2 y p2 = boletos y platos que ya había al empezar la fase 2; mill = Boleto del Millón a medio raspar; cin = falta ver la cinemática */
-  fase: 1, fmax: 1, b2: 0, p2: 0, mill: null, cin: 0, ped: { n: 0, r: 0, g: 0, s: 0, m: 0, c: 0, h: 0 }, g2: 0 });
+  /* fases: la de ahora y la más alta que se ha visto. b2 y p2 = boletos y platos que ya había al empezar la fase 2; mill = Boleto del Millón a medio raspar; cin = falta ver la cinemática; ci = en qué escena va; cx = cuántas veces se ha cerrado a la mitad */
+  fase: 1, fmax: 1, b2: 0, p2: 0, mill: null, cin: 0, ci: 0, cx: 0, sg: 0, ped: { n: 0, r: 0, g: 0, s: 0, m: 0, c: 0, h: 0 }, g2: 0 });
 /* empezar de cero sin perder los ajustes de sonido */
 const deCero = e => Object.assign(partidaNueva(), { son: e.son !== false, mus: e.mus !== false, voces: e.voces !== false });
 /* paso: 0 historia · 1 lavando · 2 boleto regalado · 3 juego libre */
@@ -3391,8 +3397,23 @@ let E = partidaNueva();
 const estante = () => ESTANTE[E.fase] || ESTANTE[1], primero = () => BOLETOS[estante()[0]], topeHer = () => E.fase * 4;
 let pendiente = 0, vieja = null;
 const guarda = () => { pendiente = pendiente || 1; };
-const escribeYa = () => { pendiente = 0; if (vieja) return; try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) { /* sin guardado, el juego sigue */ } };
 const trae = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+/* visto = el último guardado que conoce esta pestaña; atras = otra ya va más adelante */
+let visto = 0, atras = false, sinGuardar = false;
+const turno = () => { try { const [n, q] = (localStorage.getItem(CLAVE_TURNO) || '').split('|'); return { n: +n || 0, q: q || '' }; } catch (e) { return { n: 0, q: '' }; } };
+const ajena = () => { const t = turno(); return !!t.q && t.q !== YO && t.n > visto; };
+const escribeYa = () => {
+  pendiente = 0; if (vieja || atras) return false; if (ajena()) { atras = true; return false; }
+  E.sg = Math.max(+E.sg || 0, visto, turno().n) + 1; const s = JSON.stringify(E);
+  try { localStorage.setItem(CLAVE, s); localStorage.setItem(CLAVE_COPIA, s); localStorage.setItem(CLAVE_TURNO, E.sg + '|' + YO); visto = E.sg; sinGuardar = false; return true; } catch (e) { sinGuardar = sinGuardar || true; return false; /* sin guardado, el juego sigue */ }
+};
+/* ¿cuál va más lejos? primero la vuelta, después la fase y al final los platos y boletos */
+const masLejos = (a, b) => { for (const k of [e => e.vuelta, e => e.fase, e => e.platos + e.bol]) { const d = k(a) - k(b); if (d) return d > 0; } return true; };
+/* de lo que haya guardado, la partida más nueva. Lo que escribió una versión sin número se compara por lo avanzado */
+function laMejor(h) {
+  const l = [h, trae(CLAVE), trae(CLAVE_COPIA)].map(s => [cargar(s), +(s && s.sg) || 0]).filter(q => q[0]); visto = Math.max(turno().n, ...l.map(q => q[1]));
+  return l.length ? l.reduce((a, c) => a[1] && a[1] !== c[1] ? a[1] > c[1] ? a : c : masLejos(a[0], c[0]) ? a : c)[0] : null;
+}
 /* la partida de la versión anterior se pasa a centavos y a los boletos de ahora */
 function convierte(s) { const n = k => Math.max(0, Math.round((+s[k] || 0))), c = k => n(k) * 100; return Object.assign(partidaNueva(), { paso: s.paso >= 3 ? 3 : s.paso ? 1 : 0, din: c('din'), platos: n('platos'), bol: n('bol'), gasto: c('gasto'), gano: c('gano'), mejor: c('mejor'), nada: n('nada'), cat: { pupusa: Math.min(n('bol'), 25) }, son: s.son !== false, restos: Array.isArray(s.restos) ? s.restos.filter(x => x >= 0 && x < 3).slice(-26) : [] }); }
 /* antes había diez niveles: los que ya se tenían se conservan, hasta el cuarto */
@@ -3401,9 +3422,9 @@ function pasaA4(e) { if (+e.fase > 1) { if (e.rec >= 4) e.rec++; return; } for (
 /* a la 5: la fase 2 se juega con otros precios y arranca con $25,000 en la bolsa */
 function pasaA5(e) { if (!(+e.fase > 1)) return; e.din = Math.max(+e.din || 0, META); e.ab = 1; e.act = null; e.mazo = []; e.restos = []; if (e.per) e.per = { c: [], k: 0 }; e.cora = Math.min(e.cora || 4, 6); e.ult = 'cusuco'; }
 function cargar(s) { if (!s || ![2, 3, 4, 5].includes(s.v)) return null; const e = Object.assign(partidaNueva(), s, { v: 5 }); if (s.v < 4) pasaA4(e); if (s.v < 5) pasaA5(e); e.cora = lim(Math.round(e.cora) || 1, 1, CORAS.length); e.ele = lim(Math.round(e.ele) || 0, 0, 8);
-  e.fase = lim(Math.round(+e.fase) || 1, 1, 2); e.fmax = lim(Math.round(+e.fmax) || 1, e.fase, 5); e.rec = lim(Math.round(e.rec) || 0, 0, e.fase > 1 ? RECIBOS.length : HOGAR); e.abo = lim(Math.round(e.abo) || 0, 0, 9); e.mazo = Array.isArray(e.mazo) ? e.mazo.filter(id => boletoPor(id)).slice(0, 21) : [];
+  e.fase = lim(Math.round(+e.fase) || 1, 1, 2); e.fmax = lim(Math.round(+e.fmax) || 1, e.fase, 5); e.rec = lim(Math.round(e.rec) || 0, 0, e.fase > 1 ? RECIBOS.length : HOGAR); e.abo = lim(Math.round(e.abo) || 0, 0, 9); e.mazo = Array.isArray(e.mazo) ? e.mazo.filter(id => boletoPor(id)).slice(0, 40) : [];
   /* herramientas de la fase 2 no se cuelan en la 1 */ e.cora = Math.min(e.cora, e.fase * 4); e.ele = Math.min(e.ele, e.fase * 4);
-  const N = (v, a, b) => lim(Math.round(+v) || 0, a, b), ob = v => v && typeof v === 'object' ? v : {}, vt = ob(e.vent), lg = ob(e.log), pe = ob(e.per); e.vuelta = N(e.vuelta, 1, 9999); e.pre = N(e.pre, 0, 99999); e.cm = N(e.cm, 0, 1e6); e.gr = s.gr === undefined ? +(e.mejor >= 25000) : e.gr ? 1 : 0; e.va = N(e.va, 0, 2); e.b2 = N(e.b2, 0, 1e6); e.p2 = N(e.p2, 0, 1e6); e.g2 = e.g2 ? 1 : 0; e.cin = N(e.cin, 0, 2); if (e.cin === 1 && e.fase < 2) e.cin = 0; e.lis = N(e.lis, 0, 9); e.ab = N(e.ab, 1, 5); { const q = ob(s.ped); e.ped = { n: N(q.n, 0, 1e6), r: N(q.r, 0, 1e6), g: N(q.g, 0, 2), s: N(q.s, 0, 1e6), m: N(q.m, 0, 1e6), c: N(q.c, 0, 1), h: N(q.h, 0, 1) }; const z = ob(s.mill).e; e.mill = Array.isArray(z) ? { e: z.filter(n => n >= 0 && n < 9).map(Math.floor).slice(0, 2) } : null; if (e.fase > 1 && !ESTANTE[2].includes(BOLETOS.findIndex(t => t.id === e.ult))) e.ult = BOLETOS[ESTANTE[2][0]].id; } e.tir = s.tir === undefined ? N(ob(s.sabe).tb, 0, 1e6) : N(e.tir, 0, 1e6);
+  const N = (v, a, b) => lim(Math.round(+v) || 0, a, b), ob = v => v && typeof v === 'object' ? v : {}, vt = ob(e.vent), lg = ob(e.log), pe = ob(e.per); e.vuelta = N(e.vuelta, 1, 9999); e.pre = N(e.pre, 0, 99999); e.cm = N(e.cm, 0, 1e6); e.gr = s.gr === undefined ? +(e.mejor >= 25000) : e.gr ? 1 : 0; e.va = N(e.va, 0, 2); e.b2 = N(e.b2, 0, 1e6); e.p2 = N(e.p2, 0, 1e6); e.g2 = e.g2 ? 1 : 0; e.cin = N(e.cin, 0, 2); if (e.cin === 1 && e.fase < 2) e.cin = 0; e.ci = N(e.ci, 0, 40); e.cx = N(e.cx, 0, 9); e.sg = N(e.sg, 0, 1e12); e.lis = N(e.lis, 0, 9); e.ab = N(e.ab, 1, 5); { const q = ob(s.ped); e.ped = { n: N(q.n, 0, 1e6), r: N(q.r, 0, 1e6), g: N(q.g, 0, 2), s: N(q.s, 0, 1e6), m: N(q.m, 0, 1e6), c: N(q.c, 0, 1), h: N(q.h, 0, 1) }; const z = ob(s.mill).e; e.mill = Array.isArray(z) ? { e: z.filter(n => n >= 0 && n < 9).map(Math.floor).slice(0, 2) } : null; if (e.fase > 1 && !ESTANTE[2].includes(BOLETOS.findIndex(t => t.id === e.ult))) e.ult = BOLETOS[ESTANTE[2][0]].id; } e.tir = s.tir === undefined ? N(ob(s.sabe).tb, 0, 1e6) : N(e.tir, 0, 1e6);
   e.vent = {}; for (const v of VENTAJAS) e.vent[v.id] = N(vt[v.id], 0, v.costo.length); e.log = {}; for (const l of LOGROS) if (lg[l.id]) e.log[l.id] = N(lg[l.id], 1, 2); e.per = { c: (Array.isArray(pe.c) ? pe.c : []).filter(id => boletoPor(id)).slice(0, 8), k: Math.max(0, +pe.k || 0) };
   /* quien ya venía jugando arranca con los boletos que había abierto */
   if (!s.cat || typeof s.cat !== 'object') e.cat = { pupusa: Math.min(+s.bol || 0, 25) }; return e; }
@@ -3729,6 +3750,7 @@ function revisaHistoria() {
   else if (E.din >= metaDe() && !(E.lis >= E.fase) && T >= Voz.hasta && logro <= 0) { E.lis = E.fase; guarda(); celebra('¡LLEGASTE', 'A LA META!'); voz(E.fase > 1 ? 'Con ' + pesos(metaDe(), 1) + ' ya hablan de gerente. Tocá la tira del ascenso.' : 'Con ' + pesos(metaDe(), 1) + ' ya podés buscar un trabajo mejor. Tocá la tira de supervisor.', 2); }
   else if (faseLista() && !E.sabe.mi && T >= Voz.hasta && Voz.k > 5 && logro <= 0) { E.sabe.mi = 1; Son.abreNuevo(); voz('Chepe sacó un boleto dorado de una caja fuerte. Pide una firma, y todo lo que tengás.', 2); }
   else if (faseLista() && !E.sabe.ot && T >= Voz.hasta && Voz.k > 4 && logro <= 0) { E.sabe.ot = 1; voz((hayDiploma() ? 'Tocá tu diploma' : 'Abrí tu cuaderno') + ': ya podés comprar ventajas para siempre.', 2); }
+  else if (sinGuardar && sinGuardar !== 'dicho' && E.paso === 3 && E.bol >= 2 && T >= Voz.hasta && Voz.k > 4) { sinGuardar = 'dicho'; voz('Ojo: aquí no se puede guardar. Si cerrás esta página, se pierde la partida. Mejor abrila en otro navegador.', 2); }
   else if (E.paso === 3 && !B && !E.sabe.h0 && !E.sabe.pc && E.bol >= 2 && E.din >= costoCora() && Voz.k > 3) { E.sabe.pc = 1; voz('Esta cora está gastada. Tocala en la caja para subirla de nivel.', 2); }
   else if (E.paso === 3 && E.pide && !reca && Voz.k > 1.1 && !raspando && !(B && B.est !== 'listo')) recaida();
 }
@@ -3740,7 +3762,7 @@ const relato = () => esc.lista || (esc.otra ? OTRAVEZ() : HISTORIA), leeMomento 
 const pausaMomento = h => finMomento(h) + Math.max(...h.textos.map(x => x.narra ? 1.1 + x.narra.length * .036 : .9 + (x.globo || x.cartel).length * .012));
 function avanzaEscena(sola) {
   const l = relato(), h = l[esc.i], f = finMomento(h); if (esc.t < f) { /* si después contesta alguien, se salta a su frase */ const z = h.textos.find(x => x.de && x.t > esc.t + .05), a = z ? z.t : f; Habla.corta(); Habla.ata = null; while (esc.s < h.sfx.length && (!z || h.sfx[esc.s][0] < a)) esc.s++; esc.t = a; return; }
-  if (!sola) Son.toque(); if (esc.i + 1 >= l.length) return finEscenas(); if (l[esc.i + 1].fondo !== h.fondo) negro = 1; esc.i++; esc.t = 0; esc.s = 0; leeMomento();
+  if (!sola) Son.toque(); if (esc.i + 1 >= l.length) return finEscenas(); if (l[esc.i + 1].fondo !== h.fondo) negro = 1; esc.i++; esc.t = 0; esc.s = 0; if (esc.fin) { E.ci = esc.i; escribeYa(); } leeMomento();
 }
 /* al terminar de ver la historia desde el cuaderno, sigue la del despido si ya se vivió */
 function finEscenas() { if (esc.fin) { const f = esc.fin; esc.fin = null; Cine.fondos.clear(); return f(); } if (esc.vuelve && !esc.lista && E.fase > 1) return empiezaCine('repaso'); aLaMesa(); }
@@ -3900,8 +3922,11 @@ function abreAscenso() { modo = 'ascenso'; ofeK = 0; if (metaLista()) E.sabe['as
 function cierraAscenso() { modo = 'mesa'; Son.toque(); }
 function asciende() { if (!metaLista()) { Son.no(); avisaDinero = .5; return; } if (E.fase >= FASES) { Son.toque(); modo = 'mesa'; return voz('Lo de gerente todavía se está cocinando. Guardá el pisto: ahí te va a servir.', 2); } Son.fanfarria(); vibra([30, 40, 60]); avanzaFase(); escribeYa(); empiezaCine('avance'); }
 /* --- el contrato --- */
-function abreOferta() { modo = 'oferta'; ofeK = 0; E.sabe.of = 1; Son.papel(); di('Boleto del Millón, de Chepe. ' + (faseLista() ? 'Pide una firma y todo lo que tenés.' : 'Todavía no te lo ofrece.')); guarda(); }
+let firma = 0;
+function abreOferta() { modo = 'oferta'; ofeK = firma = 0; E.sabe.of = 1; Son.papel(); di('Boleto del Millón, de Chepe. ' + (faseLista() ? 'Pide una firma y todo lo que tenés.' : 'Todavía no te lo ofrece.')); guarda(); }
 function cierraOferta() { modo = 'mesa'; Son.toque(); }
+/* primero pregunta. El botón de arriba pasa a ser el de arrepentirse, así un toque doble no borra nada */
+function pideFirma() { if (!faseLista()) { Son.no(); return; } firma = 1; Son.papel(); vibra(20); di('¿Seguro? Perdés ' + pesos(E.din, 1) + ' y todo lo de esta partida, y volvés a la fase 1. Tecla Y para firmar.'); }
 function compraMillon() { if (!faseLista()) { Son.no(); return; } E.gasto += E.din; E.din = 0; E.mill = { e: [] }; Son.compra(); Son.fanfarria(); vibra([30, 40, 60]); escribeYa(); abreMillon(); }
 
 /* --- raspar el Boleto del Millón: nueve casillas y vos elegís tres --- */
@@ -3926,7 +3951,7 @@ function destapaMillon(z) {
   if (n < 2) { z.fig = 'comodin'; Son.comodin(n + 1); temblor = 3 + n * 2; confeti(n ? 70 : 34); for (let i = 0; i < 12; i++) chis.push({ x: c.x + (Math.random() - .5) * 60, y: c.y + (Math.random() - .5) * 60, k: -i * .03, d: .45 }); m.dijo = n ? '¡Dos! Falta uno. Uno.' : '¡Un comodín! Faltan dos.'; m.dK = 0; di(m.dijo); escribeYa(); return; }
   /* el tercero. Lo que cambia la vida no siempre brilla */
   z.fig = 'sucio'; m.fin = .001; m.dijo = ''; conf.length = 0; Mus.agacha(6.5); Son.golpe(220, 0, .16, .3, .7); di('Un plato sucio.'); const v = m.cel.filter(q => !q.ok), cerca = v.slice().sort((a, b) => Math.hypot(a.x - z.x, a.y - z.y) - Math.hypot(b.x - z.x, b.y - z.y)); cerca[0].fig = 'comodin'; const r = v.filter(q => !q.fig); for (let i = r.length - 1; i > 0; i--) { const j = azar(i + 1); [r[i], r[j]] = [r[j], r[i]]; } r.forEach((q, i) => { q.fig = i < 2 ? 'comodin' : OTRAS_FIG[i]; }); m.orden = [cerca[0], ...r]; m.va = 0; m.mal = z;
-  E.cin = 2; E.mill = null; escribeYa();
+  E.cin = 2; E.ci = E.cx = 0; E.mill = null; escribeYa();
 }
 /* después del tercero: silencio, se destapa lo demás y la cora se cae */
 function pasaMillon(dt) {
@@ -3941,12 +3966,15 @@ function rasparMillonSolo(dt) { const m = Mil, z = m && !m.fin && m.cel[tarea.z]
 /* --- cambio de fase: te llevás la base de la meta; lo que sobra se queda en la casa --- */
 let sobro = 0;
 function avanzaFase() {
-  sobro = Math.max(0, E.din - metaDe()); E.din = Math.min(E.din, metaDe()); E.fase++; E.fmax = Math.max(E.fmax, E.fase); E.cin = 1; E.b2 = E.bol; E.p2 = E.platos; E.ab = 1; E.ult = primero().id; E.restos = []; E.basu = 0; E.vicio = Math.min(E.vicio, 25); E.pide = false; E.mazo = []; E.per.c.length = 0; E.act = null; libera(B); B = null; E.alc = 0; E.ped = partidaNueva().ped; Ped.cola.length = 0; Ped.act = null; Ped.num = 0; Ped.prox = 7; guarda();
+  if (E.fase >= FASES) return;
+  sobro = Math.max(0, E.din - metaDe()); E.din = Math.min(E.din, metaDe()); E.fase++; E.fmax = Math.max(E.fmax, E.fase); E.cin = 1; E.ci = E.cx = 0; E.b2 = E.bol; E.p2 = E.platos; E.ab = 1; E.ult = primero().id; E.restos = []; E.basu = 0; E.vicio = Math.min(E.vicio, 25); E.pide = false; E.mazo = []; E.per.c.length = 0; E.act = null; libera(B); B = null; E.alc = 0; E.ped = partidaNueva().ped; Ped.cola.length = 0; Ped.act = null; Ped.num = 0; Ped.prox = 7; guarda();
 }
 const CINE_DE = { avance: () => [AVANCE_L(), llegaPollo], despido: () => [DESPIDO(), otraPartida], repaso: () => [AVANCE, null] };
-function empiezaCine(q) { const [lista, fin] = CINE_DE[q](); E.mill = null; mig.length = conf.length = chis.length = flo.length = 0; modo = 'escenas'; Cine.fl = {}; Cine.lugar = null; Cine.paso = -1; Cine.fondos.clear(); esc = { i: 0, t: 0, s: 0, lista, vuelve: q === 'repaso', fin }; negro = 1; leeMomento(); }
+function empiezaCine(q, i0 = 0) { const [lista, fin] = CINE_DE[q](), i = lim(i0, 0, lista.length - 1); E.mill = null; if (fin) E.ci = i; mig.length = conf.length = chis.length = flo.length = 0; modo = 'escenas'; Cine.fl = {}; Cine.lugar = null; Cine.paso = -1; Cine.fondos.clear(); esc = { i, t: 0, s: 0, lista, vuelve: q === 'repaso', fin }; negro = 1; leeMomento(); }
+/* si la página se cerró a media animación, sigue en la escena donde iba; si se vuelve a cerrar, pasa directo a lo que sigue */
+function retomaCine() { const q = E.cin > 1 ? 'despido' : 'avance'; E.cx++; if (E.cx > 1) return CINE_DE[q]()[1](); empiezaCine(q, E.ci); escribeYa(); }
 /* primer día en Pollo Cuzcatlán */
-function llegaPollo() { E.cin = 0; E.mama = true; armar(); reinicia(); negro = 1; escribeYa(); charlar(E.vuelta > 1 ? CHARLA_POLLO2 : CHARLA_POLLO, () => { voz(sobro >= 100 ? 'Le dejaste ' + pesos(sobro, 1) + ' a mamá. Vos te quedaste con la base: ' + pesos(META, 1) + '.' : 'Aquí el plato se paga a ' + pesos(PLATO_POLLO, 1) + '. Cuando cuelgue un papelito, tocalo: es un pedido.', 2); Ped.prox = 2.5; guarda(); }); }
+function llegaPollo() { E.cin = E.ci = E.cx = 0; E.mama = true; armar(); reinicia(); negro = 1; escribeYa(); charlar(E.vuelta > 1 ? CHARLA_POLLO2 : CHARLA_POLLO, () => { celebra('¡FASE 2!', 'SUPERVISOR'); voz(sobro >= 100 ? 'Le dejaste ' + pesos(sobro, 1) + ' a mamá. Vos te quedaste con la base: ' + pesos(META, 1) + '.' : 'Aquí el plato se paga a ' + pesos(PLATO_POLLO, 1) + '. Cuando cuelgue un papelito, tocalo: es un pedido.', 2); Ped.prox = 2.5; guarda(); }); }
 
 /* ============================================================
    9d. PEDIDOS: llega un papelito, se arma rápido y pagan bien.
@@ -4135,7 +4163,7 @@ function saltaFase(directo) {
   E.mama = true; if (E.rec < HOGAR) { E.rec = HOGAR; E.abo = 0; } E.cora = Math.max(E.cora, 4); E.din = Math.max(E.din, META); E.mill = null; E.cin = 0; E.lis = 1;
   if (directo) { avanzaFase(); llegaPollo(); } else { escribeYa(); armar(); reinicia(); negro = 1; abreAscenso(); }
 }
-function vuelveMia() { const s = miPartida(); if (!s) return; E = s; try { localStorage.setItem(CLAVE, JSON.stringify(E)); localStorage.removeItem(CLAVE_MIA); } catch (e) { /* nada */ } Ped.cola.length = 0; Ped.act = null; armar(); reinicia(); negro = 1; voz('Tu partida, tal como la dejaste.', true); }
+function vuelveMia() { const s = miPartida(); if (!s) return; E = s; if (escribeYa()) try { localStorage.removeItem(CLAVE_MIA); } catch (e) { /* nada */ } Ped.cola.length = 0; Ped.act = null; armar(); reinicia(); negro = 1; voz('Tu partida, tal como la dejaste.', true); }
 /* ============================================================
    10. DIBUJO DE CADA CUADRO
    ============================================================ */
@@ -4316,7 +4344,7 @@ function dibCora() {
 
 /* --- contador, vicio y botones --- */
 const CIFRAS = new Map();
-function cifra(t, mal) { const k = t + mal; let b = CIFRAS.get(k); if (!b) { if (CIFRAS.size > 80) CIFRAS.clear(); const q = letra(t, { f: 'm', b: true, g: (mal ? ['pch2', 'or3', 'crim2'] : ['white', 'lem', 'yel1', 'or2']).map(c => P[c]) }).doble(), r = new Buf(q.w - 6, q.h - 2); r.pega(q, -4, -4); r.borde(P.red0, true); r.borde(P.ink, true); b = new Buf(r.w, r.h + 1); b.pega(r.silueta(P.ink), 0, 1); b.pega(r, 0, 0); CIFRAS.set(k, b); } return b; }
+function cifra(t, mal) { const k = t + mal; let b = CIFRAS.get(k); if (!b) { if (CIFRAS.size > 80) vacia(CIFRAS); const q = letra(t, { f: 'm', b: true, g: (mal ? ['pch2', 'or3', 'crim2'] : ['white', 'lem', 'yel1', 'or2']).map(c => P[c]) }).doble(), r = new Buf(q.w - 6, q.h - 2); r.pega(q, -4, -4); r.borde(P.red0, true); r.borde(P.ink, true); b = new Buf(r.w, r.h + 1); b.pega(r.silueta(P.ink), 0, 1); b.pega(r, 0, 0); CIFRAS.set(k, b); } return b; }
 const botonesHud = () => { const y = (L.hud.h - 26) >> 1; return [{ id: 'libreta', x: W - 34, y, w: 28, h: 26, i: ICO_LIBRETA }, { id: 'sonido', x: W - 66, y, w: 28, h: 26, i: !E.son ? ICO_MUDO : E.mus ? ICO_MUSICA : ICO_BOCINA }]; };
 /* con cuatro cifras o más ya no se muestran centavos */
 const dinero = c => pesos(Math.abs(c) >= 100000 ? Math.round(c / 100) * 100 : c, Math.abs(c) >= 100000);
@@ -4406,6 +4434,11 @@ function penumbra() {
 function dibPenumbra() {
   if (luzK > .98) return; g.globalAlpha = 1 - luzK; g.drawImage(penumbra().cv(), 0, 0); const c = spr('candela', pintaCandela), x = L.camino.x + (L.camino.w >> 1) - 8, y = L.tela.y + L.tela.h - 40, f = quieto.matches ? 0 : Math.round(Math.sin(T * 11) + Math.sin(T * 7.3)); poner(c, x, y, 2);
   g.globalAlpha = (1 - luzK) * (.16 + Math.sin(T * 9) * .02); for (const r of [26, 16]) g.drawImage(spr('halo' + r, () => new Buf(r * 2, r * 2).disco(r, r, r, P.yel1)).cv(), x + 8 - r, y + 4 - r); g.globalAlpha = 1 - luzK; caja(x + 6, y + 1, 5, 7, css('or2')); caja(x + 7 + (f > 0 ? 1 : 0), y - 3 - Math.abs(f), 3, 9 + Math.abs(f), css('yel1')); caja(x + 7, y + 3, 3, 4, css('lem')); g.globalAlpha = 1;
+}
+/* la partida siguió en otra pestaña */
+function dibAtras() {
+  const w = Math.min(W - 16, 280), h = 122, x = (W - w) >> 1, y = (H - h) >> 1; g.globalAlpha = .7; caja(0, 0, W, H, css('ani0')); g.globalAlpha = 1; poner(cuadro(w, h, 'papel'), x, y, 6); rotulo(g, 'Tu partida siguió en otra pestaña', W >> 1, y + 14, { f: 'd', c: P.crim1, al: 'c' });
+  partir('Esta se quedó atrás. Tocá y seguís aquí con la más nueva.', w - 28, { f: 'd' }).slice(0, 3).forEach((q, i) => rotulo(g, q, W >> 1, y + 36 + i * 15, { f: 'd', c: P.plum, al: 'c' })); boton('Seguir aquí', { x: x + 14, y: y + h - 42, w: w - 28, h: 30 }, 'si');
 }
 function dibLogro() { if (logro <= 0) return; const k = 3.4 - logro, a = k < .2 ? k / .2 : lim(logro / .6, 0, 1); g.globalAlpha = a * .7; caja(0, 0, W, H, css('grn0')); g.globalAlpha = a; const l = spr('logro' + logroT.join(), () => { const hacer = t => { const b = letra(t, { f: 'd', g: [P.white, P.lem, P.yel1, P.or2] }).triple(); b.borde(P.red0, true); b.borde(P.ink, true); b.borde(P.ink, true); return b; }, A = hacer(logroT[0]), C = hacer(logroT[1]), r = new Buf(Math.max(A.w, C.w), A.h + C.h - 14); r.pega(A, (r.w - A.w) >> 1, 0); r.pega(C, (r.w - C.w) >> 1, A.h - 14); return r; }); g.drawImage(l.cv(), Math.round(W / 2 - l.w / 2), Math.round(H * .36 - l.h / 2 - Math.sin(k * 5) * 3)); g.globalAlpha = 1; }
 
@@ -4651,10 +4684,17 @@ const pintaGafete = () => icono(56, 58, b => { b.linea(18, 0, 26, 12, AZUL_P, 3)
 function dibAscenso() {
   const c = cajaOfe(), M = metaDe(), lista = metaLista(), k = lim(E.din / M, 0, 1), { tx, parra } = hojaCarta(c), f1 = E.fase < 2; g.drawImage(spr('gafete', pintaGafete).cv(), c.x + 16, c.y + 11 + (quieto.matches ? 0 : Math.round(Math.sin(T * 2)))); tx(f1 ? 'Un trabajo mejor' : 'El otro ascenso', c.x + 90, c.y + 14, { c: P.crim1 }); partir(f1 ? 'De lavaplatos a supervisor en Pollo Cuzcatlán.' : 'De supervisor a gerente. Con oficina y todo.', c.w - 104, { f: 'd' }).slice(0, 3).forEach((l, i) => tx(l, c.x + 90, c.y + 31 + i * 14, { c: P.plum }));
   parra(lista ? f1 ? 'Ya tenés una base fuerte. Renunciás por las buenas y empezás allá con ' + pesos(M, 1) + '.' : 'Llegaste a la meta. La fase 3 todavía se está cocinando; tu partida queda lista para cuando salga.' : 'Cuando juntés ' + pesos(M, 1) + ' vas a tener con qué dar el paso. No se gastan: se van con vos.', c.y + 82, P.taupe);
-  const y = c.y + 145; caja(c.x + 14, y, c.w - 28, 16, css('ink')); caja(c.x + 15, y + 1, c.w - 30, 14, css('paper2')); caja(c.x + 15, y + 1, Math.round((c.w - 30) * k), 14, css(lista ? 'grn3' : 'yel1')); caja(c.x + 15, y + 1, Math.round((c.w - 30) * k), 4, css('lem')); tx(dinero(Math.min(E.din, M)) + ' de ' + pesos(M, 1), c.x + (c.w >> 1), y + 3, { c: P.red0, al: 'c' });
+  if (lista && f1) parra('La cora, los títulos y las ventajas se van con vos. Allá hay boletos nuevos.', c.y + 114, P.grn1, 2);
+  const y = c.y + 147; caja(c.x + 14, y, c.w - 28, 16, css('ink')); caja(c.x + 15, y + 1, c.w - 30, 14, css('paper2')); caja(c.x + 15, y + 1, Math.round((c.w - 30) * k), 14, css(lista ? 'grn3' : 'yel1')); caja(c.x + 15, y + 1, Math.round((c.w - 30) * k), 4, css('lem')); tx(dinero(Math.min(E.din, M)) + ' de ' + pesos(M, 1), c.x + (c.w >> 1), y + 3, { c: P.red0, al: 'c' });
   boton(lista ? f1 ? 'Renunciar por las buenas' : 'Muy pronto' : 'Te faltan ' + dinero(M - E.din), c.sube, lista && f1 ? 'si' : 'gris', { a: lista && f1 && Math.sin(T * 5) > .3 ? 1 : 0 }); boton(lista && f1 ? 'Todavía no' : 'Cerrar', c.cierra, 'madera');
 }
+function dibFirma() {
+  const c = cajaOfe(), { tx, parra } = hojaCarta(c), s = spr('milloncitoG', () => pintaMilloncito(64, 58)); poner(s, c.x + 13, c.y + 13, 3); tx('¿De verdad, Lic.?', c.x + 90, c.y + 14, { c: P.crim1 }); partir('Esto borra la partida. No es para subir de puesto.', c.w - 104, { f: 'd' }).slice(0, 4).forEach((l, i) => tx(l, c.x + 90, c.y + 31 + i * 14, { c: P.plum }));
+  const y = parra('Perdés ' + dinero(E.din) + ', los boletos y la suerte que compraste.', c.y + 86, P.crim1, 3); parra('Volvés a la fase 1, a lavar platos en Pizza Wolf. Solo se quedan tus títulos y ventajas.', y, P.crim1, 3);
+  boton('Mejor no', c.sube, 'si'); boton('Sí, firmar y perder todo', c.cierra, 'no');
+}
 function dibOferta() {
+  if (firma) return dibFirma();
   const c = cajaOfe(), ab = faseLista(), { tx, parra } = hojaCarta(c), s = spr('milloncitoG', () => pintaMilloncito(64, 58)); poner(s, c.x + 13, c.y + 13 - (quieto.matches ? 0 : Math.round(Math.abs(Math.sin(T * 2.4)) * 2)), 3); dibBrillo(c.x + 13, c.y + 13, 64, 58); tx('Boleto del Millón', c.x + 90, c.y + 14, { c: P.crim1 }); partir('Si te salen tres comodines, sos millonario.', c.w - 104, { f: 'd' }).slice(0, 3).forEach((l, i) => tx(l, c.x + 90, c.y + 31 + i * 14, { c: P.plum }));
   let y = parra(ab ? '«Firmá aquí, Lic. Entregás todo lo que tenés, ' + dinero(E.din) + ', y te cambia la vida.» Es Chepe. Hoy trae corbata.' : elegirFijo(VENDEDOR, 14), c.y + 82, P.taupe, 3); y = parra(ab ? 'Si falla, empezás otra vez desde la fase 1. Tus títulos y ventajas se quedan.' : 'Te lo ofrece cuando pagués las cosas de mamá o llegués a ' + pesos(META, 1) + '.', Math.max(y, c.y + 129), P.grn1, 3);
   boton(ab ? 'Firmar y entregar todo' : 'Todavía no te lo vende', c.sube, ab ? 'oro' : 'gris', { a: ab && Math.sin(T * 5) > .3 ? 1 : 0 }); boton(ab ? 'Mejor no' : 'Cerrar', c.cierra, 'madera');
@@ -4745,12 +4785,19 @@ function cambiaMusica() { if (!E.son) { E.son = true; Son.apaga(); Son.on = true
 function giraSonido() { if (E.son && E.mus) { cambiaMusica(); voz('Sin música. Quedan los efectos.', true); } else if (E.son) { cambiaSonido(); voz('Todo en silencio.', true); } else { cambiaMusica(); voz('Con música y efectos.', true); } }
 function abreLibreta() { modo = 'libreta'; borrar = preguntaAdelanto = false; Son.toque(); } function cierraLibreta() { modo = 'mesa'; borrar = false; if (compartir) compartir.style.display = 'none'; Son.toque(); }
 function tocaTitulo(id) { if (id === 'sigue' && vieja) { E = vieja; vieja = null; Son.toque(); if (E.paso === 0) return empezar(); escribeYa(); reinicia(); if (modo === 'mesa') { negro = 1; voz('Volviste. Ahora la cora sube de nivel: tocá la caja de herramientas.', true); } return; } if (vieja) { const s = vieja; vieja = null; E = deCero(s); } empezar(); }
+/* esta pestaña se quedó atrás: trae lo último que guardó la otra y sigue desde ahí */
+let bloqueo = 0;
+function ponAlDia() {
+  atras = false; const s = laMejor(); if (!s) return; vieja = null; E = s; Mil = null; Son.on = E.son; Mus.on = E.mus; E.voces = E.voces !== false; Habla.corta(); Habla.on = E.voces; borrar = preguntaAdelanto = false; punta.abajo = frotando = raspando = false; Ped.cola.length = 0; Ped.act = null; bloqueo = performance.now() + 350; Son.vuelve();
+  if (!L) return; armar(); reinicia(); negro = 1; if (modo === 'mesa') voz('Aquí está tu partida más nueva. Seguí donde ibas.', true);
+}
+const seAtraso = () => { if (!atras && ajena()) atras = true; if (atras) Son.duerme(); }, alVolver = () => { if (atras || ajena()) ponAlDia(); };
 function baja(e) {
-  if (!L) return; ultimoToque = T; Son.abre(); Son.prende(E.son); const [x, y] = aJuego(e); frotando = raspando = false; moviendo = null; punta.mini = -1; if (B && B.est === 'listo') B.mx = B.my = 0; Object.assign(punta, { x, y, id: e.pointerId, abajo: true, raton: e.pointerType === 'mouse', vx: 0, vy: 0, vel: 0 }); delete auto.paste; delete auto.cora; tarea = null;
+  if (!L) return; if (atras) return ponAlDia(); if (performance.now() < bloqueo) return; ultimoToque = T; Son.abre(); Son.prende(E.son); const [x, y] = aJuego(e); frotando = raspando = false; moviendo = null; punta.mini = -1; if (B && B.est === 'listo') B.mx = B.my = 0; Object.assign(punta, { x, y, id: e.pointerId, abajo: true, raton: e.pointerType === 'mouse', vx: 0, vy: 0, vel: 0 }); delete auto.paste; delete auto.cora; tarea = null;
   if (modo === 'titulo') { const l = botonesTitulo(), b = l.find(q => dentroDe(q, x, y, 5)); return b ? tocaTitulo(b.id) : l.length === 1 ? tocaTitulo('nueva') : undefined; }
   if (modo === 'escenas') return dentroDe(botonSaltar(), x, y, 7) ? finEscenas() : avanzaEscena(); if (modo === 'charla') return avanzaCharla();
   if (modo === 'ascenso') { const c = cajaOfe(); if (dentroDe(c.sube, x, y, 2)) return asciende(); if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) return cierraAscenso(); return; }
-  if (modo === 'oferta') { const c = cajaOfe(); if (dentroDe(c.sube, x, y, 2)) return compraMillon(); if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) return cierraOferta(); return; }
+  if (modo === 'oferta') { const c = cajaOfe(); if (dentroDe(c.sube, x, y, 2)) return firma ? cierraOferta() : pideFirma(); if (dentroDe(c.cierra, x, y, 3)) return firma ? compraMillon() : cierraOferta(); if (!dentroDe(c, x, y)) cierraOferta(); return; }
   if (modo === 'millon') { raspando = true; rasparMillon(x, y); return; }
   if (modo === 'pedido') { const c = cajaPed(), m = c.menu.find(q => dentroDe(q, x, y, 2)); if (m) return ponPlatillo(m.k); if (dentroDe(c.cierra, x, y, 3)) return cierraPedido(); return; }
   if (modo === 'mejora') { const c = cajaMej(); if (mejora === 1) { const q = casSue(c).find(z => dentroDe({ x: z.x, y: z.y, w: z.w, h: z.h + 10 }, x, y, 2)); if (q) return eligeSue(q.i); } if (dentroDe(c.sube, x, y, 2)) return subeMejora(); if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) return cierraMejora(); return; }
@@ -4824,12 +4871,12 @@ const acciones = {
 };
 const zonaFoco = f => modo === 'titulo' ? botonesTitulo()[0] : modo === 'mejora' ? cajaMej().sube : modo === 'recibo' ? cajaRec().sube : modo === 'oferta' || modo === 'ascenso' ? cajaOfe().sube : modo !== 'mesa' ? null : f === 'titulos' ? L.deco.find(d => d.n === 'diploma') || botonesHud()[0] : f === 'perro' ? (V('perrito') ? L.perro : null) : f === 'tirar' ? bote() : f === 'recibo' ? (debeRec() ? L.recibo : null) : f === 'meta' || f === 'oro' ? (E.paso >= 3 ? L[f] : null) : f === 'pedido' ? (Ped.cola.length ? zonaPapel(0) : null) : f === 'lavar' ? { x: L.huacal.x - R_HUACAL, y: L.huacal.y - R_HUACAL, w: R_HUACAL * 2, h: R_HUACAL * 2 } : f === 'raspar' ? L.sitio : f === 'cora' ? casilla(0) : f === 'ele' ? casilla(1) : f === 'contestar' || f === 'ignorar' ? (Msj ? cajaMsj()[f === 'contestar' ? 'si' : 'no'] : null) : f.startsWith('boleto') ? (E.paso >= 3 ? { x: L.tablero.x + 3 + f.slice(6) * L.tablero.paso, y: L.tablero.y + 6, w: L.tablero.mw, h: L.tablero.mh } : null) : botonesHud().find(b => b.id === f);
 function accion(n) {
-  if (!L) return; ultimoToque = T; Son.abre(); Son.prende(E.son); if (n === 'sonido' || n === 'musica') return acciones[n](); if (modo === 'titulo') return tocaTitulo(vieja ? 'sigue' : 'nueva'); if (modo === 'escenas') return avanzaEscena(); if (modo === 'charla') return avanzaCharla(); if (modo === 'recibo') return n === 'libreta' ? cierraRecibo() : abona(); if (modo === 'ascenso') return n === 'libreta' ? cierraAscenso() : asciende(); if (modo === 'oferta') return n === 'libreta' ? cierraOferta() : compraMillon(); if (modo === 'millon') return teclaMillon(); if (modo === 'pedido') { const m = /^boleto(\d)$/.exec(n); return n === 'libreta' ? cierraPedido() : m && PLATILLOS[m[1]] ? ponPlatillo(PLATILLOS[m[1]]) : undefined; } if (modo === 'pared' || modo === 'tienda') return teclaPared(n); if (modo === 'mejora' && mejora === 1 && /^boleto[0-4]$/.test(n)) return eligeSue(estante()[+n[6]]); if (modo === 'mejora') return n === 'libreta' ? cierraMejora() : (n === 'cora' || n === 'ele') && (n === 'ele' ? 1 : 0) !== mejora ? abreMejora(n === 'ele' ? 1 : 0) : subeMejora();
+  if (!L) return; if (atras) return ponAlDia(); ultimoToque = T; Son.abre(); Son.prende(E.son); if (n === 'sonido' || n === 'musica') return acciones[n](); if (modo === 'titulo') return tocaTitulo(vieja ? 'sigue' : 'nueva'); if (modo === 'escenas') return avanzaEscena(); if (modo === 'charla') return avanzaCharla(); if (modo === 'recibo') return n === 'libreta' ? cierraRecibo() : abona(); if (modo === 'ascenso') return n === 'libreta' ? cierraAscenso() : asciende(); if (modo === 'oferta') return n === 'libreta' ? cierraOferta() : !firma ? pideFirma() : n === 'contestar' ? compraMillon() : cierraOferta(); if (modo === 'millon') return teclaMillon(); if (modo === 'pedido') { const m = /^boleto(\d)$/.exec(n); return n === 'libreta' ? cierraPedido() : m && PLATILLOS[m[1]] ? ponPlatillo(PLATILLOS[m[1]]) : undefined; } if (modo === 'pared' || modo === 'tienda') return teclaPared(n); if (modo === 'mejora' && mejora === 1 && /^boleto[0-4]$/.test(n)) return eligeSue(estante()[+n[6]]); if (modo === 'mejora') return n === 'libreta' ? cierraMejora() : (n === 'cora' || n === 'ele') && (n === 'ele' ? 1 : 0) !== mejora ? abreMejora(n === 'ele' ? 1 : 0) : subeMejora();
   if (modo === 'libreta' && n !== 'libreta') return; if (E.paso < 3 && /^(boleto|cora|ele|tirar|recibo|titulos|perro|meta|oro|pedido)/.test(n)) return; if (acciones[n]) acciones[n]();
 }
 for (const b of document.querySelectorAll('[data-acc]')) { b.addEventListener('click', () => accion(b.dataset.acc)); b.addEventListener('focus', () => { foco = b.matches(':focus-visible') ? b.dataset.acc : null; }); b.addEventListener('blur', () => { foco = null; }); }
 addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(), n = { l: 'lavar', r: 'raspar', 1: 'boleto0', 2: 'boleto1', 3: 'boleto2', c: 'cora', e: 'ele', y: 'contestar', n: 'ignorar', t: 'tirar', p: 'recibo', g: 'titulos', d: 'perro', 4: 'boleto3', 5: 'boleto4', 6: 'boleto5', k: 'pedido', o: 'oro', a: 'meta', m: 'sonido', b: 'musica', escape: 'libreta' }[k];
+  if (e.metaKey || e.ctrlKey || e.altKey) return; if (atras) { e.preventDefault(); return ponAlDia(); } const k = e.key.toLowerCase(), n = { l: 'lavar', r: 'raspar', 1: 'boleto0', 2: 'boleto1', 3: 'boleto2', c: 'cora', e: 'ele', y: 'contestar', n: 'ignorar', t: 'tirar', p: 'recibo', g: 'titulos', d: 'perro', 4: 'boleto3', 5: 'boleto4', 6: 'boleto5', k: 'pedido', o: 'oro', a: 'meta', m: 'sonido', b: 'musica', escape: 'libreta' }[k];
   if (n) { e.preventDefault(); if (e.repeat && n !== 'lavar' && n !== 'raspar') return; if (n === 'libreta' && modo === 'escenas') return finEscenas(); if (n === 'libreta' && modo === 'titulo') return; accion(n); }
   else if ((k === ' ' || k === 'enter') && (modo === 'pared' || modo === 'tienda')) { e.preventDefault(); if (!e.repeat) teclaPared('ok'); }
   else if ((k === ' ' || k === 'enter') && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.acc)) { e.preventDefault(); accion(B ? 'raspar' : 'lavar'); }
@@ -4879,20 +4926,24 @@ function pasa(dt) {
 }
 /* los escenarios de la historia se pintan de a uno, antes de que hagan falta */
 let ultFondo = 0; function adelanta() { if (T - ultFondo < .5) return; ultFondo = T; const f = (esc.lista ? [...new Set(esc.lista.map(q => q.fondo))] : ['mirador', 'calle', 'casa', 'jat']).find(k => !Cine.fondos.has(k + W + 'x' + H)); if (f) fondoCine(f, M); }
-let antes = 0, ultimoToque = 0, salteo = 0;
+let antes = 0, ultimoToque = 0, salteo = 0, fallas = 0;
+/* si algo se rompe y la pantalla se queda pegada, no hay que empezar de nuevo: una animación rota se salta y la mesa se arma otra vez con lo guardado */
+function revive() { if (modo === 'escenas' && esc.fin) return finEscenas(); modo = 'mesa'; escribeYa(); const s = laMejor(); if (s) { E = s; Mil = null; Ped.cola.length = 0; Ped.act = null; } armar(); reinicia(); }
+function cuadroSeguro(dt) { try { pasa(dt); dibuja(); fallas = 0; } catch (e) { if (++fallas === 1) setTimeout(() => { throw e; }); if (fallas === 40) try { revive(); } catch (x) { /* se intenta una vez */ } } }
 /* sin nadie jugando baja a 20 cuadros por segundo, para cuidar la batería */
 const ocioso = () => (modo === 'mesa' && !Msj && !Aviso && !Cha && Rad.on <= 0 || modo === 'titulo') && T - ultimoToque > 6 && !tarea && !mon.length && !flo.length && !B0 && !Lav.seva && !reca && !Ped.cola.length && (!B || B.est === 'listo');
-function ciclo(t) { requestAnimationFrame(ciclo); if (ocioso() && (salteo = (salteo + 1) % 3)) return; const dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; if (W) { pasa(dt); dibuja(); if (modo === 'titulo' || modo === 'escenas') adelanta(); if (compartir) ubicaCompartir(); } }
+function ciclo(t) { requestAnimationFrame(ciclo); if (ocioso() && (salteo = (salteo + 1) % 3)) return; const dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; if (W && atras) { if ((salteo = (salteo + 1) % 8) === 0) { dibuja(); dibAtras(); } return; } if (W) { cuadroSeguro(dt); if (modo === 'titulo' || modo === 'escenas') adelanta(); if (compartir) ubicaCompartir(); } }
 /* el botón real de compartir se coloca encima del dibujado */
 function ubicaCompartir() { const b = modo === 'libreta' && !borrar && !preguntaAdelanto && botones.find(q => q.id === 'compartir'); compartir.style.display = b ? 'block' : 'none'; if (b) Object.assign(compartir.style, { left: b.x * ESC + 'px', top: b.y * ESC + 'px', width: b.w * ESC + 'px', height: b.h * ESC + 'px' }); }
-function reinicia() { for (const a of [mig, burb, chis, mon, flo, conf, vuelan]) a.length = 0; Cipi = null; moviendo = null; logro = 0; Voz.hasta = 0; bolas.length = vuelaT.length = avisos.length = 0; Aviso = Cha = null; Rad.on = 0; Mus.pone(''); for (const k in Perro) Perro[k] = 0; if (E.paso) revisaLogros(true); luzK = E.mama && E.rec === 0 ? 0 : 1; B = B0 = null; charla = Msj = tarea = null; Voz.t = ''; dinVis = E.din; vicVis = E.vicio; reca = 0; Lav.plato = null; Lav.sale = null; Lav.seva = 0; Lav.tocado = E.platos > 0; entraTablero = 1; Lav.limpios = E.platos % L.limpios.n; siguientePlato(); Lav.k = 1; if (E.act) B = crearBoleto(E.act); if (B && completo()) B.fin = .3; modo = vieja || E.paso === 0 ? 'titulo' : 'mesa'; if (modo === 'mesa' && E.cin) empiezaCine(E.cin > 1 ? 'despido' : 'avance'); else if (modo === 'mesa' && E.mill) abreMillon(); }
+function reinicia() { for (const a of [mig, burb, chis, mon, flo, conf, vuelan]) a.length = 0; Cipi = null; moviendo = null; logro = 0; Voz.hasta = 0; bolas.length = vuelaT.length = avisos.length = 0; Aviso = Cha = null; Rad.on = 0; Mus.pone(''); for (const k in Perro) Perro[k] = 0; if (E.paso) revisaLogros(true); luzK = E.mama && E.rec === 0 ? 0 : 1; B = B0 = null; charla = Msj = tarea = null; Voz.t = ''; dinVis = E.din; vicVis = E.vicio; reca = 0; Lav.plato = null; Lav.sale = null; Lav.seva = 0; Lav.tocado = E.platos > 0; entraTablero = 1; Lav.limpios = E.platos % L.limpios.n; siguientePlato(); Lav.k = 1; if (E.act) B = crearBoleto(E.act); if (B && completo()) B.fin = .3; modo = vieja || E.paso === 0 ? 'titulo' : 'mesa'; if (modo === 'mesa' && E.cin) retomaCine(); else if (modo === 'mesa' && E.mill) abreMillon(); }
 let arrancado = false;
 function arranca(d) {
-  if (arrancado) return; arrancado = true; const h = d && d.E, n = cargar(h) || cargar(trae(CLAVE)), v = h && h.v === 1 ? h : trae(CLAVE_VIEJA);
+  if (arrancado) return; arrancado = true; const h = d && d.E, n = laMejor(h), v = h && h.v === 1 ? h : trae(CLAVE_VIEJA);
   if (n) E = n; else if (v && v.v === 1 && v.paso >= 1) { vieja = convierte(v); E = deCero(vieja); } Son.on = E.son; Mus.on = E.mus; E.voces = E.voces !== false; Habla.on = E.voces; medir(); reinicia();
   if (window.ResizeObserver) { const ro = new ResizeObserver(medir); ro.observe(lienzo.parentElement); } addEventListener('resize', medir); requestAnimationFrame(ciclo);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (E.paso) escribeYa(); Son.duerme(); } else Son.vuelve(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (E.paso) escribeYa(); Son.duerme(); } else { alVolver(); Son.vuelve(); } });
+addEventListener('storage', e => { if (!e.key || e.key === CLAVE_TURNO) seAtraso(); }); addEventListener('focus', alVolver); addEventListener('pageshow', e => { if (e.persisted) alVolver(); });
 /* el sonido solo se deja despertar con un toque de verdad: se intenta con todos */
 for (const n of ['touchend', 'click']) document.addEventListener(n, () => { if (Son.c || L) Son.abre(); }, { capture: true, passive: true }); addEventListener('pagehide', () => { if (E.paso) escribeYa(); });
 const vivo = window.claude && window.claude.hot; if (vivo && vivo.snapshot) vivo.snapshot(() => ({ E: vieja || E })); if (vivo && vivo.ready) { vivo.ready(arranca); setTimeout(() => arranca({}), 2500); } else arranca(vivo && vivo.data || {});
