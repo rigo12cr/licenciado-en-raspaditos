@@ -9,12 +9,12 @@ Te graduaste de Letras, no salió trabajo y terminaste de lavaplatos. Un amigo t
 ## Cómo se juega
 
 - **Lavá platos:** frotá el plato con el dedo o el mouse. Cada uno paga $2 en la fase 1, $600 en la 2 y $45,000 en la 3. De vez en cuando se quiebra uno, y con mucho vicio se quiebran más.
-- **Raspá boletos:** comprá uno en el mostrador y raspalo con la cora. Cada boleto trae su propio juego.
+- **Raspá boletos:** comprá uno en el mostrador, tocalo en la mesa para abrirlo y raspalo con la cora. Cada boleto trae su propio juego.
 - **Buscá el premio mayor:** paga treinta veces lo que cuesta el boleto, y el súper premio, cien. En cada partida, la primera vez que un boleto te lo da también te deja prestigios.
 - **Juntá cipitillos:** cada clase de boleto sube hasta diez niveles mientras más abrís, y cada nivel aumenta sus premios. Al tercero sale al mostrador el boleto que sigue.
-- **Acumulá:** tocá varias veces el mostrador, o dejalo apretado, y los boletos se apilan en la mesa.
+- **Acumulá:** los boletos caen cerrados en la mesa y los abrís cuando querás. En la caja de herramientas, «Tu mesa» tiene dos mejoras: una hace campo para más boletos y la otra deja comprar varios de un toque.
 - **Tirá lo que no sirve:** si ya perdiste, revisá el bono y arrastrá el boleto al basurero.
-- **Traé ayudantes:** el perrito raspa los boletos que le des, pero se cansa y duerme su siesta. El zopilote le lleva los de la pila y, con confianza, hasta sale a comprarlos.
+- **Traé ayudantes:** el perrito raspa los boletos que le des, pero se cansa y duerme su siesta. También podés arrastrarle uno de la mesa. El zopilote le lleva los demás y, con confianza, hasta sale a comprarlos.
 - **Ayudá a tu mamá:** pagá por abonos la luz, el agua, la renta, la vacuna del chucho y el gas. Cada cosa deja una ayuda para esa partida.
 - **Mejorá:** tocá la caja de herramientas para subir de nivel la cora y el elefantito. Cada boleto tiene su propia suerte.
 - **Si te quedás sin nada,** Chepe te presta. Después se cobra con una parte de cada premio, hasta que quedés a mano.
@@ -36,7 +36,7 @@ El dinero de la meta no se gasta: con eso empezás la fase que sigue. En cada un
 
 La partida se guarda sola en tu navegador, con una copia de respaldo. Si abrís el juego en varias pestañas, sigue siempre la partida más nueva. Con la bocina de arriba se apaga la música o todo el sonido.
 
-En compu también se puede con el teclado: `L` lava, `R` raspa, `1` a `5` compran boletos, `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido o una queja y ahí los números escogen, `H` abre los ayudantes, `D` le da un boleto al perrito, `A` abre el trabajo que sigue, `O` abre el Boleto del Millón, `G` abre los títulos y las ventajas, `C` y `E` abren las mejoras.
+En compu también se puede con el teclado: `L` lava, `R` abre un boleto de la mesa y lo raspa, `1` a `5` compran boletos, `F` cambia de a cuántos comprás, `J` abre «Tu mesa», `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido o una queja y ahí los números escogen, `H` abre los ayudantes, `D` le da un boleto al perrito, `A` abre el trabajo que sigue, `O` abre el Boleto del Millón, `G` abre los títulos y las ventajas, `C` y `E` abren las mejoras.
 
 ## Aclaraciones
 
