@@ -10,7 +10,7 @@ Te graduaste de Letras, no salió trabajo y terminaste de lavaplatos. Un amigo t
 
 - **Lavá platos:** frotá el plato con el dedo o el mouse. Cada uno paga $2 en la fase 1, $600 en la 2 y $45,000 en la 3. De vez en cuando se quiebra uno, y con mucho vicio se quiebran más.
 - **Raspá boletos:** comprá uno en el mostrador, tocalo en la mesa para abrirlo y raspalo con la cora. Cada boleto trae su propio juego.
-- **Buscá el premio mayor:** paga treinta veces lo que cuesta el boleto, y el súper premio, cien. En cada partida, la primera vez que un boleto te lo da también te deja prestigios.
+- **Buscá el premio mayor:** paga treinta veces lo que cuesta el boleto, y el súper premio, cien. La primera vez que un boleto te da cada uno, también te deja prestigios.
 - **Juntá cipitillos:** cada clase de boleto sube hasta diez niveles mientras más abrís, y cada nivel aumenta sus premios. Al tercero sale al mostrador el boleto que sigue.
 - **Acumulá:** los boletos caen cerrados en la mesa y los abrís cuando querás. En la caja de herramientas, «Tu mesa» tiene dos mejoras: una hace campo para más boletos y la otra deja comprar varios de un toque.
 - **Tirá lo que no sirve:** si ya perdiste, revisá el bono y arrastrá el boleto al basurero.
@@ -30,7 +30,7 @@ El dinero de la meta no se gasta: con eso empezás la fase que sigue. En cada un
 
 ## Títulos y ventajas
 
-- **Ganá títulos:** hay diez logros por fase. Cada uno es un título de Letras y Literatura, y cada título es un prestigio. Tocá el diploma de la mesa, o abrí el cuaderno, para recogerlos.
+- **Ganá títulos:** hay 110. Cada fase tiene veinte (diez de carrera y diez con honores, que son más difíciles), y hay cincuenta de por vida que cuentan lo que hacés entre todas tus partidas. Cada título deja prestigios, se gana una sola vez y se queda en la pared para siempre. Tocá el diploma de la mesa, o abrí el cuaderno, para recogerlos.
 - **Canjeá ventajas:** hay 24 en un árbol de tres ramas: ayudantes, boletos y trabajo. Cada una que canjeás abre las que siguen en su rama, el árbol florece y lo canjeado se queda para siempre. Solo se canjean cuando el Boleto del Millón te deja sin nada; a media partida el árbol se puede ver, pero no se canjea.
 - **Empezá otra partida:** cuando pagás las cosas de mamá, llegás a la meta o ya vas en la fase 2, Chepe te ofrece el Boleto del Millón. Firmás, entregás todo lo que tenés y, si no salen los tres comodines, te despiden, canjeás tus prestigios en el árbol y volvés a la fase 1. El dinero se pierde, pero las ventajas se quedan, y cada despido te deja un bono para siempre.
 

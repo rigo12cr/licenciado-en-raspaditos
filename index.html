@@ -2613,6 +2613,49 @@ function pintaPalo(w, h, o) {
 </script>
 <script>
 /* ============================================================
+   3h. DIBUJOS DE LOS TÍTULOS NUEVOS: los difíciles de cada fase y los de por vida
+   ============================================================ */
+const enLogro = (...l) => { const b = new Buf(26, 26); for (const [s, x = 0, y = 0, w = 26, h = 26] of l) b.pega(s.w > w || s.h > h ? chiquito(s, 1, w, h) : s, x + ((Math.min(w, 26) - Math.min(s.w, w)) >> 1), y + ((Math.min(h, 26) - Math.min(s.h, h)) >> 1)); return b; };
+const coronita = (sup = 0) => pintaCorona(sup);
+/* tres boletos en abanico, de la fase que toque */
+const abanico = ks => { const b = new Buf(26, 26); [[ks[0], 0, 5], [ks[1], 12, 5], [ks[2], 6, 0]].forEach(([k, x, y]) => { const t = BOLETOS[k]; b.pega(icono(14, 20, z => { z.rect(1, 1, 12, 18, t.marco[0]); z.rect(1, 1, 12, 1, t.marco[1]); z.rect(2, 3, 10, 11, hex('fff8e0')); z.pega(achica(FIG[t.icono], 10), 2, 3); z.rect(3, 16, 8, 1, P.white); }), x, y); }); return b; };
+/* reloj de carrera con el número de la fase */
+const relojF = n => icono(26, 26, b => { b.rect(11, 1, 4, 3, P.crim2); b.linea(20, 4, 23, 7, P.crim2, 2); b.disco(13, 15, 9.6, (x, y, dx, dy, r) => r > .8 ? P.crim2 : P.cer); for (const [x, y] of [[13, 7], [20, 14], [13, 22], [5, 14]]) b.rect(x, y, 1, 2, P.st1); escribe(b, String(n), 13, 10, { f: 'd', c: P.ink, al: 'c' }); });
+Object.assign(ICO_LOGRO, {
+  adiestra: () => enLogro([ICO_V.perrito()], [coronita(), 8, -8]), ornito: () => enLogro([ICO_V.zopi()]), surtido: () => abanico([0, 1, 2]), surtido2: () => abanico([5, 6, 7]), surtido3: () => abanico([10, 11, 12]),
+  mesa: () => icono(26, 26, b => { b.poli([[4, 9], [22, 9], [25, 17], [1, 17]], (x, y) => (x >> 2) + (y >> 1) & 1 ? P.crim2 : P.white); b.rect(1, 17, 24, 2, P.crim1); for (const x of [3, 21]) b.rect(x, 19, 2, 6, P.brn2); b.poli([[6, 6], [13, 4], [15, 11], [8, 13]], P.yel1); b.poli([[14, 7], [20, 6], [21, 12], [15, 13]], P.tea3); b.linea(8, 8, 12, 7, P.or2); b.linea(16, 9, 19, 8, P.tea1); }),
+  /* tintero y pluma de zopilote */
+  poeta: () => icono(26, 26, b => { b.rect(3, 15, 13, 9, P.blu2); b.rect(3, 15, 3, 9, P.blu4); b.rect(5, 12, 9, 3, P.neg1); b.rect(5, 12, 9, 1, P.neg3); b.linea(10, 13, 16, 5, P.can3); b.poli([[12, 10], [15, 3], [24, 0], [22, 8], [15, 11]], (x, y) => x + y > 26 ? P.st3 : P.white); b.linea(13, 10, 22, 2, P.st1); b.rect(18, 22, 6, 2, P.ani1); }),
+  deuda: () => enLogro([ICO_V.socio()]), chancho: () => enLogro([ICO_V.chanchito()]),
+  escalera: () => icono(26, 26, b => { for (let i = 0; i < 4; i++) { b.rect(1 + i * 5, 20 - i * 4, 20 - i * 5 + 4, 4, i & 1 ? P.or2 : P.yel1); b.rect(1 + i * 5, 20 - i * 4, 24 - i * 5, 1, P.lem); } b.rect(20, 1, 1, 8, P.brn1); b.poli([[14, 1], [20, 1], [20, 5], [14, 5], [16, 3]], P.crim2); }),
+  padrino: () => enLogro([cipi(0).doble(), 0, 2], [coronita(), 0, -9]), padrino2: () => enLogro([cipi(0).doble(), 0, 2], [coronita(1), 0, -9]), padrino3: () => enLogro([cipi(0, 0, 1).doble(), 0, 2], [coronita(), 0, -9]),
+  expres1: () => relojF(1), expres2: () => relojF(2), expres3: () => relojF(3),
+  /* campana de mostrador */
+  comanda: () => icono(26, 26, b => { b.disco(13, 16, 9.6, luz3('white', 'yel1', 'or2', .5, .7)); b.rect(0, 18, 26, 9, 0); b.rect(2, 18, 22, 2, P.or1); b.rect(1, 20, 24, 3, hex('1b50be')); b.rect(12, 4, 3, 3, P.or2); for (const [x, y, u, v] of [[4, 6, 1, 3], [22, 6, 25, 3], [8, 3, 7, 0], [18, 3, 19, 0]]) b.linea(x, y, u, v, P.lem); }),
+  /* bandeja con tapa, sin que se caiga */
+  mesero: () => icono(26, 26, b => { b.disco(13, 14, 9, luz3('white', 'st3', 'st1', .5, .7)); b.rect(0, 15, 26, 11, 0); b.rect(2, 15, 22, 2, P.st1); b.rect(2, 15, 22, 1, P.white); b.disco(13, 4, 1.8, P.st2); b.capsula(13, 21, 13, 25, 2.6, P.white, P.st3); for (let i = 0; i < 4; i++) b.capsula(8 + i * 3, 21, 7 + i * 3.6, 18, 1.3, P.pch3); }),
+  cora8: () => { const b = new Buf(26, 26); b.pega(pintaCora(-.12, 8, 12), 0, 0); return b; }, cora12: () => { const b = new Buf(26, 26); b.pega(pintaCora(-.12, 12, 12), 0, 0); return b; },
+  mandadero: () => enLogro([ICO_V.zopi(), 0, 0, 24, 24], [pintaDorado(9, 12), 0, 13, 10, 13]), sala: () => enLogro([ICO_LOGRO.mesa()], [coronita(), 14, -8, 12]),
+  /* recibo con sello de pagado */
+  sindeuda: () => icono(26, 26, b => { b.poli([[5, 1], [21, 1], [21, 24], [18, 22], [15, 24], [12, 22], [9, 24], [5, 22]], P.white); for (let i = 0; i < 4; i++) b.rect(8, 4 + i * 3, 10 - (i & 1) * 3, 1, P.st2); b.linea(8, 17, 12, 21, P.grn2, 3); b.linea(12, 21, 23, 9, P.grn2, 3); b.linea(9, 17, 12, 20, P.grn4); b.linea(12, 20, 22, 9, P.grn4); }),
+  zoo4: () => enLogro([pintaElefante(5, .55), 0, 3], [coronita(1), 0, -9]),
+  rector: () => enLogro([ICO_V.mando()]), quejas2: () => enLogro([caraCh('licda', { boca: 'sonrisa' }), 0, 1]),
+  /* paloma con ramita de olivo */
+  paz: () => icono(26, 26, b => { b.elipse(12, 15, 7.6, 5, luz3('white', 'cer', 'st3', .5, .7)); b.poli([[5, 14], [0, 11], [0, 18], [6, 18]], P.st3); b.poli([[9, 14], [10, 2], [17, 9], [16, 15]], P.white); b.poli([[11, 13], [11, 5], [13, 9]], P.st3); b.disco(19, 10, 3.6, P.white); b.rect(20, 9, 1, 2, P.ink); b.poli([[22, 9], [25, 11], [22, 12]], P.or2); b.linea(22, 13, 19, 19, P.grn1); for (const [x, y] of [[23, 15], [19, 16], [21, 19]]) b.disco(x, y, 1.4, P.grn3); }),
+  magnate3: () => enLogro([FIG.lingote, 0, 2], [coronita(), 0, -9]), pinata2: () => enLogro([FIG.pinata, 0, 2], [coronita(), 0, -9]), posgrado: () => enLogro([ICO_LOGRO.veintiuno()], [coronita(), 7, 8]),
+  /* --- de por vida --- */
+  v_p: () => enLogro([ICO_V.esponja()]), v_b: () => abanico([4, 9, 14]), v_m: () => enLogro([ICO_V.mayor()]), v_g: () => enLogro([FIG.billete]),
+  /* la bota que lo saca a uno */
+  v_d: () => icono(26, 26, b => { b.poli([[8, 1], [17, 1], [17, 13], [24, 17], [25, 22], [7, 22], [7, 12]], (x, y) => x < 10 ? P.brn4 : P.brn3); b.rect(8, 1, 9, 3, P.brn1); b.rect(6, 22, 19, 3, P.neg0); b.rect(6, 22, 5, 4, P.neg0); for (const y of [7, 10, 13]) b.rect(14, y, 4, 1, P.yel1); for (const [x, y, w] of [[0, 8, 5], [1, 13, 4], [0, 18, 5]]) b.rect(x, y, w, 1, P.lem); }),
+  /* boleto hecho bola */
+  v_n: () => icono(26, 26, b => { b.poli([[5, 5], [12, 2], [20, 4], [24, 12], [21, 21], [12, 24], [4, 20], [2, 12]], P.can3); b.poli([[12, 2], [20, 4], [16, 11]], P.can4 || P.paper); b.poli([[24, 12], [21, 21], [14, 15]], P.can2); b.poli([[4, 20], [12, 24], [11, 15]], P.can2); b.linea(5, 5, 11, 12, P.can1); b.linea(11, 12, 2, 12, P.can1); b.linea(11, 12, 14, 15, P.can1); b.linea(16, 11, 24, 12, P.can1); b.rect(8, 6, 4, 2, P.crim2); b.rect(15, 17, 4, 2, P.yel1); }),
+  v_c: () => ICO_LOGRO.hijo(), v_o: () => ICO_LOGRO.combo(), v_q: () => enLogro([caraCh('sofi', { boca: 'grande' }), 0, 1]),
+  /* escalera de oficina: maletín subiendo */
+  v_a: () => icono(26, 26, b => { b.rect(2, 11, 18, 13, P.brn3); b.rect(2, 11, 18, 2, P.brn4); b.rect(2, 16, 18, 1, P.brn1); b.rect(9, 15, 4, 4, P.yel1); b.marco(7, 7, 8, 5, P.brn1); b.poli([[21, 1], [26, 7], [23, 7], [23, 14], [19, 14], [19, 7], [16, 7]], P.grn3); })
+});
+</script>
+<script>
+/* ============================================================
    5. SONIDO: todo sintetizado, sin archivos
    ============================================================ */
 /* El iPhone calla los juegos de navegador cuando el teléfono está en silencio, aunque el volumen esté arriba.
@@ -4379,7 +4422,7 @@ const CLAVE = 'licenciado-raspaditos-v2', CLAVE_VIEJA = 'licenciado-raspaditos-v
    esta no escribe encima: se pone al día. La copia aparte rescata la partida si una versión vieja del juego borra la de siempre. */
 const CLAVE_COPIA = CLAVE + '-copia', CLAVE_TURNO = CLAVE + '-turno', YO = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const partidaNueva = () => ({ v: 6, lis: 0, sue: {}, ab: 1, alc: 0, gra: 0, paso: 0, din: 0, platos: 0, bol: 0, gasto: 0, gano: 0, mejor: 0, nada: 0, ult: 'pupusa', son: true, mus: true, voces: true, act: null, restos: [], cora: 1, vicio: 0, titulo: true, pide: false, msj: 0, reca: 0, sabe: {}, mama: false, rec: 0, abo: 0, mazo: [], cat: {}, basu: 0,
-  /* por clase de boleto: seguidos sin nada, desde el último premio mayor, y si ya salió en esta partida (1 el mayor, 2 el súper) */
+  /* por clase de boleto: seguidos sin nada, desde el último premio mayor, y si ya dejó sus prestigios (1 el mayor, 2 el súper): eso no se borra nunca */
   rac: {}, sin: {}, may: {},
   /* prestigios: número de partida, títulos sin gastar, ventajas y logros (1 = listo, 2 = recogido) con sus cuentas. des = veces que lo despidieron */
   vuelta: 1, pre: 0, vent: {}, log: {}, cm: 0, tir: 0, gr: 0, va: 0, des: 0,
@@ -4392,7 +4435,11 @@ const partidaNueva = () => ({ v: 6, lis: 0, sue: {}, ab: 1, alc: 0, gra: 0, paso
   /* fase 3: empleados con su nivel, quejas resueltas (n), seguidas sin fallar (r, y la mejor: m) y cuentas de los minijuegos */
   /* la mesa: nivel del campo, nivel del fajo y de a cuántos se está comprando */
   mes: { e: 0, f: 0, s: 0 },
-  emp: [0, 0, 0, 0], que: { n: 0, r: 0, m: 0, v: [] }, j3: { pin: 0, v21: 0 }, g3: 0, nov: 0, arb: 1 });
+  emp: [0, 0, 0, 0], que: { n: 0, r: 0, m: 0, v: [] }, j3: { pin: 0, v21: 0 }, g3: 0, nov: 0, arb: 1,
+  /* cuentas de esta partida: s segundos jugados, f1 y f2 lo que duró cada fase, l2 = pasó la fase 2 sin fiado, d deudas pagadas, fi fiados, a alcancías, e escaleras hasta arriba, m premios mayores, o pedidos */
+  cnt: { s: 0, f1: 0, f2: 0, l2: 0, d: 0, fi: 0, a: 0, e: 0, m: 0, o: 0 },
+  /* lo mismo, sumado de todas las partidas que ya terminaron */
+  vid: {} });
 /* empezar de cero sin perder los ajustes de sonido */
 const deCero = e => Object.assign(partidaNueva(), { son: e.son !== false, mus: e.mus !== false, voces: e.voces !== false });
 /* paso: 0 historia · 1 lavando · 2 boleto regalado · 3 juego libre */
@@ -4438,7 +4485,7 @@ function cargar(s) {
   if (!s || ![2, 3, 4, 5, 6].includes(s.v)) return null; const e = Object.assign(partidaNueva(), s, { v: 6 }); if (s.v < 4) pasaA4(e); if (s.v < 5) pasaA5(e); if (s.v < 6) pasaA6(e);
   const N = (v, a, b) => lim(Math.round(+v) || 0, a, b), D = v => Math.max(0, Number.isFinite(+v) ? +v : 0), vt = obj(e.vent), lg = obj(e.log), pe = obj(e.per), cuentas = (o, b) => { const r = {}; for (const t of BOLETOS) if (+obj(o)[t.id] > 0) r[t.id] = lim(+o[t.id], 0, b); return r; };
   for (const k of ['din', 'gasto', 'gano', 'mejor', 'alc']) e[k] = D(e[k]); e.fase = N(e.fase, 1, FASES) || 1; e.fmax = lim(N(e.fmax, 1, 5) || 1, e.fase, 5); e.cora = Math.min(N(e.cora, 1, CORAS.length) || 1, e.fase * 4); e.rec = N(e.rec, 0, HASTA_REC[e.fase]); e.abo = N(e.abo, 0, 9); e.vicio = lim(D(e.vicio), 0, 100);
-  e.mazo = Array.isArray(e.mazo) ? e.mazo.filter(id => boletoPor(id)).slice(0, 40) : []; e.vuelta = N(e.vuelta, 1, 9999) || 1; e.des = N(e.des, 0, 9999); e.pre = N(e.pre, 0, 99999); e.cm = N(e.cm, 0, 1e6); e.gr = s.gr === undefined ? +(e.mejor >= 25000) : e.gr ? 1 : 0; e.va = N(e.va, 0, 2); e.b2 = N(e.b2, 0, 1e6); e.p2 = N(e.p2, 0, 1e6); e.g2 = e.g2 ? 1 : 0; e.g3 = e.g3 ? 1 : 0; e.nov = N(e.nov, 0, 4);
+  e.mazo = Array.isArray(e.mazo) ? e.mazo.filter(id => boletoPor(id)).slice(0, 40) : []; e.vuelta = N(e.vuelta, 1, 9999) || 1; e.des = N(e.des, 0, 9999); e.pre = N(e.pre, 0, 99999); e.cm = N(e.cm, 0, 1e6); e.gr = s.gr === undefined ? +(e.mejor >= 25000) : e.gr ? 1 : 0; e.va = N(e.va, 0, 2); e.b2 = N(e.b2, 0, 1e6); e.p2 = N(e.p2, 0, 1e6); e.g2 = e.g2 ? 1 : 0; e.g3 = e.g3 ? 1 : 0; e.nov = N(e.nov, 0, 5);
   /* antes los boletos se apilaban y caían solos; ahora se dejan en la mesa y se tocan */
   if (s.mes && typeof s.mes === 'object') e.mes = { e: N(s.mes.e, 0, CAMPO.c.length - 1), f: N(s.mes.f, 0, FAJO.c.length - 1), s: N(s.mes.s, 0, 2) }; else { e.mes = mesaDe(e.fase); if (e.paso > 2 && !e.nov) e.nov = 3; }
   /* antes las ventajas se compraban cuando fuera; ahora se canjean en el árbol, después de cada despido */
@@ -4446,6 +4493,8 @@ function cargar(s) {
   e.cin = N(e.cin, 0, 3); if (e.cin === 1 && e.fase < 2) e.cin = 0; e.ci = N(e.ci, 0, 40); e.cx = N(e.cx, 0, 9); e.sg = N(e.sg, 0, 1e12); e.lis = N(e.lis, 0, 9); e.ab = N(e.ab, 1, 5) || 1; e.tir = s.tir === undefined ? N(obj(s.sabe).tb, 0, 1e6) : N(e.tir, 0, 1e6); e.sabe = obj(e.sabe);
   { const q = obj(s.ped); e.ped = { n: N(q.n, 0, 1e6), r: N(q.r, 0, 1e6), g: N(q.g, 0, 2), s: N(q.s, 0, 1e6), m: N(q.m, 0, 1e6), c: N(q.c, 0, 1), h: N(q.h, 0, 1) }; const z = obj(s.mill).e; e.mill = Array.isArray(z) ? { e: z.filter(n => n >= 0 && n < 9).map(Math.floor).slice(0, 2) } : null; const w = obj(s.que), j = obj(s.j3); e.que = { n: N(w.n, 0, 1e6), r: N(w.r, 0, 1e6), m: N(w.m, 0, 1e6), v: (Array.isArray(w.v) ? w.v : []).filter(i => QUEJAS[i]).slice(0, 60) }; e.j3 = { pin: N(j.pin, 0, 1e6), v21: N(j.v21, 0, 1e6) }; }
   if (!ESTANTE[e.fase].includes(BOLETOS.findIndex(t => t.id === e.ult))) e.ult = BOLETOS[ESTANTE[e.fase][0]].id; e.vent = {}; for (const v of VENTAJAS) e.vent[v.id] = N(vt[v.id], 0, v.costo.length); e.log = {}; for (const l of LOGROS) if (lg[l.id]) e.log[l.id] = N(lg[l.id], 1, 2);
+  /* antes los títulos se repetían en cada partida y valían uno; ahora son de una sola vez y valen más: se completa lo que falta */
+  { const viene = s.vid && typeof s.vid === 'object', c = obj(s.cnt), w = obj(s.vid); e.vid = {}; for (const q of DE_VIDA) e.vid[q[0]] = D(w[q[0]]); e.cnt = {}; for (const k in partidaNueva().cnt) e.cnt[k] = D(c[k]); if (!viene) { for (const l of LOGROS) if (e.log[l.id] === 2) e.pre += (l.p || 1) - 1; if (e.paso > 2) { e.cnt.s = 1e6; e.cnt.fi = 1; e.cnt.o = N(obj(s.ped).n, 0, 1e6); if (!e.nov) e.nov = 5; } } }
   { const a = obj(e.ayu); e.ayu = { p: N(a.p, 0, 1), v: N(a.v, 0, PERRO.v.length), c: N(a.c, 0, PERRO.c.length), f: N(a.f, 0, BOLETOS.length - 1), z: N(a.z, 0, 1), zv: N(a.zv, 0, ZOPI.v.length), m: N(a.m, 0, 1) }; const d = obj(e.deu); e.deu = { d: D(d.d), t: Math.max(D(d.t), D(d.d)), n: N(d.n, 0, 9), k: (Array.isArray(d.k) ? d.k : []).filter(k => CLAUSULAS[k]).slice(0, 4) }; if (!e.deu.d) e.deu = { d: 0, t: 0, n: 0, k: [] }; e.emp = [0, 1, 2, 3].map(i => N(obj(e.emp)[i], 0, 5)); }
   e.per = { c: (Array.isArray(pe.c) ? pe.c : []).concat(pe.z || []).filter(id => boletoPor(id)).slice(0, 14), k: D(pe.k), n: N(pe.n, 0, 99), s: D(pe.s) }; e.rac = cuentas(e.rac, 99); e.sin = cuentas(e.sin, 1e4); e.may = cuentas(e.may, 2);
   /* quien ya venía jugando arranca con los boletos que había abierto */
@@ -4684,10 +4733,10 @@ function pagaJuego() { if (B.pago) return; B.pago = true; const z = B.zonas.find
 /* qué tan grande fue el premio, medido en boletos de ese precio */
 const veces = m => B ? m / B.t.precio : 1;
 function pagaBoleto(m, x, y) { const v = veces(m), mayor = !B.act.regalo && !B.act.may && B.pagado + m >= B.t.precio * MAYOR; B.pagado += m; B.act.pagado = B.pagado; E.gano += m; cobra(m, x, y, true); Son.gana(v >= 20 ? 60 : v >= 4 ? 12 : 1); if (v >= 10) { temblor = Math.min(8, 2 + Math.log2(v)); confeti(v >= 20 ? 120 : 60); } if (v >= 12 && !mayor) { logroT = ['¡QUÉ', 'SUERTE!']; logro = 1.6; } vibra(v >= 4 ? [30, 40, 30] : 18); di('Ganaste ' + pesos(m)); if (mayor) { B.act.may = 1; const ex = premioMayor(B.t, x, y); B.pagado += ex; B.act.pagado = B.pagado; } }
-/* premio mayor: el primero de cada clase en la partida deja prestigios. De vez en cuando se vuelve súper premio */
-const PREST = [0, 1, 2, 3], MAGNATE = [0, 0, 500000000, 25000000000], saleSuper = () => E.des > 2 ? .12 : .06;
+/* premio mayor: el primero de cada clase deja prestigios, una sola vez en la vida, y el primer súper deja el doble. De vez en cuando se vuelve súper premio */
+const PREST = [0, 1, 2, 3], MAGNATE = [0, 0, 500000000, 25000000000], saleSuper = () => (E.des > 2 ? .12 : .06) * (1 + V('firma') * .5);
 function premioMayor(t, x, y) {
-  const b = boletoPor(clase(t)), v = E.may[b.id] || 0, sup = Math.random() < saleSuper(), k = PREST[b.fase || 1], p = (v ? 0 : k + V('firma')) + (sup && v < 2 ? k * 2 : 0); E.may[b.id] = sup ? 2 : 1; E.sin[b.id] = 0;
+  const b = boletoPor(clase(t)), v = E.may[b.id] || 0, sup = Math.random() < saleSuper(), k = PREST[b.fase || 1], p = (v ? 0 : k) + (sup && v < 2 ? k * 2 : 0); E.may[b.id] = Math.max(v, sup ? 2 : 1); E.sin[b.id] = 0; E.cnt.m++;
   logroT = sup ? ['¡SÚPER', 'PREMIO!'] : ['¡PREMIO', 'MAYOR!']; logro = sup ? 3.4 : 2.4; Son.fanfarria(); confeti(sup ? 200 : 120); temblor = sup ? 10 : 8; vibra([40, 40, 40, 40, 90]);
   const ex = Math.round(t.precio * ((sup ? SUPER - MAYOR : 0) + (sup ? SUPER : MAYOR) * V('mayor') * .2)); if (ex) { E.gano += ex; cobra(ex, x, y - 22, true); }
   if (p) { E.pre += p; Son.titulo(3); flota('+' + p + (p > 1 ? ' prestigios' : ' prestigio'), lim(x, 60, W - 60), y - 40, { f: 'd', c: P.white, o: P.pur1, o2: P.white }, 2.4); premiado = { k: 0, p, x, y }; voz((sup ? 'Súper premio de ' : 'Primer premio mayor de ') + b.nombre + ': te deja ' + p + (p > 1 ? ' prestigios.' : ' prestigio.'), 2); }
@@ -4797,7 +4846,7 @@ function revisaHistoria() {
   else if (faseLista() && !E.sabe.mi && T >= Voz.hasta && Voz.k > 5 && logro <= 0) { E.sabe.mi = 1; Son.abreNuevo(); voz('Chepe sacó un boleto dorado de una caja fuerte. Pide una firma, y todo lo que tengás.', 2); }
   else if (faseLista() && !E.sabe.ot && T >= Voz.hasta && Voz.k > 4 && logro <= 0) { E.sabe.ot = 1; voz('Si ese boleto falla, canjeás tus prestigios por ventajas para siempre. Tus títulos son prestigios.', 2); }
   else if (sinGuardar && sinGuardar !== 'dicho' && E.paso === 3 && E.bol >= 2 && T >= Voz.hasta && Voz.k > 4) { sinGuardar = 'dicho'; voz('Ojo: aquí no se puede guardar. Si cerrás esta página, se pierde la partida. Mejor abrila en otro navegador.', 2); }
-  else if (E.nov && E.paso === 3 && T >= Voz.hasta && Voz.k > 2 && !Msj) { const n = E.nov; E.nov = 0; guarda(); voz(n > 3 ? 'Novedad: las ventajas ahora salen de un árbol y se canjean cuando el Boleto del Millón te deja sin nada.' : n > 2 ? 'Novedad: los boletos caen cerrados en la mesa. Tocá uno para abrirlo. En la caja le podés hacer más campo.' : n > 1 ? 'El juego creció: precios nuevos y muchas ventajas más. Te devolvimos tus prestigios para que escojás otra vez.' : 'El juego creció: precios nuevos, más niveles y ayudantes. Tu partida sigue donde iba.', 2); }
+  else if (E.nov && E.paso === 3 && T >= Voz.hasta && Voz.k > 2 && !Msj) { const n = E.nov; E.nov = 0; guarda(); voz(n > 4 ? 'Novedad: hay 80 títulos más. Ahora cada uno se gana una sola vez, vale más prestigios y se queda en la pared para siempre.' : n > 3 ? 'Novedad: las ventajas ahora salen de un árbol y se canjean cuando el Boleto del Millón te deja sin nada.' : n > 2 ? 'Novedad: los boletos caen cerrados en la mesa. Tocá uno para abrirlo. En la caja le podés hacer más campo.' : n > 1 ? 'El juego creció: precios nuevos y muchas ventajas más. Te devolvimos tus prestigios para que escojás otra vez.' : 'El juego creció: precios nuevos, más niveles y ayudantes. Tu partida sigue donde iba.', 2); }
   else if (E.paso === 3 && !B && !E.sabe.h0 && !E.sabe.pc && E.bol >= 2 && E.din >= costoCora() && Voz.k > 3) { E.sabe.pc = 1; voz('Esta cora está gastada. Tocala en la caja para subirla de nivel.', 2); }
   else if (E.paso === 3 && E.pide && !reca && Voz.k > 1.1 && !raspando && !(B && B.est !== 'listo')) recaida();
 }
@@ -4881,7 +4930,7 @@ function destapaJuego(z, px, py) {
     const l = rayaVista(b); if (z.tipo === 'premio') { if (l && !b.pago) { b.pago = true; pagaBoleto(s.m * p, px, py); } } else if (l && !b.linea) { b.linea = l; b.tres = true; Son.tres(); flota('¡Tres en raya!', L.sitio.x + b.zonas[4].x + b.zonas[4].w / 2, py - 6, { f: 'd', c: P.lem, o: P.red0, o2: P.white }, 1.2); for (const i of l) chispa(b.zonas[i]); }
   } else if (s.g === 'bingo') {
     const r = Math.floor(z.i / 4); if (filaLlena(b, r)) { const n = [0, 1, 2].filter(q => filaLlena(b, q)).length; for (const i of filaDe(b, r)) chispa(b.zonas[i]); Son.tres(); flota(n > 2 ? '¡TABLA LLENA!' : '¡Línea!', px, py - 16, { f: 'd', c: P.lem, o: P.red0, o2: P.white }, 1.3); pagaBoleto(n > 2 ? 30 * p - b.pagado : FILA_BINGO[r] * p, px, py); }
-  } else if (s.c[z.i]) { Son.par(); chispa(z); flota(z.i > 4 ? '¡Hasta arriba!' : '¡Firme!', px, py - 4, { f: 'd', c: P.grn4 || P.grn3, o: P.ink }, .9); if (z.i > 4) cobraEscalera(); else if (!E.sabe.esc) { E.sabe.esc = 1; voz('Podés cobrar ya, o raspar el otro escalón. Si sale calavera, te quita la mitad.', 2); } }
+  } else if (s.c[z.i]) { Son.par(); chispa(z); flota(z.i > 4 ? '¡Hasta arriba!' : '¡Firme!', px, py - 4, { f: 'd', c: P.grn4 || P.grn3, o: P.ink }, .9); if (z.i > 4) { E.cnt.e++; cobraEscalera(); } else if (!E.sabe.esc) { E.sabe.esc = 1; voz('Podés cobrar ya, o raspar el otro escalón. Si sale calavera, te quita la mitad.', 2); } }
   else { Son.desinfla(); temblor = 5; vibra([60, 40, 60]); flota(z.i ? '¡Calavera! La mitad.' : '¡Calavera!', px, py - 4, { f: 'd', c: P.pch1, o: P.ink }, 1.2); cobraEscalera(); }
 }
 function cobraEscalera() { if (!B || B.s.g !== 'esc' || B.act.cob) return false; const m = juntado(B); if (!m && !cayo(B)) return false; B.act.cob = 1; raspando = false; punta.h = null; if (m) pagaBoleto(m, L.sitio.x + L.sitio.w * (L.ancho ? .72 : .5), L.sitio.y + B.zonas[3].y); B.fin = .7; guarda(); return true; }
@@ -4909,7 +4958,7 @@ function recicla(t, x, y) { if (!tiene('biblioteca')) return; const m = Math.rou
 /* --- lo que dejan las misiones de mamá --- */
 const hayPerro = () => E.ayu.p > 0 || tiene('chucho'), carestia = () => { let p = primero().precio; for (const i of estante()) if (abierto(BOLETOS[i])) p = Math.max(p, BOLETOS[i].precio); return p; };
 const topeAlc = () => Math.round(carestia() * .6 * (1 + V('chanchito') * .4)); let proxChu = 45, kGas = 0, saltaAlc = 0;
-function rompeAlc() { const m = Math.floor((E.alc || 0) / 100) * 100; saltaAlc = 1; if (m < 100) { Son.toque(); return voz('La alcancía de mamá. Todavía suena a poco.', true); } E.alc = 0; Son.caja(); const r = L.puerco; cobra(m, r.x + 40, r.y - 4, true); guarda(); }
+function rompeAlc() { const m = Math.floor((E.alc || 0) / 100) * 100; saltaAlc = 1; if (m < 100) { Son.toque(); return voz('La alcancía de mamá. Todavía suena a poco.', true); } E.alc = 0; E.cnt.a++; Son.caja(); const r = L.puerco; cobra(m, r.x + 40, r.y - 4, true); guarda(); }
 function pasaMama(dt) {
   if (E.paso < 3) return; revisaAbre(); saltaAlc = Math.max(0, saltaAlc - dt * 3); if (tiene('renta')) E.alc = Math.min(topeAlc(), (E.alc || 0) + carestia() * [0, .0025, .0015, .0012][E.fase] * (1 + V('chanchito') * .4) * dt);
   if (tiene('chucho') && L.perro && (proxChu -= dt) <= 0) { if (E.basu > 0 && !Msj && !reca) { const t = anteriorDe(boletoPor(E.ult) || primero()), m = t.precio * elegir([2, 2, 3, 3, 5]), p = bocaPerro(); E.basu--; E.gano += m; saltoBote = 1; Son.ladrido(); Perro.feliz = 1.8; Perro.brinca = 1; Perro.quieto = 0; cobra(m, p.x, L.perro.y - 2, true); voz(elegir(DECIR.chucho), true); guarda(); proxChu = 65 + Math.random() * 25; } else proxChu = 4; }
@@ -5130,6 +5179,7 @@ function rasparMillonSolo(dt) { const m = Mil, z = m && !m.fin && m.cel[tarea.z]
 let sobro = 0;
 function avanzaFase() {
   if (E.fase >= FASES) return;
+  { const c = E.cnt; if (E.fase === 1) c.f1 = c.s; else if (E.fase === 2) { c.f2 = Math.max(1, c.s - c.f1); c.l2 = c.fi ? 0 : 1; } c.fi = 0; }
   sobro = Math.max(0, E.din - metaDe()); E.din = Math.min(E.din, metaDe()); E.fase++; E.fmax = Math.max(E.fmax, E.fase); E.cin = 1; E.ci = E.cx = 0; E.b2 = E.bol; E.p2 = E.platos; E.ab = 1; E.ult = primero().id; E.restos = []; E.basu = 0; E.vicio = Math.min(E.vicio, 25); E.pide = false; E.mazo = []; Mesa.length = 0; tomado = null; E.per = partidaNueva().per; E.act = null; libera(B); B = null; E.alc = 0; E.ped = partidaNueva().ped; Ped.cola.length = 0; Ped.act = null; Ped.num = 0; Ped.prox = 7; Que.cola.length = 0; Que.act = null; Que.prox = 9; guarda();
 }
 /* cada animación con lo que sigue. Al repasar la historia desde el cuaderno salen todas las que ya se vivieron */
@@ -5175,7 +5225,7 @@ function ponPlatillo(k) {
   Ped.err++; E.ped.m++; E.ped.s = 0; E.ped.g++; if (E.ped.g > 1) E.ped.h = 1; Ped.bravo = 1; Ped.mal = { k, t: 0 }; temblor = 5; vibra([50, 40, 50]); Habla.suena() ? Son.no() : Son.kikiriki(true); if (E.ped.g > 2) { E.ped.g = 1; Ped.fin = .001; diceGallo(elegir(GALLO.cancela)); Ped.prox = Math.max(Ped.prox, 34); di('El gallo canceló el pedido.'); } else diceGallo(elegir(E.ped.g > 1 ? GALLO.bravo2 : GALLO.bravo)); guarda();
 }
 function entregaPedido() {
-  const p = Ped.act, m = pagoPedido(p), pr = propina(p), a = nivelPed(), c = cajaPed(); E.ped.n++; if (!Ped.err) { E.ped.s++; if (E.ped.g && !--E.ped.g && E.ped.h) E.ped.c = 1; } if (p.t < p.T * .5) E.ped.r++;
+  const p = Ped.act, m = pagoPedido(p), pr = propina(p), a = nivelPed(), c = cajaPed(); E.ped.n++; E.cnt.o++; if (!Ped.err) { E.ped.s++; if (E.ped.g && !--E.ped.g && E.ped.h) E.ped.c = 1; } if (p.t < p.T * .5) E.ped.r++;
   Son.caja(); Son.dolar(); cobra(m, c.x + c.w / 2, c.band.y + 6, true); if (pr) { cobra(pr, c.x + c.w / 2, c.band.y + 24, false); } if (E.vicio > 0) cambiaVicio(-VICIO.plato * 1.5); vibra([14, 30, 14]);
   const b = nivelPed(); if (b > a) { Son.fanfarria(); confeti(40); diceGallo('¡Te subo el sueldo! Vas por el nivel ' + (b + 1) + '.'); } else diceGallo(p.mal && Math.random() < .55 ? elegir(GALLO.letras) : elegir(pr > m * .3 ? GALLO.rapido : GALLO.bien)); di('Entregaste el pedido. Ganaste ' + pesos(m + pr)); guarda();
 }
@@ -5199,7 +5249,8 @@ function pasaNegocios(dt) {
 const PUPU = { cada: 6, paga: 240000 }, Pup = { k: 0, salta: 0 };
 /* ============================================================
    9b. TÍTULOS, VENTAJAS Y LA SIGUIENTE PARTIDA
-   Cada logro es un título de Letras y Literatura: un prestigio.
+   Cada logro es un título de Letras y Literatura y deja prestigios. Se gana una sola vez:
+   lo que ya está en la pared se queda ahí en todas las partidas.
    Los prestigios se canjean por ventajas que se quedan para siempre, pero solo
    cuando el Boleto del Millón lo deja a uno sin nada (79-arbol).
    ============================================================ */
@@ -5214,29 +5265,29 @@ const RAMAS = ['Ayudantes', 'Boletos', 'Trabajo'];
 /* r = rama, de = de cuál sale (hay que tener esa primero), f = en qué fase aparece, costo de cada nivel en prestigios, d = lo que hace en ese nivel */
 const VENTAJAS = [
   { id: 'perrito', r: 0, t: 'Perrito fiel', costo: [2], d: () => 'Empezás cada partida con el aguacatero, sin pagarlo.' },
-  { id: 'croqueta', r: 0, de: 'perrito', t: 'Croquetas finas', costo: [2, 4, 7, 11, 16], d: n => 'El perrito raspa ' + n * 15 + '% más rápido.' },
-  { id: 'hueso', r: 0, de: 'perrito', t: 'Hueso de res', costo: [3, 7, 14], d: n => 'El perrito aguanta ' + n + (n > 1 ? ' boletos' : ' boleto') + ' más antes de la siesta.' },
-  { id: 'colmillo', r: 0, de: 'croqueta', t: 'Colmillo de oro', costo: [4, 9, 18], d: n => 'El perrito raspa boletos ' + (n > 1 ? n + ' clases más caros' : 'de una clase más cara') + ', sin pagarle el colmillo.' },
-  { id: 'zopi', r: 0, de: 'hueso', t: 'Zopilote amigo', costo: [8], d: () => 'Empezás con el zopilote. Él le lleva los boletos al perrito.' },
-  { id: 'compa', r: 0, de: 'radio', t: 'El compa del boleto', costo: [3, 6, 10, 15, 22], d: n => n < 2 ? 'A veces Chepe te trae un boleto dorado, de los buenos.' : 'Chepe pasa más seguido con su boleto dorado.' },
-  { id: 'radio', r: 0, de: 'perrito', t: 'Radio de la pizzería', costo: [2, 5, 9, 14, 20], d: n => 'Cuando suena tu cumbia, todo va más rápido por ' + RADIO.dura[n - 1] + ' segundos.' },
-  { id: 'practicante', r: 0, de: 'compa', t: 'Practicante de Letras', costo: [6, 12, 24], d: n => 'Lava un plato por vos cada ' + PRACT[n - 1] + ' segundos. No cobra: es por la experiencia.' },
-  { id: 'estampita', r: 1, t: 'Estampita', costo: [2, 5, 9, 14, 20], d: n => n < 2 ? 'Algo de suerte desde el principio. Cuánta, no dice.' : 'Más suerte desde el principio. Sigue sin decir cuánta.' },
-  { id: 'pulso', r: 1, de: 'estampita', t: 'Pulso de cirujano', costo: [2, 4, 8, 13, 20], d: n => 'Lo que raspás con tu mano paga ' + n * 10 + '% más.' },
-  { id: 'mayor', r: 1, de: 'menudo', t: 'Hijo de la suerte', costo: [1, 3, 6, 11, 18], d: n => 'El premio mayor y el súper premio pagan ' + n * 20 + '% más.' },
-  { id: 'menudo', r: 1, de: 'estampita', t: 'De poquito en poquito', costo: [2, 4, 8, 13, 20], d: n => 'Los premios que no son el mayor pagan ' + n * 8 + '% más.' },
-  { id: 'firma', r: 1, de: 'mayor', t: 'Doble título', costo: [6, 16], d: n => 'El primer premio mayor de cada boleto deja ' + (n > 1 ? n + ' prestigios más.' : 'un prestigio más.') },
-  { id: 'memoria', r: 1, de: 'estampita', t: 'Amigo de cipitillos', costo: [3, 8, 16], d: n => 'Los cipitillos llegan ' + n * 30 + '% más rápido.' },
-  { id: 'coleccion', r: 1, de: 'memoria', t: 'Coleccionista', costo: [4, 10, 20], d: n => 'Los premios suben ' + n * 2 + '% por cada boleto abierto en el mostrador.' },
-  { id: 'cupon', r: 1, de: 'pulso', t: 'Cupón de descuento', costo: [3, 6, 11, 17, 25], d: n => 'Los boletos cuestan ' + n * 4 + '% menos.' },
-  { id: 'esponja', r: 2, t: 'Esponja mágica', costo: [2, 5, 9, 14, 20], d: n => n < 2 ? 'Los platos salen más rápido.' : 'Los platos salen todavía más rápido.' },
-  { id: 'sueldo', r: 2, de: 'esponja', t: 'Buen sueldo', costo: [1, 3, 6, 11, 18], d: n => 'Los platos, los pedidos y las quejas pagan ' + n * 30 + '% más.' },
-  { id: 'manos', r: 2, de: 'esponja', t: 'Manos de seda', costo: [1, 3, 7], d: n => 'Se te quiebran ' + n * 30 + '% menos platos.' },
-  { id: 'te', r: 2, de: 'manos', t: 'Té de manzanilla', costo: [2, 5, 11], d: n => 'Cada boleto sube ' + n * 12 + '% menos el vicio.' },
-  { id: 'chanchito', r: 2, de: 'hijo', t: 'Chanchito con hambre', costo: [2, 6, 13], d: n => 'A la alcancía de mamá le cabe y le cae ' + n * 40 + '% más.' },
-  { id: 'hijo', r: 2, de: 'esponja', t: 'Buen hijo', costo: [2, 6, 13], d: n => 'Las cosas de mamá cuestan ' + n * 10 + '% menos.' },
-  { id: 'socio', r: 2, de: 'sueldo', t: 'Socio de Chepe', costo: [5, 13], d: n => 'Mientras le debás a Chepe, los premios pagan ' + n * 15 + '% más.' },
-  { id: 'mando', r: 2, de: 'socio', f: 3, t: 'Don de mando', costo: [6, 14, 26], d: n => 'Tus empleados de la fase 3 trabajan ' + n * 25 + '% más rápido.' }
+  { id: 'croqueta', r: 0, de: 'perrito', t: 'Croquetas finas', costo: [2, 3, 5, 8, 12], d: n => 'El perrito raspa ' + n * 15 + '% más rápido.' },
+  { id: 'hueso', r: 0, de: 'perrito', t: 'Hueso de res', costo: [2, 5, 10], d: n => 'El perrito aguanta ' + n + (n > 1 ? ' boletos' : ' boleto') + ' más antes de la siesta.' },
+  { id: 'colmillo', r: 0, de: 'croqueta', t: 'Colmillo de oro', costo: [3, 7, 13], d: n => 'El perrito raspa boletos ' + (n > 1 ? n + ' clases más caros' : 'de una clase más cara') + ', sin pagarle el colmillo.' },
+  { id: 'zopi', r: 0, de: 'hueso', t: 'Zopilote amigo', costo: [6], d: () => 'Empezás con el zopilote. Él le lleva los boletos al perrito.' },
+  { id: 'compa', r: 0, de: 'radio', t: 'El compa del boleto', costo: [2, 4, 7, 11, 16], d: n => n < 2 ? 'A veces Chepe te trae un boleto dorado, de los buenos.' : 'Chepe pasa más seguido con su boleto dorado.' },
+  { id: 'radio', r: 0, de: 'perrito', t: 'Radio de la pizzería', costo: [2, 4, 7, 10, 15], d: n => 'Cuando suena tu cumbia, todo va más rápido por ' + RADIO.dura[n - 1] + ' segundos.' },
+  { id: 'practicante', r: 0, de: 'compa', t: 'Practicante de Letras', costo: [4, 9, 18], d: n => 'Lava un plato por vos cada ' + PRACT[n - 1] + ' segundos. No cobra: es por la experiencia.' },
+  { id: 'estampita', r: 1, t: 'Estampita', costo: [2, 4, 7, 10, 15], d: n => n < 2 ? 'Algo de suerte desde el principio. Cuánta, no dice.' : 'Más suerte desde el principio. Sigue sin decir cuánta.' },
+  { id: 'pulso', r: 1, de: 'estampita', t: 'Pulso de cirujano', costo: [2, 3, 6, 10, 15], d: n => 'Lo que raspás con tu mano paga ' + n * 10 + '% más.' },
+  { id: 'mayor', r: 1, de: 'menudo', t: 'Hijo de la suerte', costo: [1, 2, 4, 8, 13], d: n => 'El premio mayor y el súper premio pagan ' + n * 20 + '% más.' },
+  { id: 'menudo', r: 1, de: 'estampita', t: 'De poquito en poquito', costo: [2, 3, 6, 10, 15], d: n => 'Los premios que no son el mayor pagan ' + n * 8 + '% más.' },
+  { id: 'firma', r: 1, de: 'mayor', t: 'Doble título', costo: [4, 12], d: n => n < 2 ? 'El súper premio sale más seguido.' : 'El súper premio sale todavía más seguido.' },
+  { id: 'memoria', r: 1, de: 'estampita', t: 'Amigo de cipitillos', costo: [2, 6, 12], d: n => 'Los cipitillos llegan ' + n * 30 + '% más rápido.' },
+  { id: 'coleccion', r: 1, de: 'memoria', t: 'Coleccionista', costo: [3, 7, 15], d: n => 'Los premios suben ' + n * 2 + '% por cada boleto abierto en el mostrador.' },
+  { id: 'cupon', r: 1, de: 'pulso', t: 'Cupón de descuento', costo: [2, 4, 8, 13, 18], d: n => 'Los boletos cuestan ' + n * 4 + '% menos.' },
+  { id: 'esponja', r: 2, t: 'Esponja mágica', costo: [2, 4, 7, 10, 15], d: n => n < 2 ? 'Los platos salen más rápido.' : 'Los platos salen todavía más rápido.' },
+  { id: 'sueldo', r: 2, de: 'esponja', t: 'Buen sueldo', costo: [1, 2, 4, 8, 13], d: n => 'Los platos, los pedidos y las quejas pagan ' + n * 30 + '% más.' },
+  { id: 'manos', r: 2, de: 'esponja', t: 'Manos de seda', costo: [1, 2, 5], d: n => 'Se te quiebran ' + n * 30 + '% menos platos.' },
+  { id: 'te', r: 2, de: 'manos', t: 'Té de manzanilla', costo: [2, 4, 8], d: n => 'Cada boleto sube ' + n * 12 + '% menos el vicio.' },
+  { id: 'chanchito', r: 2, de: 'hijo', t: 'Chanchito con hambre', costo: [2, 4, 10], d: n => 'A la alcancía de mamá le cabe y le cae ' + n * 40 + '% más.' },
+  { id: 'hijo', r: 2, de: 'esponja', t: 'Buen hijo', costo: [2, 4, 10], d: n => 'Las cosas de mamá cuestan ' + n * 10 + '% menos.' },
+  { id: 'socio', r: 2, de: 'sueldo', t: 'Socio de Chepe', costo: [4, 10], d: n => 'Mientras le debás a Chepe, los premios pagan ' + n * 15 + '% más.' },
+  { id: 'mando', r: 2, de: 'socio', f: 3, t: 'Don de mando', costo: [4, 10, 19], d: n => 'Tus empleados de la fase 3 trabajan ' + n * 25 + '% más rápido.' }
 ];
 const hayVent = v => (v.f || 1) <= (E.fmax || 1), ventDe = id => VENTAJAS.find(v => v.id === id), hijasDe = id => VENTAJAS.filter(v => v.de === id);
 /* se alcanza cuando ya se tiene la de abajo. Lo que alguien compró antes de que hubiera árbol, lo sigue teniendo */
@@ -5267,18 +5318,69 @@ const LOGROS = [
   { f: 2, id: 'magnate', t: 'Magnate por un Rato', q: 'Ganá $5M en un solo boleto', n: 1, v: () => E.g2 },
   { f: 2, id: 'zoo', t: 'Zoólogo de la Suerte', q: 'Dale toda la suerte a dos boletos del pollo', n: 2, v: () => ESTANTE[2].filter(i => nivSue(BOLETOS[i]) >= 5).length },
   /* --- los diez de la fase 3 --- */
-  { f: 3, id: 'quejas', t: 'Doctor en Quejas', q: 'Resolvé 20 quejas', n: 20, v: () => E.que.n },
-  { f: 3, id: 'paciencia', t: 'Magíster en Paciencia', q: 'Contentá a 8 clientes seguidos', n: 8, v: () => E.que.m },
-  { f: 3, id: 'jefe', t: 'Jefe de Licenciados', q: 'Contratá a los cuatro', n: 4, v: () => E.emp.filter(n => n).length },
-  { f: 3, id: 'gerencia', t: 'Lavaplatos Emérito', q: 'Lavá 60 platos siendo gerente', n: 60, v: () => E.fase > 2 ? platosFase() : 0 },
-  { f: 3, id: 'sastre', t: 'Sastre Honorario', q: 'Comprá el traje de gerente', n: 1, v: () => tiene('traje') ? 1 : 0 },
-  { f: 3, id: 'sucursal', t: 'Fundador de Sucursales', q: 'Abrí la sucursal', n: 1, v: () => tiene('sucursal') ? 1 : 0 },
-  { f: 3, id: 'madre', t: 'Orgullo de Mamá', q: 'Pagale la carrera a mamá', n: 1, v: () => tiene('carrera') ? 1 : 0 },
-  { f: 3, id: 'biblio', t: 'Bibliotecario Mayor', q: 'Abrí la biblioteca', n: 1, v: () => tiene('biblioteca') ? 1 : 0 },
-  { f: 3, id: 'pinata', t: 'Quebrador de Piñatas', q: 'Quebrá 10 piñatas', n: 10, v: () => E.j3.pin },
-  { f: 3, id: 'veintiuno', t: 'Contador hasta 21', q: 'Sacá 21 exacto tres veces', n: 3, v: () => E.j3.v21 }
+  { f: 3, p: 2, id: 'quejas', t: 'Doctor en Quejas', q: 'Resolvé 20 quejas', n: 20, v: () => E.que.n },
+  { f: 3, p: 2, id: 'paciencia', t: 'Magíster en Paciencia', q: 'Contentá a 8 clientes seguidos', n: 8, v: () => E.que.m },
+  { f: 3, p: 2, id: 'jefe', t: 'Jefe de Licenciados', q: 'Contratá a los cuatro', n: 4, v: () => E.emp.filter(n => n).length },
+  { f: 3, p: 2, id: 'gerencia', t: 'Lavaplatos Emérito', q: 'Lavá 60 platos siendo gerente', n: 60, v: () => E.fase > 2 ? platosFase() : 0 },
+  { f: 3, p: 2, id: 'sastre', t: 'Sastre Honorario', q: 'Comprá el traje de gerente', n: 1, v: () => tiene('traje') ? 1 : 0 },
+  { f: 3, p: 2, id: 'sucursal', t: 'Fundador de Sucursales', q: 'Abrí la sucursal', n: 1, v: () => tiene('sucursal') ? 1 : 0 },
+  { f: 3, p: 2, id: 'madre', t: 'Orgullo de Mamá', q: 'Pagale la carrera a mamá', n: 1, v: () => tiene('carrera') ? 1 : 0 },
+  { f: 3, p: 2, id: 'biblio', t: 'Bibliotecario Mayor', q: 'Abrí la biblioteca', n: 1, v: () => tiene('biblioteca') ? 1 : 0 },
+  { f: 3, p: 2, id: 'pinata', t: 'Quebrador de Piñatas', q: 'Quebrá 10 piñatas', n: 10, v: () => E.j3.pin },
+  { f: 3, p: 2, id: 'veintiuno', t: 'Contador hasta 21', q: 'Sacá 21 exacto tres veces', n: 3, v: () => E.j3.v21 },
+  /* --- segunda hoja: los difíciles de cada fase --- */
+  { h: 2, p: 2, id: 'adiestra', t: 'Adiestrador Certificado', q: 'Subile la rapidez al perrito 3 veces', n: 3, v: () => E.ayu.v },
+  { h: 2, p: 2, id: 'ornito', t: 'Ornitólogo de Basurero', q: 'Contratá al zopilote', n: 1, v: () => E.ayu.z },
+  { h: 2, p: 2, id: 'surtido', t: 'Editor de Cartón', q: 'Abrí 15 de cada boleto de la fase 1', n: 15, v: () => minCat(1) },
+  { h: 2, p: 2, id: 'mesa', t: 'Decorador de Mesas', q: 'Hacé que quepan 9 boletos en la mesa', n: 9, v: () => topeMazo() },
+  { h: 2, p: 2, id: 'poeta', t: 'Poeta Maldito', q: 'Perdé 6 veces seguidas con el mismo boleto', n: 6, v: () => Math.max(0, ...Object.values(E.rac)) },
+  { h: 2, p: 2, id: 'deuda', t: 'Economista del Fiado', q: 'Pagale una deuda a Chepe', n: 1, v: () => E.cnt.d },
+  { h: 2, p: 2, id: 'chancho', t: 'Banquero de Barro', q: 'Vaciá 5 veces la alcancía de mamá', n: 5, v: () => E.cnt.a },
+  { h: 2, p: 2, id: 'escalera', t: 'Alpinista de Escritorio', q: 'Llegá hasta arriba en la escalera del Tazumal', n: 1, v: () => E.cnt.e },
+  { h: 2, p: 2, id: 'padrino', t: 'Padrino de Cipitillos', q: 'Juntá ocho en una clase de boleto', n: 8, v: () => Math.max(...BOLETOS.map(t => nivelCat(t.id))) },
+  { h: 2, p: 4, id: 'expres1', t: 'Egresado Exprés', q: 'Pasá la fase 1 en menos de 25 minutos', n: 1, v: () => E.cnt.f1 > 0 && E.cnt.f1 < 1500 ? 1 : 0, r: () => reloj_(1) },
+  { f: 2, h: 2, p: 3, id: 'comanda', t: 'Maestro de Comandas', q: 'Despachá 35 pedidos', n: 35, v: () => E.ped.n },
+  { f: 2, h: 2, p: 3, id: 'mesero', t: 'Memoria de Mesero', q: 'Despachá 12 pedidos seguidos sin equivocarte', n: 12, v: () => E.ped.s },
+  { f: 2, h: 2, p: 3, id: 'surtido2', t: 'Naturalista Empírico', q: 'Abrí 5 de cada boleto de la fase 2', n: 5, v: () => minCat(2) },
+  { f: 2, h: 2, p: 3, id: 'cora8', t: 'Doctor en Monedas', q: 'Llevá la cora al nivel 8', n: 8, v: () => E.cora },
+  { f: 2, h: 2, p: 3, id: 'mandadero', t: 'Gerente de Zopilotes', q: 'Subile la rapidez al zopilote 3 veces', n: 3, v: () => E.ayu.zv },
+  { f: 2, h: 2, p: 3, id: 'padrino2', t: 'Notario de Cipitillos', q: 'Juntá ocho en un boleto del pollo', n: 8, v: () => Math.max(...ESTANTE[2].map(i => nivelCat(BOLETOS[i].id))) },
+  { f: 2, h: 2, p: 3, id: 'sala', t: 'Acaparador con Honores', q: 'Hacé que quepan 18 boletos en la mesa', n: 18, v: () => topeMazo() },
+  { f: 2, h: 2, p: 3, id: 'sindeuda', t: 'Licenciado Sin Deudas', q: 'Pasá la fase 2 sin aceptarle fiado a Chepe', n: 1, v: () => E.cnt.l2 },
+  { f: 2, h: 2, p: 3, id: 'zoo4', t: 'Astrónomo de Gallinero', q: 'Dale toda la suerte a cuatro boletos del pollo', n: 4, v: () => ESTANTE[2].filter(i => nivSue(BOLETOS[i]) >= 5).length },
+  { f: 2, h: 2, p: 6, id: 'expres2', t: 'Corredor de Fondo', q: 'Pasá la fase 2 en menos de 20 minutos', n: 1, v: () => E.cnt.f2 > 0 && E.cnt.f2 < 1200 ? 1 : 0, r: () => reloj_(2) },
+  { f: 3, h: 2, p: 4, id: 'rector', t: 'Rector de Personal', q: 'Llevá a los cuatro empleados al nivel 5', n: 5, v: () => Math.min(...E.emp) },
+  { f: 3, h: 2, p: 4, id: 'quejas2', t: 'Doctor Honoris Causa', q: 'Resolvé 40 quejas', n: 40, v: () => E.que.n },
+  { f: 3, h: 2, p: 4, id: 'paz', t: 'Embajador de Paz', q: 'Contentá a 12 clientes seguidos', n: 12, v: () => E.que.m },
+  { f: 3, h: 2, p: 4, id: 'surtido3', t: 'Exorcista de Mostrador', q: 'Abrí 3 de cada boleto de la fase 3', n: 3, v: () => minCat(3) },
+  { f: 3, h: 2, p: 4, id: 'cora12', t: 'Catedrático de la Cora', q: 'Llevá la cora al nivel 12', n: 12, v: () => E.cora },
+  { f: 3, h: 2, p: 4, id: 'magnate3', t: 'Magnate Reincidente', q: 'Ganá $250M en un solo boleto', n: 1, v: () => E.g3 },
+  { f: 3, h: 2, p: 4, id: 'pinata2', t: 'Decano de las Piñatas', q: 'Quebrá 40 piñatas en una partida', n: 40, v: () => E.j3.pin },
+  { f: 3, h: 2, p: 4, id: 'posgrado', t: 'Posgrado en 21', q: 'Sacá 21 exacto 6 veces', n: 6, v: () => E.j3.v21 },
+  { f: 3, h: 2, p: 4, id: 'padrino3', t: 'Patriarca de Cipitillos', q: 'Vestí de oro a los cinco de una clase', n: 10, v: () => Math.max(...BOLETOS.map(t => nivelCat(t.id))) },
+  { f: 3, h: 2, p: 8, id: 'expres3', t: 'Tesis en una Hora', q: 'Llegá a la meta de la fase 3 en menos de una hora', n: 1, v: () => E.fase > 2 && metaLista() && E.cnt.s < 3600 ? 1 : 0, r: () => reloj_(3) }
 ];
-const logrosDe = f => LOGROS.filter(l => (l.f || 1) === f);
+/* --- los de por vida: cada uno tiene cinco grados y la cuenta no se borra con los despidos --- */
+const GRADOS = ['I', 'II', 'III', 'IV', 'V'], VALE_VIDA = [3, 5, 8, 12, 16];
+const DE_VIDA = [
+  ['p', 'Espuma Vitalicia', 'Lavá # platos', [800, 1500, 2400, 3500, 5000], () => E.platos], ['b', 'Cátedra de Raspado', 'Abrí # boletos', [800, 1600, 2700, 4000, 5600], () => E.bol],
+  ['m', 'Cazador de Mayores', 'Sacá # premios mayores', [10, 18, 28, 40, 55], () => E.cnt.m], ['g', 'Fortuna Pasajera', 'Ganá $#M en premios', [3000, 7000, 12000, 20000, 30000], () => E.gano / 1e8],
+  ['d', 'Despido Honorable', 'Dejá que te despidan # veces', [2, 4, 6, 8, 11], () => 0], ['n', 'Tesis de la Nada', 'Abrí # boletos que no traían nada', [400, 700, 1200, 1900, 2700], () => E.nada],
+  ['c', 'Hijo Ejemplar', 'Contestale # mensajes a mamá', [12, 22, 31, 41, 55], () => E.cm], ['o', 'Vida de Huacal', 'Despachá # pedidos', [40, 90, 150, 220, 300], () => E.cnt.o],
+  ['q', 'Vocación de Mártir', 'Resolvé # quejas', [60, 95, 150, 215, 290], () => E.que.n], ['a', 'Trepador Profesional', 'Conseguí # ascensos', [3, 7, 11, 16, 21], () => E.fase - 1]
+];
+const deVida = k => Math.floor((k === 'd' ? E.des : 0) + (E.vid[k] || 0) + DE_VIDA.find(q => q[0] === k)[4]());
+for (const [k, t, q, ns] of DE_VIDA) ns.forEach((n, i) => LOGROS.push({ s: 'v', k, g: i, p: VALE_VIDA[i], id: 'v_' + k + (i + 1), ic: 'v_' + k, t: t + ' ' + GRADOS[i], q: q.replace('#', n.toLocaleString('en-US')), n, v: () => deVida(k) }));
+/* al cerrar una partida, lo de esa partida se suma a lo de toda la vida */
+const sumaVida = () => { const r = {}; for (const q of DE_VIDA) r[q[0]] = (E.vid[q[0]] || 0) + (q[4]() || 0); return r; };
+const minCat = f => Math.floor(Math.min(...ESTANTE[f].map(i => E.cat[BOLETOS[i].id] || 0)));
+/* lo que va del reloj de cada carrera, para decirlo en la pared */
+const reloj_ = f => { const m = s => Math.max(1, Math.ceil(s / 60)), c = E.cnt, ya = f < 3 && E.fase > f, s = f === 2 ? c.f2 || c.s - c.f1 : f === 1 && c.f1 ? c.f1 : c.s; return c.s > 9e5 ? 'En esta partida ya no se puede medir.' : E.fase < f ? 'El reloj empieza cuando llegués a esa fase.' : (ya ? 'En esta partida tardaste ' : 'Llevás ') + m(s) + ' min.'; };
+const logrosDe = f => LOGROS.filter(l => l.s ? l.s === f : (l.f || 1) === f);
+/* cada fase tiene dos hojas de diez. En la de por vida se ve el grado que sigue */
+const logrosHoja = (f, h) => f === 'v' ? DE_VIDA.map(q => { const l = LOGROS.filter(z => z.k === q[0]); return l.find(z => E.log[z.id] === 1) || l.find(z => !E.log[z.id]) || l[l.length - 1]; }) : logrosDe(f).filter(l => (l.h || 1) === h);
+/* recoge de un solo lo que quedó colgado */
+const juntaTitulos = () => { let n = 0; for (const l of LOGROS) if (E.log[l.id] === 1) { E.log[l.id] = 2; E.pre += l.p || 1; n++; } return n; };
 /* con los recibos al día o la meta alcanzada, Chepe ya ofrece su contrato; en la fase 2, cuando se quiera */
 const faseLista = () => E.rec >= HOGAR || E.fase > 1 || E.lis > 0, porRecoger = () => LOGROS.filter(l => E.log[l.id] === 1).length, recogidos = () => LOGROS.filter(l => E.log[l.id] === 2).length;
 const hayDiploma = () => E.titulo && L.deco.some(d => d.n === 'diploma');
@@ -5286,18 +5388,19 @@ const hayDiploma = () => E.titulo && L.deco.some(d => d.n === 'diploma');
 /* --- logros: se revisan solos y avisan una vez --- */
 let relojLogro = 0; const avisos = []; let Aviso = null;
 function revisaLogros(calla) {
-  if (E.va === 1 && E.vicio <= .01) E.va = 2; const l = LOGROS.filter(q => (q.f || 1) <= E.fase && !E.log[q.id] && q.v() >= q.n); if (!l.length) return; for (const q of l) E.log[q.id] = 1; guarda(); if (calla && l.length > 1) avisos.push({ t: l.length + ' títulos te esperan', ic: 'espuma' }); else for (const q of l) avisos.push({ t: q.t, ic: q.id });
+  if (E.va === 1 && E.vicio <= .01) E.va = 2; const l = LOGROS.filter(q => (q.f || 1) <= E.fase && !E.log[q.id] && q.v() >= q.n); if (!l.length) return; for (const q of l) E.log[q.id] = 1; guarda(); if (calla && l.length > 1) avisos.push({ t: l.length + ' títulos te esperan', ic: 'espuma' }); else for (const q of l) avisos.push({ t: q.t, ic: q.ic || q.id });
 }
-function recoge(l) { if (E.log[l.id] !== 1) return false; E.log[l.id] = 2; E.pre++; Son.titulo(recogidos()); vibra([14, 30, 14]); di(l.t + '. Prestigios: ' + E.pre); guarda(); return true; }
+function recoge(l) { if (E.log[l.id] !== 1) return false; E.log[l.id] = 2; E.pre += l.p || 1; Son.titulo(Math.min(10, recogidos())); vibra([14, 30, 14]); di(l.t + '. Prestigios: ' + E.pre); guarda(); return true; }
 
 /* --- pared de títulos y graduación --- */
-let parK = 0, parAviso = '', parAvisoK = 0, parPag = 1; const vuelaT = [];
+let parK = 0, parAviso = '', parAvisoK = 0, parPag = 1, parHoja = 1; const vuelaT = [];
 const avisaPared = t => { parAviso = t; parAvisoK = 2.6; };
-function abrePared() { Aviso = null; premiado = null; avisos.length = 0; modo = 'pared'; parK = 0; parAvisoK = 0; if (!E.sabe.pa) { avisaPared('Cada título que recogés es un prestigio. Se canjean por ventajas cuando el Boleto del Millón te deja sin nada.'); parAvisoK = 7; } E.sabe.pa = 1; { const q = LOGROS.filter(l => E.log[l.id] === 1); if (q.length) parPag = q.some(l => (l.f || 1) === E.fase) ? E.fase : q[0].f || 1; else parPag = E.fase; } vuelaT.length = 0; Son.papel(); di('Pared de títulos. Prestigios: ' + E.pre + '. Logros: ' + (recogidos() + porRecoger()) + ' de ' + logrosDe(1).length * E.fase); guarda(); }
+function abrePared() { Aviso = null; premiado = null; avisos.length = 0; modo = 'pared'; parK = 0; parAvisoK = 0; if (!E.sabe.pa) { avisaPared('Cada título deja prestigios y se gana una sola vez. Los prestigios se canjean por ventajas cuando el Boleto del Millón te deja sin nada.'); parAvisoK = 7; } E.sabe.pa = 1; { const q = LOGROS.filter(l => E.log[l.id] === 1), l = q.find(z => !z.s && (z.f || 1) === E.fase) || q[0]; parPag = l ? hojaDe(l) : E.fase; parHoja = l ? l.h || 1 : logrosHoja(E.fase, 1).every(z => E.log[z.id]) ? 2 : 1; } vuelaT.length = 0; Son.papel(); di('Pared de títulos. Prestigios: ' + E.pre + '. Logros: ' + (recogidos() + porRecoger()) + ' de ' + LOGROS.filter(l => l.s || (l.f || 1) <= E.fmax).length); guarda(); }
+const hojaDe = l => l.s || l.f || 1;
 function cierraPared() { modo = 'mesa'; Son.toque(); }
 /* otra partida: se quedan los prestigios, las ventajas, lo aprendido y lo que dejó cada despido */
 function otraPartida() {
-  for (const l of LOGROS) if (E.log[l.id] === 1) { E.log[l.id] = 2; E.pre++; } const k = E; E = Object.assign(partidaNueva(), { son: k.son, mus: k.mus, voces: k.voces !== false, vuelta: k.vuelta + 1, pre: k.pre, vent: k.vent, sabe: Object.assign({}, k.sabe), paso: 1, fmax: k.fmax, des: k.des + 1 });
+  juntaTitulos(); const k = E, vid = sumaVida(); E = Object.assign(partidaNueva(), { son: k.son, mus: k.mus, voces: k.voces !== false, vuelta: k.vuelta + 1, pre: k.pre, vent: k.vent, sabe: Object.assign({}, k.sabe), paso: 1, fmax: k.fmax, des: k.des + 1, log: k.log, may: k.may, vid });
   if (E.des > 1) E.din = 10000; if (V('perrito') || V('zopi')) E.ayu.p = 1; if (V('zopi')) E.ayu.z = 1; Ped.cola.length = 0; Ped.act = null; Ped.num = 0; Que.cola.length = 0; Que.act = null; Pup.k = 0; Rad.on = 0; Rad.prox = 45; Cha = null; proxCompa = 75; avisos.length = 0; Aviso = null; premiado = null; escribeYa(); armar(); reinicia(); modo = 'escenas'; Cine.fl = {}; Cine.lugar = null; Cine.paso = -1; esc = { i: 0, t: 0, s: 0, otra: 1 }; negro = 1; leeMomento();
 }
 /* la segunda graduación, más corta */
@@ -5427,11 +5530,11 @@ function ofreceFiado() {
   const m = montoFiado(); ultFia = T; Msj = { q: 'Chepe', t: '¿Sin pisto, Lic? Le fío ' + pesos(m, 1) + '. Me devuelve ' + pesos(m * 2, 1) + '.', k: 0, v: 0, sale: 0, x: 'f' + Math.floor(T), b: ['Aceptar', 'Mejor lavo'], fn: si => si ? pideFiado(m) : (voz('Le dijiste que no. Chepe se quedó con la mano estirada.', true), Son.toque()) }; Son.zumba(); vibra([60, 50, 60]); di(Msj.q + ': ' + Msj.t);
 }
 function pideFiado(m) {
-  const l = Object.keys(CLAUSULAS).filter(k => !E.deu.k.includes(k)), k = elegir(l); E.deu.d += m * 2; E.deu.t = E.deu.d; E.deu.n++; if (k) E.deu.k.push(k); E.din += m; Son.caja(); flota('+' + pesos(m, 1), 74, L.hud.h + 40, { f: 'd', c: P.lem, o: P.ink }); armar(); guarda(); voz('Letra chiquita: ' + (k ? CLAUSULAS[k].toLowerCase() : 'ya no le cabe otra línea.') + ' Se quita al pagar.', 2);
+  const l = Object.keys(CLAUSULAS).filter(k => !E.deu.k.includes(k)), k = elegir(l); E.deu.d += m * 2; E.deu.t = E.deu.d; E.deu.n++; E.cnt.fi++; if (k) E.deu.k.push(k); E.din += m; Son.caja(); flota('+' + pesos(m, 1), 74, L.hud.h + 40, { f: 'd', c: P.lem, o: P.ink }); armar(); guarda(); voz('Letra chiquita: ' + (k ? CLAUSULAS[k].toLowerCase() : 'ya no le cabe otra línea.') + ' Se quita al pagar.', 2);
 }
 /* de cada premio, Chepe agarra lo suyo */
 function cortaChepe(m, x, y) { const c = Math.min(E.deu.d, Math.round(m * PARTE_CHEPE)); if (c < 1) return; E.din -= c; E.deu.d -= c; flota('-' + pesos(c, 1) + ' de Chepe', x, y + 12, { f: 'm', b: true, c: P.pch1, o: P.ink }, 1.3); if (E.deu.d < 1) saldaDeuda(); }
-function saldaDeuda() { E.deu = partidaNueva().deu; Son.par(); Son.caja(); armar(); guarda(); voz(elegir(DECIR.saldada), 2); }
+function saldaDeuda() { E.cnt.d++; E.deu = partidaNueva().deu; Son.par(); Son.caja(); armar(); guarda(); voz(elegir(DECIR.saldada), 2); }
 function abreDeuda() { modo = 'deuda'; Son.papel(); di('Le debés ' + pesos(E.deu.d) + ' a Chepe. ' + E.deu.k.map(k => CLAUSULAS[k]).join(' ')); }
 function cierraDeuda() { modo = 'mesa'; Son.toque(); }
 function pagaDeuda() { const d = Math.ceil(E.deu.d); if (E.din < d) { Son.no(); avisaDinero = .5; return; } E.din -= d; flota('-' + pesos(d, 1), 74, L.hud.h + 40, { f: 'd', c: P.pch1, o: P.ink }); modo = 'mesa'; saldaDeuda(); }
@@ -6045,12 +6148,17 @@ const tapiz = () => spr('tapiz' + W + '_' + H, () => {
 /* botones de abajo, repartidos a lo ancho. l = [[id, texto, estilo, peso]] */
 function filaBotones(l) { const g0 = 5, tot = l.reduce((a, q) => a + q[3], 0), an = Math.min(W - 10, 520), x0 = (W - an) >> 1; let x = x0; return l.map(([id, t, e, p]) => { const w = Math.floor((an - g0 * (l.length - 1)) * p / tot), r = { id, t, e, x, y: H - 27, w, h: 22 }; x += w + g0; return r; }); }
 const botonesPared = () => filaBotones([...(faseLista() ? [['otra', 'Boleto del Millón', 'oro', 1.9]] : []), ['arbol', 'Ver árbol', 'si', 1.1], ['cerrar', 'Cerrar', 'madera', .9]]);
-/* la pared tiene una hoja por cada fase que ya se conoce */
-const hojasPared = () => { const n = Math.min(FASES, E.fmax || 1); if (n < 2) return []; const x0 = W > 400 ? 122 : 62, w = Math.min(58, Math.floor((W - 80 - x0) / n) - 3); return Array.from({ length: n }, (_, i) => ({ id: 'hoja' + (i + 1), f: i + 1, x: x0 + i * (w + 3), y: 3, w, h: 21 })); };
+/* la pared tiene un lado por cada fase que ya se conoce, y otro con los de por vida */
+const num = n => n.toLocaleString('en-US');
+const hojasPared = () => { const l = [...Array.from({ length: Math.min(FASES, E.fmax || 1) }, (_, i) => i + 1), 'v'], x0 = W > 400 ? 122 : 62, w = Math.min(58, Math.floor((W - 80 - x0) / l.length) - 3); return l.map((f, i) => ({ id: 'hoja' + (i + 1), f, x: x0 + i * (w + 3), y: 3, w, h: 21 })); };
+/* cada fase tiene dos hojas: los de siempre y los difíciles */
+const subHojas = () => { if (parPag === 'v') return []; const w = Math.min(112, (W - 14) >> 1), x0 = (W - w * 2 - 4) >> 1; return [1, 2].map(h => ({ id: 'sub' + h, h_: h, t: h > 1 ? 'Con honores' : 'De carrera', x: x0 + (h - 1) * (w + 4), y: 31, w, h: 19 })); };
 function celdasPared() {
-  const an = L.ancho, cols = an ? 5 : 2, fil = an ? 2 : 5, sep = 4, y0 = 31, alto = H - 34 - y0 - 3, tw = Math.min(W - 8, an ? 720 : 420), w = Math.floor((tw - sep * (cols - 1)) / cols), h = Math.min(an ? 136 : 92, Math.floor((alto - sep * (fil - 1)) / fil)), x0 = (W - (w + sep) * cols + sep) >> 1, yy = y0 + ((alto - h * fil - sep * (fil - 1)) >> 1);
-  return logrosDe(parPag).map((l, i) => ({ id: 'l' + i, l, x: x0 + (i % cols) * (w + sep), y: yy + Math.floor(i / cols) * (h + sep), w, h }));
+  const an = L.ancho, cols = an ? 5 : 2, fil = an ? 2 : 5, sep = 4, y0 = parPag === 'v' ? 31 : 53, alto = H - 34 - y0 - 3, tw = Math.min(W - 8, an ? 720 : 420), w = Math.floor((tw - sep * (cols - 1)) / cols), h = Math.min(an ? 136 : 92, Math.floor((alto - sep * (fil - 1)) / fil)), x0 = (W - (w + sep) * cols + sep) >> 1, yy = y0 + ((alto - h * fil - sep * (fil - 1)) >> 1);
+  return logrosHoja(parPag, parHoja).map((l, i) => ({ id: 'l' + i, l, x: x0 + (i % cols) * (w + sep), y: yy + Math.floor(i / cols) * (h + sep), w, h }));
 }
+/* cuántos prestigios deja: plaquita en la esquina */
+function dibVale(x, y, n, e) { const t = '+' + n, w = anchoTexto(t, { f: 'm', b: true }) + 8; if (e === 2) return; poner(cuadro(w, 13, e ? 'oro' : 'papel'), x - w, y, 1); rotulo(g, t, x - w + 4, y + 3, { f: 'm', b: true, c: P.crim1 }); }
 const contador = () => ({ x: W - 74, y: 3, w: 70, h: 22 });
 function dibCabezaPared(t, f = tapiz()) {
   g.drawImage(f.cv(), 0, 0); rotulo(g, t, 9, 9, { f: 'd', c: P.lem, o: P.red0 }); const c = contador(), n = String(E.pre), a = anchoTexto(n, { f: 'd' }); poner(cuadro(c.w, c.h, 'papel'), c.x, c.y, 2); g.drawImage(titulin().cv(), c.x + 5, c.y - 1 - (saltaPre > 0 ? Math.round(Math.sin(saltaPre * 3.14) * 4) : 0)); rotulo(g, 'x', c.x + 36, c.y + 8, { f: 'm', c: P.taupe }); rotulo(g, n, c.x + c.w - 9 - a, c.y + 5, { f: 'd', c: P.crim1 }); { const q = 'Prestigios', x = c.x - 7 - anchoTexto(q, { f: 'm' }), h = modo === 'pared' ? hojasPared().pop() : 0; if (W > 330 && (!h || h.x + h.w + 5 < x)) rotulo(g, q, x, 10, { f: 'm', c: P.pch3, o: P.red0 }); }
@@ -6058,13 +6166,15 @@ function dibCabezaPared(t, f = tapiz()) {
 let saltaPre = 0;
 function barrita(x, y, w, v, n, c) { caja(x, y, w, 7, css('ink')); caja(x + 1, y + 1, w - 2, 5, css('pel1')); caja(x + 1, y + 1, Math.round((w - 2) * lim(v / n, 0, 1)), 5, css(c)); }
 function dibPared() {
-  dibCabezaPared(W > 400 || !hojasPared().length ? 'Pared de títulos' : 'Títulos'); const an = L.ancho; for (const h of hojasPared()) { const n = logrosDe(h.f).filter(l => E.log[l.id] === 1).length; boton(h.w > 50 ? 'Fase ' + h.f : 'F' + h.f, h, parPag === h.f ? 'oro' : 'madera'); if (n && parPag !== h.f) dibGlobito(n, h.x + h.w - 9, h.y - 3); }
+  dibCabezaPared(W > 400 || !hojasPared().length ? 'Pared de títulos' : 'Títulos'); const an = L.ancho; for (const h of hojasPared()) { const n = logrosDe(h.f).filter(l => E.log[l.id] === 1).length; boton(h.f === 'v' ? h.w > 56 ? 'De vida' : 'Vida' : h.w > 50 ? 'Fase ' + h.f : 'F' + h.f, h, parPag === h.f ? 'oro' : 'madera'); if (n && parPag !== h.f) dibGlobito(n, h.x + h.w - 9, h.y - 3); }
+  for (const s of subHojas()) { const l = logrosHoja(parPag, s.h_), n = l.filter(q => E.log[q.id] === 1).length; boton(s.t + ' ' + l.filter(q => E.log[q.id]).length + '/10', s, parHoja === s.h_ ? 'oro' : 'madera'); if (n && parHoja !== s.h_) dibGlobito(n, s.x + s.w - 9, s.y - 4); }
   for (const c of celdasPared()) {
     const e = E.log[c.l.id] || 0, sal = e === 1 && !quieto.matches ? Math.round(Math.abs(Math.sin(T * 4 + c.x)) * 2) : 0, y = c.y - sal, co = e ? P.crim1 : P.can0, cq = e ? P.taupe : P.can1, v = Math.min(c.l.v(), c.l.n);
-    poner(spr('tit' + c.w + '_' + c.h + '_' + e, () => pintaTitulo(c.w, c.h, e)), c.x, y, 2); const ic = logroIco(c.l.id), al = an ? 'c' : undefined, tx = an ? c.x + (c.w >> 1) : c.x + 41, tw = an ? c.w - 18 : c.w - 51; if (!e) g.globalAlpha = .75; g.drawImage(ic.cv(), an ? c.x + ((c.w - 26) >> 1) : c.x + 11, an ? y + 10 : y + ((c.h - 26) >> 1) - (e === 1 || c.l.n > 1 && !e ? 5 : 0)); g.globalAlpha = 1;
-    const gr = c.h >= 72, f1 = gr ? 'd' : 'm', p1 = gr ? 12 : 9, l1 = partir(c.l.t, tw, { f: f1 }), l2 = e === 1 ? partir('¡Listo! Tocá para recoger', tw, { f: 'm' }) : partir(c.l.q, tw, { f: 'm' }), alto = l1.length * p1 + l2.length * 9 + 3, bar = !e && c.l.n > 1 ? 11 : 0; let ty = an ? y + 40 : y + Math.max(gr ? 8 : 9, (c.h - alto - bar) >> 1);
+    poner(spr('tit' + c.w + '_' + c.h + '_' + e, () => pintaTitulo(c.w, c.h, e)), c.x, y, 2); const ic = logroIco(c.l.ic || c.l.id), al = an ? 'c' : undefined, tx = an ? c.x + (c.w >> 1) : c.x + 41, tw = an ? c.w - 18 : c.w - (e === 2 ? 58 : 51); if (!e) g.globalAlpha = .75; g.drawImage(ic.cv(), an ? c.x + ((c.w - 26) >> 1) : c.x + 11, an ? y + 10 : y + ((c.h - 26) >> 1) - (e === 1 || c.l.n > 1 && !e ? 5 : 0)); g.globalAlpha = 1;
+    const gr = c.h >= 72, f1 = gr ? 'd' : 'm', p1 = gr ? 12 : 9, l0 = partir(c.l.t, an || e === 2 ? tw : c.w - 66, { f: f1 }), l1 = l0.length > 2 ? partir(c.l.t, tw, { f: f1 }) : l0, l2 = e === 1 ? partir('¡Listo! Tocá para recoger', tw, { f: 'm' }) : partir(c.l.q, tw, { f: 'm' }), alto = l1.length * p1 + l2.length * 9 + 3, bar = !e && c.l.n > 1 ? 11 : 0; let ty = an ? y + 40 : y + Math.max(gr ? 8 : 9, (c.h - alto - bar) >> 1);
     for (const q of l1) { rotulo(g, q, tx, ty, { f: f1, c: co, al }); if (e && !gr) rotulo(g, q, tx + 1, ty, { f: f1, c: co, al }); ty += p1; } ty += 3; for (const q of l2) { rotulo(g, q, tx, ty, { f: 'm', c: e === 1 ? P.grn1 : cq, al }); ty += 9; }
-    if (bar) { const n = v + '/' + c.l.n, a = anchoTexto(n, { f: 'm' }), bx = c.x + 10, bw = c.w - 26 - a; barrita(bx, y + c.h - 16, bw, v, c.l.n, 'yel1'); rotulo(g, n, c.x + c.w - 10 - a, y + c.h - 16, { f: 'm', c: P.can0 }); }
+    if (bar) { const n = num(v) + '/' + num(c.l.n), a = anchoTexto(n, { f: 'm' }), bx = c.x + 10, bw = c.w - 26 - a; barrita(bx, y + c.h - 16, bw, v, c.l.n, 'yel1'); rotulo(g, n, c.x + c.w - 10 - a, y + c.h - 16, { f: 'm', c: P.can0 }); }
+    dibVale(c.x + c.w - 3, y + 3, c.l.p || 1, e);
     if (e === 2) g.drawImage(spr('cera', pintaCera).cv(), c.x + c.w - 19, y + c.h - 22); if (e === 1) marcoVivo(c.x - 1, y - 1, c.w + 2, c.h + 2, css('lem')); if (punta.raton && dentroDe(c, punta.x, punta.y) && e === 1) marcoVivo(c.x - 3, y - 3, c.w + 6, c.h + 6, css('white'));
   }
   dibPieParedes();
@@ -6426,7 +6536,7 @@ const Arb = { canje: false, k: 0, sel: '', nace: '', nk: 9, nueva: false, seguro
 function entraArbol(canje) { Object.assign(Arb, { canje, k: 0, sel: '', nace: '', nk: 9, nueva: false, seguro: 0, junto: 0 }); modo = 'arbol'; parAvisoK = 0; Aviso = premiado = null; mig.length = conf.length = chis.length = flo.length = vuelaT.length = 0; }
 /* después de cada despido. Los títulos que quedaron colgados se recogen solos */
 function llegaArbol() {
-  let n = 0; for (const l of LOGROS) if (E.log[l.id] === 1) { E.log[l.id] = 2; E.pre++; n++; } if (E.fase > 2) E.sabe.d3 = 1; E.cin = 3; E.ci = E.cx = 0; E.mill = null; entraArbol(true); Arb.junto = n; negro = 1; Cine.fondos.clear(); escribeYa();
+  const n = juntaTitulos(); if (E.fase > 2) E.sabe.d3 = 1; E.cin = 3; E.ci = E.cx = 0; E.mill = null; entraArbol(true); Arb.junto = n; negro = 1; Cine.fondos.clear(); escribeYa();
   di('Te quedaste sin nada. Tenés ' + E.pre + ' prestigios para canjear en el árbol. Con las flechas se escoge y con Enter se canjea. Con la tecla O empieza otra partida.');
 }
 function miraArbol() { entraArbol(false); E.sabe.ti = 1; Son.papel(); di('Árbol de ventajas. Se canjean cuando el Boleto del Millón te deja sin nada. Prestigios: ' + E.pre); guarda(); }
@@ -6589,7 +6699,7 @@ function mueve(e) {
   lienzo.style.cursor = moviendo || llevaBol() ? 'grabbing' : punta.h ? 'none' : punta.raton && modo === 'mesa' && !sobreMsj(punta.x, punta.y) && enAsa(punta.x, punta.y) ? 'grab' : punta.raton && activo(punta.x, punta.y) ? 'pointer' : 'default';
 }
 function activo(x, y) {
-  if (modo === 'titulo') return botonesTitulo().some(b => dentroDe(b, x, y)); if (modo === 'escenas' || modo === 'charla') return true; if (modo === 'millon') return false; if (modo === 'oferta' || modo === 'ascenso') return dentroDe(cajaOfe().sube, x, y) || dentroDe(cajaOfe().cierra, x, y); if (modo === 'pedido') return cajaPed().menu.some(q => dentroDe(q, x, y)) || dentroDe(cajaPed().cierra, x, y); if (modo === 'mejora' || modo === 'recibo') { const c = modo === 'recibo' ? cajaRec() : cajaMej(); return dentroDe(c.sube, x, y) || dentroDe(c.cierra, x, y); } if (modo === 'ayuda') { const c = cajaAyuda(); return [...c.bot, ...c.pes, c.cierra].some(b => dentroDe(b, x, y)); } if (modo === 'campo') { const c = cajaCampo(); return [...c.bot, ...c.op, c.cierra].some(b => dentroDe(b, x, y)); } if (modo === 'deuda') return dentroDe(cajaDeu().sube, x, y) || dentroDe(cajaDeu().cierra, x, y); if (modo === 'queja') return cajaQue().bot.some(b => dentroDe(b, x, y)) || dentroDe(cajaQue().cierra, x, y); if (modo === 'libreta') return botones.some(b => dentroDe(b, x, y)); if (modo === 'pared') return botonesPared().some(b => dentroDe(b, x, y)) || hojasPared().some(b => dentroDe(b, x, y)) || celdasPared().some(c => E.log[c.l.id] === 1 && dentroDe(c, x, y)); if (modo === 'arbol') return botonesArbol().some(b => dentroDe(b, x, y)) || !dentroDe(geoArbol().pan, x, y) && !!florEn(x, y);
+  if (modo === 'titulo') return botonesTitulo().some(b => dentroDe(b, x, y)); if (modo === 'escenas' || modo === 'charla') return true; if (modo === 'millon') return false; if (modo === 'oferta' || modo === 'ascenso') return dentroDe(cajaOfe().sube, x, y) || dentroDe(cajaOfe().cierra, x, y); if (modo === 'pedido') return cajaPed().menu.some(q => dentroDe(q, x, y)) || dentroDe(cajaPed().cierra, x, y); if (modo === 'mejora' || modo === 'recibo') { const c = modo === 'recibo' ? cajaRec() : cajaMej(); return dentroDe(c.sube, x, y) || dentroDe(c.cierra, x, y); } if (modo === 'ayuda') { const c = cajaAyuda(); return [...c.bot, ...c.pes, c.cierra].some(b => dentroDe(b, x, y)); } if (modo === 'campo') { const c = cajaCampo(); return [...c.bot, ...c.op, c.cierra].some(b => dentroDe(b, x, y)); } if (modo === 'deuda') return dentroDe(cajaDeu().sube, x, y) || dentroDe(cajaDeu().cierra, x, y); if (modo === 'queja') return cajaQue().bot.some(b => dentroDe(b, x, y)) || dentroDe(cajaQue().cierra, x, y); if (modo === 'libreta') return botones.some(b => dentroDe(b, x, y)); if (modo === 'pared') return botonesPared().some(b => dentroDe(b, x, y)) || [...hojasPared(), ...subHojas()].some(b => dentroDe(b, x, y)) || celdasPared().some(c => E.log[c.l.id] === 1 && dentroDe(c, x, y)); if (modo === 'arbol') return botonesArbol().some(b => dentroDe(b, x, y)) || !dentroDe(geoArbol().pan, x, y) && !!florEn(x, y);
   if (sobreMsj(x, y)) { const c = cajaMsj(); return dentroDe(c.si, x, y) || dentroDe(c.no, x, y); } return botonesHud().some(b => dentroDe(b, x, y, 2)) || boletoEn(x, y) >= 0 || !!botonFajo() && dentroDe(botonFajo(), x, y, 4) || dentroDe(L.caja, x, y) || debeRec() && dentroDe(L.recibo, x, y) || (E.fase === 2 ? Ped : Que).cola.some((p, k) => dentroDe(zonaPapel(k), x, y)) || E.paso >= 3 && (dentroDe(L.meta, x, y) || dentroDe(L.oro, x, y)) || enAsa(x, y) || L.perro && hayPerro() && dentroDe(L.perro, x, y) || L.puerco && dentroDe(L.puerco, x, y) || E.paso >= 3 && (dentroDe(L.tablero, x, y) || !B && E.bol >= 2 && !E.mazo.length && (dentroDe(botonOtro(), x, y) || dentroDe(botonCinco(), x, y))) || L.deco.some(d => dentroDe(d, x, y) && (d.n !== 'bote' || E.paso >= 3));
 }
 /* al soltar: basurero, de vuelta a su lugar o, si fue un toque, cuánto falta para el otro cipitillo */
@@ -6599,14 +6709,14 @@ function sueltaArrastre() {
 }
 /* --- pared de títulos: toques y teclas --- */
 function botonPared(id) { if (id === 'arbol') return miraArbol(); if (id === 'cerrar') return cierraPared(); if (id === 'otra') { Son.toque(); abreOferta(); } }
-function recogeCelda(c) { if (!recoge(c.l)) return false; vuelaT.push({ x: c.x + (c.w >> 1) - 13, y: c.y + (c.h >> 1) - 10, k: 0, d: .5 }); for (let i = 0; i < 7; i++) chis.push({ x: c.x + Math.random() * c.w, y: c.y + Math.random() * c.h, k: -i * .04, d: .4 }); if (logrosDe(parPag).every(l => E.log[l.id] === 2)) { confeti(120); avisaPared([, '¡Los diez títulos! Ya no cabe otro clavo.', '¡Los diez de la fase 2! Vas a necesitar otra pared.', '¡Los treinta! Ya ni la universidad tiene tantos.'][parPag]); } return true; }
+function recogeCelda(c) { if (!recoge(c.l)) return false; vuelaT.push({ x: c.x + (c.w >> 1) - 13, y: c.y + (c.h >> 1) - 10, k: 0, d: .5 }); for (let i = 0; i < 7; i++) chis.push({ x: c.x + Math.random() * c.w, y: c.y + Math.random() * c.h, k: -i * .04, d: .4 }); if (LOGROS.every(l => E.log[l.id] === 2)) { confeti(200); avisaPared('¡Los ' + LOGROS.length + ' títulos! Ya ni la universidad tiene tantos.'); } else if (logrosHoja(parPag, parHoja).every(l => E.log[l.id] === 2)) { confeti(120); avisaPared(parPag === 'v' ? '¡Todos los de por vida! Ya sos patrimonio.' : elegir(['¡La hoja completa! Ya no cabe otro clavo.', '¡Los diez! Vas a necesitar otra pared.', '¡Hoja llena! El marquero ya te saluda por tu nombre.'])); } return true; }
 function tocaPared(x, y) {
-  const b = botonesPared().find(q => dentroDe(q, x, y, 3)); if (b) return botonPared(b.id); const h = hojasPared().find(q => dentroDe(q, x, y, 3)); if (h) { parPag = h.f; return Son.papel(); }
-  const c = celdasPared().find(q => dentroDe(q, x, y)); if (c && !recogeCelda(c)) { Son.toque(); if (E.log[c.l.id] === 2) avisaPared(c.l.t + '. Ya está en la pared.'); else { const v = c.l.v(); avisaPared(c.l.q + (c.l.n > 1 ? '. Vas ' + v + ' de ' + c.l.n + '.' : '.')); } }
+  const b = botonesPared().find(q => dentroDe(q, x, y, 3)); if (b) return botonPared(b.id); const h = hojasPared().find(q => dentroDe(q, x, y, 3)); if (h) { parPag = h.f; parHoja = 1; return Son.papel(); } const s = subHojas().find(q => dentroDe(q, x, y, 3)); if (s) { parHoja = s.h_; return Son.papel(); }
+  const c = celdasPared().find(q => dentroDe(q, x, y)); if (c && !recogeCelda(c)) { Son.toque(); if (E.log[c.l.id] === 2) avisaPared(c.l.t + '. Ya está en la pared, para siempre.'); else { const v = c.l.v(); avisaPared(c.l.q + '. ' + (c.l.r ? c.l.r() + ' ' : c.l.n > 1 ? 'Vas ' + num(v) + ' de ' + num(c.l.n) + (c.l.s ? ' entre todas tus partidas. ' : '. ') : '') + 'Deja ' + num(c.l.p || 1) + ((c.l.p || 1) > 1 ? ' prestigios.' : ' prestigio.')); } }
 }
 function teclaPared(n) {
   if (n === 'libreta') return cierraPared(); if (n === 'titulos') return miraArbol(); const m = /^boleto(\d)$/.exec(n);
-  const c = celdasPared().find(q => E.log[q.l.id] === 1); if (c) recogeCelda(c); else if (m && hojasPared()[m[1]]) { parPag = +m[1] + 1; Son.papel(); } else if (n === 'ok') miraArbol();
+  const c = celdasPared().find(q => E.log[q.l.id] === 1); if (c) recogeCelda(c); else if (m && hojasPared()[m[1]]) { const h = hojasPared()[m[1]]; if (parPag === h.f && h.f !== 'v') parHoja = 3 - parHoja; else { parPag = h.f; parHoja = 1; } Son.papel(); } else if (n === 'ok') miraArbol();
 }
 function sube(e) { if (otroDedo(e)) return; Son.abre(); punta.abajo = false; punta.falta = 0; punta.mini = -1; if (moviendo) sueltaArrastre(); if (tomado) sueltaTomado(punta.x, punta.y, e.type === 'pointercancel'); frotando = raspando = false; if (!punta.raton) punta.h = null; else punta.h = mano(punta.x, punta.y); }
 lienzo.addEventListener('pointerdown', e => { if (e.button) return; try { lienzo.setPointerCapture(e.pointerId); } catch (x) { /* sigue */ } e.preventDefault(); baja(e); });
@@ -6642,7 +6752,7 @@ function pasa(dt) {
   if (modo === 'arbol') pasaArbol(dt); if (modo === 'pared') { parK += dt; parAvisoK = Math.max(0, parAvisoK - dt); saltaPre = Math.max(0, saltaPre - dt * 4); vive(vuelaT, dt, (v, fin) => { if (fin) saltaPre = 1; }); vive(chis, dt); vive(conf, dt, p => { p.x += p.vx * dt; p.y += p.vy * dt; }); }
   if (/^(titulo|escenas|libreta|mejora|recibo|pared|arbol|oferta|ascenso|pedido|ayuda|campo|deuda|queja)$/.test(modo)) { Son.roce('frote', 0); Son.roce('raspe', 0); if (!/^(mejora|recibo|oferta|ascenso|pedido|ayuda|campo|deuda|queja)$/.test(modo)) return; }
   if (modo === 'millon') { if (tarea && tarea.t === 'millon') { tarea.q -= dt; rasparMillonSolo(dt); if (tarea && tarea.q <= 0) tarea = null; } pasaMillon(dt); if (modo !== 'millon') return; } else if (modo === 'pedido') pasaPedido(dt); else if (modo === 'queja') pasaQueja(dt);
-  if (modo === 'mesa') pasaPrestigio(dt);
+  E.cnt.s += dt; if (modo === 'mesa') pasaPrestigio(dt);
   if (tarea && modo === 'mesa') { tarea.q -= dt; tarea.t === 'lavar' ? lavarSolo(dt) : rasparSolo(dt); if (tarea.q <= 0) { tarea = null; delete auto.paste; delete auto.cora; } }
   const v = lim(punta.vel / 640, 0, 1), sp = Lav.plato && Lav.k >= 1 && Math.hypot(punta.x - L.huacal.x, punta.y - L.huacal.y) < R_PLATO + 12; Son.roce('frote', frotando && sp ? .05 + v * .3 : tarea && tarea.t === 'lavar' ? .2 : 0, 700 + v * 900 + Math.sin(T * 22) * 120); Son.roce('raspe', raspando && punta.vel > 12 ? .04 + v * .34 : tarea && tarea.t !== 'lavar' ? .2 : 0, 2700 + v * 1900);
   /* platos */
