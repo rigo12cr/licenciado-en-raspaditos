@@ -31,12 +31,12 @@ El dinero de la meta no se gasta: con eso empezás la fase que sigue. En cada un
 ## Títulos y ventajas
 
 - **Ganá títulos:** hay diez logros por fase. Cada uno es un título de Letras y Literatura, y cada título es un prestigio. Tocá el diploma de la mesa, o abrí el cuaderno, para recogerlos.
-- **Comprá ventajas:** hay 24, en tres ramas: ayudantes, boletos y trabajo. Se pagan con prestigios y se quedan para siempre.
-- **Empezá otra partida:** cuando pagás las cosas de mamá, llegás a la meta o ya vas en la fase 2, Chepe te ofrece el Boleto del Millón. Firmás, entregás todo lo que tenés y, si no salen los tres comodines, te despiden y volvés a la fase 1. El dinero se pierde, pero los prestigios y las ventajas se quedan, y cada despido te deja un bono para siempre.
+- **Canjeá ventajas:** hay 24 en un árbol de tres ramas: ayudantes, boletos y trabajo. Cada una que canjeás abre las que siguen en su rama, el árbol florece y lo canjeado se queda para siempre. Solo se canjean cuando el Boleto del Millón te deja sin nada; a media partida el árbol se puede ver, pero no se canjea.
+- **Empezá otra partida:** cuando pagás las cosas de mamá, llegás a la meta o ya vas en la fase 2, Chepe te ofrece el Boleto del Millón. Firmás, entregás todo lo que tenés y, si no salen los tres comodines, te despiden, canjeás tus prestigios en el árbol y volvés a la fase 1. El dinero se pierde, pero las ventajas se quedan, y cada despido te deja un bono para siempre.
 
 La partida se guarda sola en tu navegador, con una copia de respaldo. Si abrís el juego en varias pestañas, sigue siempre la partida más nueva. Con la bocina de arriba se apaga la música o todo el sonido.
 
-En compu también se puede con el teclado: `L` lava, `R` abre un boleto de la mesa y lo raspa, `1` a `5` compran boletos, `F` cambia de a cuántos comprás, `J` abre «Tu mesa», `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido o una queja y ahí los números escogen, `H` abre los ayudantes, `D` le da un boleto al perrito, `A` abre el trabajo que sigue, `O` abre el Boleto del Millón, `G` abre los títulos y las ventajas, `C` y `E` abren las mejoras.
+En compu también se puede con el teclado: `L` lava, `R` abre un boleto de la mesa y lo raspa, `1` a `5` compran boletos, `F` cambia de a cuántos comprás, `J` abre «Tu mesa», `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido o una queja y ahí los números escogen, `H` abre los ayudantes, `D` le da un boleto al perrito, `A` abre el trabajo que sigue, `O` abre el Boleto del Millón, `G` abre los títulos y el árbol, `C` y `E` abren las mejoras. En el árbol las flechas escogen, `Enter` canjea y `O` empieza la otra partida.
 
 ## Aclaraciones
 

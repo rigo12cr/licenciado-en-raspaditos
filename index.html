@@ -2543,6 +2543,76 @@ const pintaCampo = () => {
 </script>
 <script>
 /* ============================================================
+   3i. EL ÁRBOL DE LAS VENTAJAS: un maquilíshuat que florece con lo que se canjea
+   ============================================================ */
+const MAQ = ['8a3558', 'c4527a', 'e97f9f', 'ffadc3', 'ffd9e4'].map(hex); /* rosado, de la sombra a la luz */
+const CORT = { viva: ['3a201e', '6b4030', '93613f', 'bd8a56'].map(hex), seca: ['5d6480', '8d94ae', 'a9b0c6', 'c3c9da'].map(hex) };
+/* cada ventaja en un cuadro de 300 × 312, con el tronco abajo al centro. Nada en fila: así crecen los palos */
+const SITIO_V = {
+  perrito: [86, 236], croqueta: [44, 225], colmillo: [22, 189], hueso: [63, 187], zopi: [35, 144], radio: [76, 147], compa: [54, 102], practicante: [29, 63],
+  estampita: [150, 188], pulso: [112, 140], cupon: [94, 88], menudo: [152, 131], mayor: [146, 80], firma: [158, 31], memoria: [191, 142], coleccion: [207, 92],
+  esponja: [214, 234], manos: [256, 223], te: [278, 184], hijo: [237, 186], chanchito: [264, 141], sueldo: [226, 145], socio: [246, 104], mando: [273, 66]
+};
+/* hacia qué lado se arquea la rama que llega a cada una */
+const ARCO_V = { croqueta: -.12, colmillo: .2, hueso: -.16, zopi: .14, radio: .2, compa: -.16, practicante: .14, pulso: .2, cupon: -.14, menudo: .08, mayor: -.12, firma: .16, memoria: -.2, coleccion: .14, manos: .12, te: -.2, hijo: .16, chanchito: -.14, sueldo: -.2, socio: .16, mando: -.14 };
+/* puntos de una rama: curva de tres puntos */
+const curvaRama = (a, c, z, n = 16) => Array.from({ length: n + 1 }, (_, i) => { const k = i / n, q = 1 - k; return [a[0] * q * q + 2 * c[0] * q * k + z[0] * k * k, a[1] * q * q + 2 * c[1] * q * k + z[1] * k * k]; });
+const arqueo = (a, z, s) => [(a[0] + z[0]) / 2 - (z[1] - a[1]) * s, (a[1] + z[1]) / 2 + (z[0] - a[0]) * s];
+
+/* --- la flor de cada ventaja. est: cerrada, libre, flor u oro. N = diámetro del centro --- */
+const pintaCandadito = () => icono(11, 13, b => { b.rect(3, 1, 5, 1, P.st3); b.rect(2, 2, 2, 4, P.st3); b.rect(7, 2, 2, 4, P.st2); b.rect(1, 5, 9, 7, P.yel1); b.rect(1, 5, 9, 1, P.lem); b.rect(8, 6, 2, 6, P.or2); b.rect(5, 7, 1, 3, P.ink); });
+function pintaFlorV(id, est, gr) {
+  const R = gr ? 18 : 14, N = (gr ? 58 : 46), b = new Buf(N, N), c = N / 2, s = ventIco(id), ic = gr ? s : achica(s, 26);
+  if (est === 'flor' || est === 'oro') {
+    /* cinco pétalos, como los de verdad */
+    const [d, m, l] = est === 'oro' ? [P.or2, P.yel1, P.lem] : [MAQ[1], MAQ[2], MAQ[3]], r = R * .68, D = R * .86; for (const v of [1.3, 0]) for (let i = 0; i < 5; i++) { const a = -PI / 2 + i * 1.2566, x = c + cosn(a) * D, y = c + sen(a) * D; b.disco(x, y, r + v, v ? (est === 'oro' ? P.brn1 : MAQ[0]) : (px, py, dx, dy) => dx * .6 + dy * .8 > .5 ? d : dx * .6 + dy * .8 < -.5 ? l : m); }
+    b.disco(c, c, R - .6, est === 'oro' ? P.brn1 : MAQ[0]); b.disco(c, c, R - 1.8, (x, y, dx, dy) => dx + dy > .8 ? P.paper2 : P.paper);
+  } else if (est === 'libre') {
+    /* capullo verde con dos hojitas */
+    for (const l of [-1, 1]) { const h = (w, k) => b.poli([[c + l * R * .3, c + R * .62], [c + l * (R * .9 + w), c + R * .42 - w], [c + l * (R * 1.42 + w), c + R * .78], [c + l * (R * .86 + w), c + R * 1.16 + w]], k); h(1.4, P.grn0); h(0, l < 0 ? P.grn2 : P.grn1); }
+    b.disco(c, c, R + 1, P.grn0); b.disco(c, c, R - .2, (x, y, dx, dy) => dx + dy < -.5 ? P.grn3 : P.grn2); b.disco(c, c, R - 2.4, P.grn0); b.disco(c, c, R - 3.2, (x, y, dx, dy) => dx + dy > .8 ? P.st3 : P.white);
+  } else { b.disco(c, c, R, CORT.seca[0]); b.disco(c, c, R - 1.2, CORT.seca[2]); b.disco(c, c, R - 3, CORT.seca[1]); }
+  const x = Math.round(c - ic.w / 2), y = Math.round(c - ic.h / 2) - (gr ? 1 : 0); if (est === 'cerrada') { b.pega(ic, x, y, p => mezcla(mezcla(p, CORT.seca[1], .5), hex('808080'), .22)); const q = pintaCandadito(); b.pega(q, Math.round(c + R * .34), Math.round(c + R * .1)); } else b.pega(ic, x, y); return b;
+}
+/* cuánto cuesta el nivel que sigue */
+const pintaPrecioV = (n, puede) => { const t = String(n), w = anchoTexto(t, { f: 'm', b: true }) + 8, b = new Buf(w + 2, 14); b.rect(1, 1, w, 12, P.ink); b.rect(0, 3, w + 2, 8, P.ink); b.rect(2, 2, w - 2, 10, puede ? P.crim2 : P.can3); b.rect(1, 4, w, 6, puede ? P.crim2 : P.can3); b.rect(2, 2, w - 2, 2, puede ? P.or3 : P.can2); escribe(b, t, (w + 2) >> 1, 4, { f: 'm', b: true, c: P.white, al: 'c' }); return b; };
+/* niveles: n que se tienen, tope = hasta dónde deja la fase, m = todos */
+const pintaPuntosV = (n, tope, m) => { const b = new Buf(m * 4 + 2, 6); b.rect(1, 0, m * 4, 6, P.ink); b.rect(0, 1, m * 4 + 2, 4, P.ink); for (let i = 0; i < m; i++) b.rect(2 + i * 4, 1, 3 - (i === m - 1 ? 0 : 0), 4, i < n ? P.yel1 : i < tope ? P.can1 : P.can3).rect(2 + i * 4, 1, 3, 1, i < n ? P.lem : i < tope ? P.white : P.can3); return b; };
+
+/* --- el cielo de la mañana, el volcán y la grama --- */
+function pintaCieloA(w, h, suelo, pie) {
+  const b = new Buf(w, h), hz = suelo - 13; bandas(b, 28, hz + 2, ['4a93dc', '66a9e8', '86bff1', 'a6d3f7', 'c6e5fb', 'e4f1f6', 'ffeed4', 'ffdfba'].map(hex), 2, 60); const al = hz - 28;
+  for (const [x, y, e] of w > h * 1.1 ? [[.07, .2, 1], [.4, .1, .8], [.62, .42, .7]] : [[.16, .11, .8], [.86, .17, .9], [.5, .46, .6]]) nube(b, w * x, 28 + al * y, e, P.white, hex('dcecf8'));
+  /* volcán de San Salvador y los cerros */
+  const v = w / 322, V = (l, c) => b.poli(l.map(([x, y]) => [w * .5 + (x - 161) * v, hz + 4 + y * .82]), c); V([[-90, 0], [10, -34], [58, -70], [84, -78], [92, -73], [118, -76], [130, -70], [158, -48], [186, -52], [212, -96], [224, -94], [262, -46], [330, -14], [420, 0]], hex('86b3d6')); V([[92, -73], [118, -76], [130, -70], [158, -48], [150, 0], [104, 0], [98, -40]], hex('74a2ca')); V([[218, -96], [224, -94], [262, -46], [330, -14], [420, 0], [214, 0], [226, -44]], hex('74a2ca'));
+  for (let x = 0; x < w; x++) { const y = hz - 9 - sen(x * .021 + 1) * 7 - sen(x * .057) * 3; for (let j = Math.floor(y); j < hz + 4; j++) b.set(x, j, j < y + 2 ? hex('8fcf8a') : hex('6fb87a')); }
+  for (let x = 0; x < w; x++) { const y = hz + sen(x * .05) * 1.6; for (let j = Math.floor(y); j < h; j++) { const d = j - y; b.set(x, j, d < 2 ? P.grn3 : d < 9 ? hex('5fc25a') : d < 24 ? hex('47aa52') : hex('348f4c')); } }
+  const r = semilla(12); for (let i = 0; i < w / 5; i++) { const x = Math.floor(r() * w), y = hz + 4 + Math.floor(r() * (h - hz)); for (const [k, a] of [[-2, 2], [0, 4], [2, 3]]) b.rect(x + k, y - a, 1, a, r() < .5 ? P.grn3 : hex('2f8248')); }
+  madera(b, 0, 0, w, 27, 40, 5); b.rect(0, 27, w, 1, P.red0); b.rect(0, 28, w, 2, conAlfa(P.ink, .4)); madera(b, 0, h - pie, w, pie, 40, 9); b.rect(0, h - pie - 1, w, 1, P.red0); b.rect(0, h - pie, w, 1, P.brn4); return b;
+}
+/* mata de flores alrededor de un punto. f = qué tan tupida */
+function mata(b, x, y, k, f, e = 1) {
+  const r = semilla(k * 97 + 5), l = Array.from({ length: Math.round(7 * f) }, () => { const a = r() * 6.283, d = (5 + r() * 19) * e; return [x + cosn(a) * d * 1.12, y + sen(a) * d * .86, (6 + r() * 5.4) * e]; });
+  for (const [p, q, s] of l) b.disco(p + 1, q + 2, s + 1.6, MAQ[0]); for (const [p, q, s] of l) b.disco(p + .6, q + 1.4, s, MAQ[1]); for (const [p, q, s] of l) b.disco(p - .4, q - .6, s * .86, MAQ[2]); for (const [p, q, s] of l) { b.disco(p - s * .26, q - s * .34, s * .46, MAQ[3]); if (r() < .7) b.disco(p - s * .4, q - s * .5, s * .18, MAQ[4]); }
+}
+const hojitas = (b, x, y, k, n = 4, e = 1) => { const r = semilla(k * 31 + 7); for (let i = 0; i < n; i++) { const a = r() * 6.283, d = (13 + r() * 8) * e, X = x + cosn(a) * d, Y = y + sen(a) * d * .9, s = (3 + r() * 2) * e, g = a + .6; const h = (w, c) => b.poli([[X - cosn(g) * (s + w), Y - sen(g) * (s + w)], [X - sen(g) * (s * .5 + w), Y + cosn(g) * (s * .5 + w)], [X + cosn(g) * (s + w), Y + sen(g) * (s + w)], [X + sen(g) * (s * .5 + w), Y - cosn(g) * (s * .5 + w)]], c); h(1, P.grn0); h(0, i & 1 ? P.grn2 : P.grn3); } };
+/* un trazo que va adelgazando: contorno, corteza y luz se pintan por separado para que las uniones no se noten */
+function trazoRama(b, pts, r0, r1, paso, c) { const n = pts.length - 1; for (let i = 0; i < n; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], m = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.4)); for (let j = 0; j < m; j++) { const k = j / m, q = (i + k) / n, r = r0 + (r1 - r0) * q, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k; if (paso === 0) b.disco(x, y, r + 1.2, c[0]); else if (paso === 1) b.disco(x, y, r, c[1]); else b.disco(x - r * .28, y - r * .22, Math.max(.7, r * .52), paso === 2 ? c[2] : c[3]); } } }
+/* el palo entero. ramas = [{ pts, r0, r1, viva }], tronco = base y horqueta, flores y hojas = puntos con su semilla */
+function pintaPalo(w, h, o) {
+  const b = new Buf(w, h), e = o.e; for (const [x, y, k, f] of o.flores) mata(b, x, y, k, f, e); const [bx, by, hy, g] = o.tronco, T_ = [[bx, by], [bx - g * .12, by - (by - hy) * .5], [bx + g * .06, hy - 2]];
+  const raiz = c => { for (const [d, a] of [[-1, 1.35], [1, 1.2], [-.4, .8], [.55, .75]]) b.poli([[bx + d * g * .3 - g * .3, by - g * .9], [bx + d * g * .3 + g * .3, by - g * .9], [bx + d * g * a + 2, by + 1], [bx + d * g * a - 2, by + 1]], c); };
+  raiz(CORT.viva[0]); const l = o.ramas.slice().sort((p, q) => (p.viva ? 1 : 0) - (q.viva ? 1 : 0)); for (const q of l) trazoRama(b, q.pts, q.r0, q.r1, 0, CORT[q.viva ? 'viva' : 'seca']); trazoRama(b, T_, g * .62, g * .5, 0, CORT.viva); for (const q of l) trazoRama(b, q.pts, q.r0, q.r1, 1, CORT[q.viva ? 'viva' : 'seca']); trazoRama(b, T_, g * .62, g * .5, 1, CORT.viva);
+  for (const p of [2, 3]) { for (const q of l) if (p === 2 || q.r0 > 2.6) trazoRama(b, q.pts, q.r0 * (p === 3 ? .5 : 1), q.r1 * (p === 3 ? .4 : 1), p, CORT[q.viva ? 'viva' : 'seca']); trazoRama(b, T_, g * .62 * (p === 3 ? .4 : 1), g * .5 * (p === 3 ? .4 : 1), p, CORT.viva); }
+  /* grietas de la corteza y un corazón tallado con las iniciales de la lotería */
+  const r = semilla(4); for (let i = 0; i < 9; i++) { const y = by - 5 - r() * (by - hy - 8), x = bx + (r() - .5) * g * .8; b.linea(x, y, x + (r() - .5) * 2, y - 3 - r() * 4, CORT.viva[0]); }
+  /* el tronco se corta parejo en la tierra y la grama le tapa el pie */
+  for (let y = Math.ceil(by) + 3; y < h; y++) for (let x = 0; x < w; x++) b.set(x, y, 0); for (let i = 0; i < g * 1.7; i++) { const x = bx - g * 1.5 + i * 1.8 + r() * 2, a = 3 + r() * 5, c = [P.grn3, hex('47aa52'), hex('5fc25a')][Math.floor(r() * 3)]; b.linea(x, by + 3, x + (r() - .5) * 4, by + 3 - a, c); }
+  for (const [x, y, k] of o.hojas) hojitas(b, x, y, k, 4, e); for (const [x, y, c] of o.petalos) { b.rect(x, y, 2, 1, MAQ[c]); } return b;
+}
+</script>
+<script>
+/* ============================================================
    5. SONIDO: todo sintetizado, sin archivos
    ============================================================ */
 /* El iPhone calla los juegos de navegador cuando el teléfono está en silencio, aunque el volumen esté arriba.
@@ -2645,6 +2715,12 @@ Object.assign(Son, {
   motor() { for (let i = 0; i < 9; i++) this.nota(70 + i * 3, i * .09, .1, 'sawtooth', .07, 60 + i * 5); this.golpe(260, .85, .25, .3, .8); this.nota(110, .95, .8, 'sawtooth', .06, 150); },
   /* un boleto que cae en la mesa: seguidos suben de tono, como repartir naipes */
   naipe(n) { this.golpe(1900 + n % 12 * 130, 0, .06, .16, .8); this.golpe(700, .012, .05, .13, .9); },
+  /* el despido de la fase 3: rueditas del horno, la masa contra el piso, el mecate que revienta, la firma y la nariz del lobo */
+  ruedas(d) { const n = Math.floor(d / .085); for (let i = 0; i < n; i++) this.golpe(170 + (i & 1) * 70, i * .085, .07, .1 + .2 * i / n, .8); this.golpe(420, 0, d, .06, .5); },
+  plaf() { this.golpe(300, 0, .16, .5, .6); this.golpe(900, .02, .12, .26, .7); this.nota(180, 0, .16, 'sine', .25, 70); for (let i = 0; i < 4; i++) this.golpe(1500 + i * 300, .1 + i * .05, .04, .08, 1); },
+  chas() { this.golpe(2600, 0, .04, .35, 1.2); this.nota(900, 0, .07, 'triangle', .16, 300); },
+  pluma(d) { const n = Math.floor(d / .1); for (let i = 0; i < n; i++) this.golpe(3800 + (i % 3) * 700, i * .1 + Math.random() * .02, .08, .05 + (i % 2) * .03, 1.6); },
+  moco() { this.nota(174, 0, .13, 'sawtooth', .05, 208); this.nota(208, .13, .36, 'sawtooth', .06, 131); this.golpe(520, 0, .46, .1, .5); this.golpe(1700, .04, .34, .04, .8); },
   caja() { this.nota(1568, 0, .06, 'square', .05); this.nota(2093, .06, .22, 'square', .05); this.golpe(3800, .02, .12, .1, .8); }
 });
 </script>
@@ -3665,7 +3741,7 @@ cuenta(HISTP, 'pollo', 4.4, [{ t: .15, globo: '¡KIKIRIKÍ! ¡Un supervisor no r
 cuenta(HISTP, 'casa', 4.8, narra('Volviste con el uniforme en la mano. Mamá ya tenía puesto el café.'), suspira(1), [[1.2, () => Son.suspiro()]]);
 /* de la segunda vez en adelante, solo lo indispensable */
 const AVANCE_L = () => E.sabe.f2 ? [Object.assign({}, AVANCE[1], { textos: [{ t: .5, hasta: 2.56, globo: 'Jefe, renuncio. Otra vez.', de: 'vos', voz: 1.7 }, { t: 2.6, globo: 'La carta ya la tengo enmarcada.', de: 'lobo', voz: 1.4 }] }), Object.assign({}, AVANCE[AVANCE.length - 1], { textos: narra('El uniforme de supervisor todavía estaba tibio.') })] : AVANCE;
-const DESPIDO = () => E.fase > 1 ? HISTP : E.vuelta > 1 ? [Object.assign({}, HIST2[1], { textos: narra('La torre tampoco aprendió nada.') }), HIST2[3]] : HIST2;
+const DESPIDO = () => E.fase > 2 ? DESPIDO3_L() : E.fase > 1 ? HISTP : E.vuelta > 1 ? [Object.assign({}, HIST2[1], { textos: narra('La torre tampoco aprendió nada.') }), HIST2[3]] : HIST2;
 
 /* ============================================================
    4d. LA PLAYA CON MAMÁ: el cierre de la fase 2
@@ -3794,6 +3870,168 @@ cuenta(AVANCE3, 'cocina', 7, OFICINA, (b, t, m) => {
 
 /* de la segunda vez en adelante: ya se saben el camino */
 const AVANCE3_L = () => E.sabe.f3 ? [Object.assign({}, AVANCE3[3], { textos: [{ t: 2.25, globo: '¡Volvé! ¡Otra vez! ¡De gerente!', de: 'lobo', voz: 2.35 }] }), Object.assign({}, AVANCE3[8], { textos: [{ t: .1, hasta: 1.72, globo: 'Su oficina. Ya la conoce.', de: 'lobo', voz: 1.5 }, { t: 2.75, hasta: 3.95, globo: 'Sigue mojada.', de: 'vos', voz: 1 }, { t: 4, globo: 'Es el aire acondicionado.', de: 'lobo', voz: 1.5 }] })] : AVANCE3;
+</script>
+<script>
+/* ============================================================
+   4f. EL DESPIDO DE LA FASE 3: el lobo despide al gerente
+   Chepe se lleva el horno por la letra chiquita, el lobo ruega al revés
+   y el despido lo tiene que firmar el gerente. O sea, vos.
+   ============================================================ */
+const HIST3 = [];
+const vosDes = m => m.W * .36, hornoEn = m => m.W * (m.an ? .58 : .68), loboDes = m => m.W * (m.an ? .77 : .84), hincaEn = m => vosDes(m) + 61 * m.u, ropaG = () => tiene('traje') ? 'traje' : 'gerente';
+const CAB3 = { vos: m => [vosDes(m), m.suelo - 122 * m.u], lobo: m => [loboDes(m), m.suelo - 137 * m.u], chepe: m => [hornoEn(m), m.suelo - 144 * m.u] };
+
+/* --- el horno de Pizza Wolf, con rueditas --- */
+const ALTO_HORNO = 88;
+const hornoFijo = u => { const k = 'horno' + u.toFixed(3); if (!CINE_SPR[k]) {
+  const w = Math.ceil(84 * u), h = Math.ceil(108 * u), b = new Buf(w, h), cx = w / 2, Y = v => h - 1 - v * u, R = (x, y1, a, al, c) => b.rect(Math.round(cx + x * u), Math.round(Y(y1)), Math.round(a * u), Math.round(al * u), c);
+  /* chimenea, cuerpo y tapa */
+  R(17, 106, 13, 20, P.ink); R(18, 105, 11, 20, P.st1); R(18, 105, 4, 20, P.st2); R(14, 106, 19, 4, P.ink); R(15, 105.4, 17, 2.6, P.st3);
+  R(-39, ALTO_HORNO, 78, 79, P.ink); R(-38, 87, 76, 77, P.st2); R(-38, 87, 7, 77, P.st3); R(31, 87, 7, 77, P.st1); R(-41, 90, 82, 6, P.ink); R(-40, 89.2, 80, 4.4, P.st3); R(-40, 89.2, 80, 1.4, P.white);
+  /* placa roja con el nombre, termómetro y perillas */
+  R(-29, 82, 42, 15, P.ink); R(-28, 81.2, 40, 13.4, P.jat1); R(-28, 81.2, 40, 2, P.jat0); escribe(b, 'WOLF', Math.round(cx - 8 * u), Math.round(Y(79) + (13 * u - 13) / 2), { f: 'd', c: P.white, al: 'c' }); b.disco(cx + 23 * u, Y(74.6), 6.4 * u, P.ink); b.disco(cx + 23 * u, Y(74.6), 5.2 * u, P.white); b.linea(cx + 23 * u, Y(74.6), cx + 26 * u, Y(77.6), P.crim2, 2);
+  /* boca de arco */
+  const arco = (r, c) => { for (let y = Math.floor(Y(62)); y < Y(27); y++) for (let x = Math.floor(cx - r * u); x < cx + r * u; x++) { const dx = (x + .5 - cx) / (r * u), dy = (Y(42) - y) / ((r * .74) * u); if (dy <= 0 || dx * dx + dy * dy <= 1) b.set(x, y, c); } };
+  arco(28.4, P.ink); arco(27.2, P.brn1); arco(23.4, P.ink); arco(22.4, P.jat3); R(-27, 28, 54, 3, P.brn2); R(-31, 25.4, 62, 3.4, P.ink); R(-30, 24.8, 60, 2, P.st3);
+  for (let i = -4; i <= 4; i++) { const a = PI / 2 - i * .32; b.linea(cx + cosn(a) * 23 * u, Y(42) - sen(a) * 17.4 * u, cx + cosn(a) * 27 * u, Y(42) - sen(a) * 20.4 * u, P.red0); }
+  /* gaveta de abajo */
+  R(-30, 21, 60, 9.6, P.st1); R(-29, 20.4, 58, 8.4, P.st3); R(-9, 17.6, 18, 2.4, P.ink); for (const x of [-34, 33]) for (const y of [84, 14]) b.disco(cx + x * u, Y(y), 1.4, P.st1); CINE_SPR[k] = b;
+} return CINE_SPR[k]; };
+function horno(b, X, Y, u, t, o = {}) {
+  const s = hornoFijo(u), dy = o.dy || 0, r = o.rueda || 0;
+  for (const x of [-28, 28]) { const cx = X + x * u, cy = Y - 4.6 * u; b.rect(cx - 3 * u, cy - 7 * u, 6 * u, 5 * u, P.neg2); b.disco(cx, cy, 5.4 * u, P.ink); b.disco(cx, cy, 4.2 * u, P.neg3); b.linea(cx - cosn(r) * 3.4 * u, cy - sen(r) * 3.4 * u, cx + cosn(r) * 3.4 * u, cy + sen(r) * 3.4 * u, P.st3); b.disco(cx, cy, 1.3 * u, P.st2); }
+  b.pega(s, Math.round(X - s.w / 2), Math.round(Y - s.h + 1 + dy));
+  /* la lumbre: lenguas que suben y bajan cada una a su paso */
+  const base = Y + dy - 28 * u; b.elipse(X, base - .6 * u, 20 * u, 3 * u, P.or1); for (const [c, k, a] of [[P.crim2, 1, 5.6], [P.or2, .72, 4], [P.lem, .4, 2.4]]) for (let i = -2; i <= 2; i++) { const h = (19 - Math.abs(i) * 2.6 + sen(t * 9 + i * 2.3) * 3.4) * k * u, x = X + i * 7.4 * u + sen(t * 7 + i) * 1.4 * u; b.poli([[x - a * u, base], [x - a * .5 * u, base - h * .5], [x + sen(t * 11 + i) * 2 * u, base - h], [x + a * .7 * u, base - h * .42], [x + a * u, base]], c); }
+}
+/* --- Chepe de medio cuerpo, asomado detrás del horno. Las manos van sobre la orilla --- */
+HOMBRO.chepe = [20, -60, 17, 16]; const cMano = (l, x, y, c) => enMano('chepe', l, x, y, c), PIEL_CH = [P.pi2, P.pi3, P.pi1];
+/* orilla: dónde cae el filo del horno en las medidas de Chepe, según lo alto que esté */
+const orilla = (l, alza, x = 27) => cMano(l, l * x, -ALTO_HORNO - 1.4 + alza);
+function chepeHorno(b, X, Y, u, t, p, o = {}) {
+  p = fluye('chepe', conBoca('chepe', posa({ mira: 0 }, p))); titChepe(b, X, Y, u, p); const T = Titere(b, X, Y, u, p), BI = T.brazo(-1, p.bi[0], p.bi[1], 20, -60, 17, 16), BD = T.brazo(1, p.bd[0], p.bd[1], 20, -60, 17, 16);
+  for (const B of [BI, BD]) { T.li(B, 4.2, P.pi2, P.pi3); const c = .72; T.li([B[0], [entre(B[0][0], B[1][0], c), entre(B[0][1], B[1][1], c)]], 5.6, P.blu2, P.blu1); }
+  horno(b, X, Y, u, t, o); if (o.delante) o.delante(T, BI, BD); for (const [B, l] of [[BI, -1], [BD, 1]]) if (T.a(...B[2])[1] < Y - (ALTO_HORNO - 6) * u) manoDe(T, B, l, PIEL_CH); return T;
+}
+/* el contrato: puro renglón chiquito y una firma */
+const conContrato = (T, h, l = 1) => { const [x, y] = h, q = (i, j) => [x + (i + 3) * l, y - 13 + j]; T.po([q(-8, -14), q(9, -15), q(10, 11), q(-7, 12)], P.white); T.po([q(-8, -14), q(9, -15), q(9.2, -10), q(-7.8, -9)], P.crim2, T.a, 0); for (let i = 0; i < 6; i++) T.raya(...q(-5, -6.4 + i * 2.5), ...q(6.4 - (i % 3) * 2, -6.8 + i * 2.5), P.st1, 1); T.li([q(-3, 8.6), q(-.6, 6), q(1, 9), q(3, 6.4), q(6, 8)], .9, P.blu2, 0, T.a, 0); };
+
+/* --- lo que queda donde estaba el horno --- */
+function hueco(b, m) {
+  const u = m.u, X = hornoEn(m), Y = m.suelo, /* la puerta queda limpia: el tizne es de la pared y del mesón */ x0 = Math.max(X - 40 * u, m.W / 2 + 31 * u + 7), x1 = X + 40 * u, y0 = Y - 90 * u, cl = conAlfa(P.white, .42), ho = conAlfa(P.ink, .62), hc = conAlfa(P.ink, .26), r = semilla(77), libre = X - 40 * u > m.W / 2 + 31 * u + 7;
+  for (let y = Math.floor(y0); y < Y; y++) for (let x = Math.floor(x0); x < x1; x++) b.set(x, y, cl);
+  /* el tizne dibuja el borde que tapaba */
+  for (let i = 0; i < 300; i++) { const k = r(), lado = libre ? Math.floor(r() * 3) : 1 + Math.floor(r() * 2), d = r() * r() * 9 * u; let x, y; if (lado === 0) { x = x0 - d; y = y0 + (Y - y0) * k; } else if (lado === 1) { x = x1 + d; y = y0 + (Y - y0) * k; } else { x = x0 + (x1 - x0) * k; y = y0 - d * 1.5; } if (y < Y - 1) b.rect(x, y, 2, 2, d < 3 * u ? ho : hc); }
+  for (let y = y0; y < Y; y += 5) { if (libre) b.rect(x0 - 1, y, 1, 3, ho); b.rect(x1, y, 1, 3, ho); } for (let x = x0; x < x1; x += 5) b.rect(x, y0 - 1, 3, 1, ho);
+  /* tomacorriente y el cable suelto */
+  const ex = X + 13 * u, ey = Y - 40 * u; b.rect(ex - 6, ey - 8, 12, 15, P.ink); b.rect(ex - 5, ey - 7, 10, 13, P.cer); b.rect(ex - 3, ey - 3, 2, 4, P.ink); b.rect(ex + 1, ey - 3, 2, 4, P.ink); for (const k of [-24, 24]) b.elipse(X + k * u, Y + 4, 6 * u, 1.8 * u, conAlfa(P.ink, .4));
+}
+/* --- la pizza cruda --- */
+function pizza(b, x, y, u, ap, gi = 0) { const el = (r, c, dy = 0) => b.elipse(x, y + dy, r * u, Math.max(1.4, r * ap * u), c); b.elipse(x, y + 1.6 * u, 21.6 * u + 1, Math.max(2, 21.6 * ap * u) + 1.4, P.ink); el(21.6, P.brn3, 1.4 * u); el(21, P.brn4); el(17.4, P.crim2, -.4); el(16, P.lem, -.8); for (let i = 0; i < 6; i++) { const a = gi + i * 1.05, r = i & 1 ? 9.6 : 6; b.elipse(x + cosn(a) * r * u, y - .8 + sen(a) * r * ap * u, 3 * u, Math.max(1, 3 * ap * u), i % 3 ? P.crim1 : P.grn1); } }
+function pizzaPiso(b, x, y, u, q) { const e = frena(lim(q / .16, 0, 1)); for (let i = 0; i < 9; i++) { const a = i * .72 + .3, k = frena(lim(q / .34, 0, 1)), d = (20 + (i * 7) % 13) * k; b.elipse(x + cosn(a) * d * u, y + sen(a) * d * .32 * u - sen(lim(q / .34, 0, 1) * PI) * (7 + i) * u, 2.4 * u, 1.4 * u, i & 1 ? P.crim2 : P.lem); } pizza(b, x, y, u * (1 + .14 * e), .26, .6); }
+
+/* --- letreros de la oficina --- */
+const letreroG = n => { const k = 'letG' + n; if (!CINE_SPR[k]) { const w = 80, h = 26, b = new Buf(w, h); b.rect(0, 0, w, h, P.ink); b.rect(1, 1, w - 2, h - 2, LOBO.o2); b.rect(1, 1, w - 2, 2, LOBO.o1); b.rect(4, 4, w - 8, h - 8, P.jat1); b.rect(4, 4, w - 8, 2, P.jat0); escribe(b, 'GERENTE', w >> 1, 9, { f: 'd', c: P.white, o: P.jat3, al: 'c' }); for (let i = 0; i < 11; i++) for (const y of [2, h - 4]) b.rect(2 + Math.round(i * 7.4), y, 2, 2, (i + n) % 3 ? LOBO.o4 : P.white); CINE_SPR[k] = b; } return CINE_SPR[k]; };
+const letreroL = () => { const k = 'letL'; if (!CINE_SPR[k]) { const w = 72, h = 20, b = new Buf(w, h); b.rect(0, 0, w, h, P.ink); b.rect(1, 1, w - 2, h - 2, P.paper2); b.rect(1, 1, w - 2, 1, P.paper); b.rect(1, h - 3, w - 2, 2, P.sand); escribe(b, 'LAVADERO', w >> 1, 6, { f: 'm', b: true, c: P.can3, al: 'c' }); for (const x of [3, w - 5]) b.rect(x, 3, 2, 2, P.st1); CINE_SPR[k] = b; } return CINE_SPR[k]; };
+const lugarLet = m => ({ x: m.an ? m.W * .1 + 23 * m.u : Math.max(45, m.W * .17), y: m.suelo - (m.an ? 132 : 128) * m.u, w: 80, h: 26 });
+/* colgado de dos mecates. gr = ángulo cuando ya solo lo detiene el izquierdo */
+function rotuloG(b, m, t, gr = 0) {
+  const c = lugarLet(m), x0 = c.x - c.w / 2 + 10, x1 = c.x + c.w / 2 - 11, n = Math.floor(t * 7) % 3; if (!gr) { b.rect(x0, c.y - 15, 1, 15, P.ink); b.rect(x1, c.y - 15, 1, 15, P.ink); return b.pega(letreroG(n), c.x - 40, c.y); }
+  const g = Math.round(gr / 5) * 5, s = spr('letGi' + n + '_' + g, () => ladea(letreroG(n), g)), a = g * PI / 180, X = 30, Y = 12, cx = x0 + X * cosn(a) - Y * sen(a), cy = c.y + X * sen(a) + Y * cosn(a); b.rect(x0, c.y - 15, 1, 17, P.ink); b.rect(x1, c.y - 15, 1, 6, P.ink); b.pega(s, Math.round(cx - s.w / 2), Math.round(cy - s.h / 2)); return [cx, cy];
+}
+/* debajo del de gerente siempre estuvo el de verdad */
+const rotuloL = (b, m) => { const c = lugarLet(m); b.pega(letreroL(), c.x - 36, c.y + 3); };
+const boletoTirado = (b, m) => boletoPiso(b, vosDes(m) + 13 * m.u, m.suelo + 9 * m.u, m.u, .1);
+/* llanto de caricatura, un chorro para cada lado. alto = altura de los ojos */
+function chorros(b, X, Y, u, t, k, alto) { if (k > .4) for (const l of [-1, 1]) for (let i = 0; i < 9; i++) { const v = (t * 1.5 + i / 9) % 1, x = X + l * (16 + v * 25) * u, y = Y - (alto + sen(v * PI) * 13 - v * v * alto) * u; if (y > Y + 4) continue; b.elipse(x, y, 2.6 * u, 3 * u, P.blu3); b.elipse(x - 1, y - 1, 1.5 * u, 1.7 * u, P.blu4); } }
+const charcos = (b, X, Y, u, k) => { if (k > 0) for (const l of [-1, 1]) b.elipse(X + l * 38 * u, Y + 4 * u, (3 + 13 * k) * u, (1 + 2.4 * k) * u, P.blu4); };
+
+/* 1. la firma pesa más cuando uno es gerente */
+cuenta(HIST3, 'cocina', 4.9, narra('Dos comodines y un plato sucio. Y esta vez firmaste como gerente.'), (b, t, m) => {
+  const u = m.u, te = sen(t * 31) * .35, al = clave(t, [[2.5, -38], [2.95, 5, frena], [3.6, 5], [3.75, -5], [4.05, -5], [4.3, 7, rebota]]), H = hornoEn(m); rotuloG(b, m, t);
+  if (t > 2.45) chepeHorno(b, H, m.suelo, u, t, { salto: al, mira: clave(t, [[2.95, -.2], [3.2, -1], [3.6, -1], [4.3, -.7]]), ceja: 1.6, boca: 'sonrisa', bi: orilla(-1, al), bd: orilla(1, al) }); else horno(b, H, m.suelo, u, t);
+  titVos(b, vosDes(m), m.suelo, u, posa(pies({ baja: 1.4, dx: te * .5 }), { ropa: ropaG(), ojos: t > 2.2 && t < 2.33 ? 'cerrados' : 'susto', ojy: .8, mira: .12, boca: t < 1.9 ? 'o' : 'recta', ceja: -.7, caby: 1.4, sudor: t * .55, bi: vMano(-1, -11, -59 + te), bd: vMano(1, 11, -59 + te), frente: conMillon }));
+}, [[.3, () => Son.desinfla()], [2.6, () => Son.pop(3)], [4.05, () => Son.pop(6)]], { cabeza: CAB3 });
+
+/* 2. la letra chiquita */
+const RUEDA = 3.35, SALE = 1.75;
+cuenta(HIST3, 'cocina', 5.7, [{ t: .5, hasta: 3.1, globo: 'La letra chiquita decía «y el horno».', de: 'chepe', voz: 2.3 }], (b, t, m) => {
+  const u = m.u, H0 = hornoEn(m), k = tramo(t, RUEDA, RUEDA + SALE), va = k > 0 && k < 1, H = H0 + (m.W - H0 + 52 * u) * Math.pow(k, 1.55), al = clave(t, [[.1, 7], [.42, 27, rebota], [3.1, 27], [RUEDA, 22]]) + (va ? Math.abs(sen(t * 11)) * 3 : 0), mu = clave(t, [[.35, 0], [.75, 1, rebota], [2.95, 1], [3.2, 0]]), go = Habla.golpe('chepe'); if (k > .02) hueco(b, m); rotuloG(b, m, t);
+  if (k < 1) chepeHorno(b, H, m.suelo, u, t, { salto: al, mira: va ? .8 : -.8, ceja: 1.2, boca: 'sonrisa', inc: va ? .08 : 0, bi: orilla(-1, al), bd: mezA(orilla(1, al), cMano(1, 36, -74 - go * 5), mu) }, { rueda: (H - H0) / (5 * u), dy: va ? -Math.abs(sen(t * 23)) * 1.4 : 0, delante: mu > .3 ? (T, BI, BD) => { if (T.a(...BD[2])[1] < m.suelo - (ALTO_HORNO + 4) * u) conContrato(T, BD[2]); } : null });
+  /* se le cae el boleto y ya no lo recoge */
+  const X = vosDes(m), q = t - .55, sus = clave(t, [[.4, 0], [.55, 1, frena], [1.2, .15], [RUEDA, .15], [RUEDA + .2, .8, frena], [5, .5]]), pide = clave(t, [[RUEDA, 0], [RUEDA + .3, 1, rebota]]);
+  titVos(b, X, m.suelo, u, posa(pies({ baja: 1.2 + sus * 3, dx: -sus * 4 + pide * 7 }), { ropa: ropaG(), mira: clave(t, [[.3, .12], [.55, .85]]), ojy: t < .4 ? .8 : t < 3 ? -.35 : 0, ojos: 'susto', boca: t < 3.2 ? 'o' : 'dientes', ceja: -.8, inc: -.08 * sus + pide * .1, sudor: t * .7, bi: q < 0 ? vMano(-1, -11, -59) : clave(t, [[.55, vMano(-1, -11, -59)], [.75, [1.2, .9], frena], [2, [.6, .9]], [RUEDA, [.6, .9]], [RUEDA + .35, vMano(-1, -13, -92)]]), bd: q < 0 ? vMano(1, 11, -59) : clave(t, [[.55, vMano(1, 11, -59)], [.75, [1.2, .9], frena], [2, [.6, .9]], [RUEDA, [.6, .9]], [RUEDA + .3, [1.5, .08], rebota]]), frente: q < 0 ? conMillon : (T, BI, BD, br) => { if (t > RUEDA + .2) br(BI, -1); } }));
+  if (q >= 0) { const y = Math.min(m.suelo + 9 * u, m.suelo + (-60 - Math.max(0, sen(Math.min(q, .4) * 7.8)) * 16 + q * 26 + q * q * 20) * u), cae = y < m.suelo + 8 * u; boletoPiso(b, X + (13 * Math.min(1, q * 3.4) + (cae ? sen(q * 5) * 7 * (1 - tramo(q, .9, 1.4)) : 0)) * u, y, u, cae ? sen(q * 6) * .5 : .1); }
+}, [[.15, () => Son.pop(8)], [.6, () => Son.papel()], [RUEDA, () => Son.ruedas(SALE)]], { cabeza: CAB3, tiembla: t => t > RUEDA && t < RUEDA + SALE ? 1 : 0 });
+
+/* 3. no está el horno. Ni para bollos */
+const SUELTA = 1.55, CAE_P = SUELTA + .5;
+cuenta(HIST3, 'cocina', 6, [{ t: 2.55, hasta: 3.6, globo: '¿Y el horno?', de: 'lobo', voz: .95 }, { t: 3.65, globo: 'No está. Ni para bollos.', de: 'vos', voz: 1.7 }], (b, t, m) => {
+  const u = m.u, X = vosDes(m), Z = loboDes(m), w = deLado(t, .05, 1.05, m.W + 46 * u, Z, u, { de: 'lobo', largo: 24, alto: 7 }), q = t - SUELTA, go = Habla.golpe('lobo'), da = clave(t, [[2.35, 0], [2.65, 1, rebota], [3.6, 1], [4.1, .3]]); hueco(b, m); rotuloG(b, m, t); boletoTirado(b, m);
+  /* la trae como mesero y la mete donde siempre, sin ver */
+  const lleva = wMano(-1, -42, -84), mete = wMano(-1, -48, -62); titLobo(b, w.X, m.suelo, u, posa(w.va || t < .1 ? w.pose : quieto_(t, { dx: q > -.2 && q < .5 ? -3 : 0 }), { mira: t < 1.2 ? -.4 : clave(t, [[2.15, 0], [2.4, -.9]]), ojos: t > .1 && t < 2.2 ? 'feliz' : mira_(t, 1), ojy: clave(t, [[2.2, 0], [2.4, .9], [2.9, .5], [3.6, 0]]), boca: t < 2.2 ? 'grande' : t < 3.7 ? 'o' : t < 5 ? 'recta' : 'triste', oreja: clave(t, [[2.2, 0], [2.4, .9], [3.4, .3], [5, .3], [5.4, 1]]), ceja: t < 2.2 ? -.3 : clave(t, [[2.2, -.3], [2.5, -1.2], [3.7, .4], [5, .4], [5.4, -1.2]]), inc: w.va ? -.03 : clave(t, [[1.3, 0], [SUELTA, -.09], [2.1, 0]]), cola: t < 2.2 ? sen(t * 11) : -.4, caby: -go * 2,
+    bi: t < 2.35 ? clave(t, [[1.2, lleva], [SUELTA, mete, frena], [2, mete], [2.35, [.9, .7]]]) : mezA([.5, .5], [1.05, .95], da), bd: t < 2.35 ? CADERA_.lobo(1) : mezA(CADERA_.lobo(1), [1.05, .95], da), frente: q < 0 ? (T, BI) => { const h = BI[2], [x, y] = T.a(h[0] - 3, h[1] - 9); pizza(b, x, y, u, .24 + Math.abs(sen(t * 9)) * .03, 0); } : null }));
+  if (q >= 0) { const xp = Z - (51 + Math.min(q, .5) * 38) * u, yp = m.suelo - (71 - 296 * q * q) * u; if (t < CAE_P) pizza(b, xp, Math.min(yp, m.suelo + 5 * u), u, .24 + Math.abs(sen(q * 7)) * .5, q * 5); else pizzaPiso(b, xp, m.suelo + 5 * u, u, t - CAE_P); }
+  const en = clave(t, [[3.55, 0], [3.85, 1, rebota], [5.1, 1], [5.5, 0]]), ne = nervios(t); titVos(b, X, m.suelo, u, posa(pies({ baja: 1.4 - en * .6, dx: en * -1 }), { ropa: ropaG(), mira: t < 4.35 ? .8 : clave(t, [[4.35, .8], [4.65, 0]]), ojy: t > CAE_P && t < 3 ? .8 : 0, ojos: t < 3.5 ? 'susto' : t > 5.15 && t < 5.3 ? 'cerrados' : 'normal', boca: t < 3.5 ? 'dientes' : 'sonrisa', ceja: t < 3.5 ? -.9 : -.6, sube: en > .5 ? 2 : 0, sudor: t < 3.5 ? t * .8 : 0, caby: -2 * en, bi: mezA(ne.bi, [.95, 1.3], en), bd: mezA(ne.bd, [.95, 1.3], en) }));
+}, [[.05, () => Son.puerta()], [SUELTA, () => Son.salto()], [CAE_P, () => Son.plaf()], [5.3, () => Son.nada()]], { cabeza: CAB3 });
+
+/* 4. el ruego de siempre, pero al revés */
+const SENALA = 4.6;
+cuenta(HIST3, 'cocina', 6.9, [{ t: .8, hasta: 2.75, globo: '¡Andate! ¡Te lo ruego!', de: 'lobo', voz: 1.85 }, { t: 2.8, hasta: 4.5, globo: '¿Y quién firma el despido?', de: 'vos', voz: 1.65 }, { t: SENALA, globo: 'El gerente.', de: 'lobo', voz: .95 }], (b, t, m) => {
+  const u = m.u, X = vosDes(m), x0 = loboDes(m), x1 = hincaEn(m), de = curva(tramo(t, .32, .85)), hi = t > .25, cae = clave(t, [[.2, 0], [.36, 1, frena]]), rx = entre(x0, x1, de), go = Habla.golpe('lobo'), ap = clave(t, [[SENALA - .1, 0], [SENALA + .18, 1, rebota]]), ll = tramo(t, .7, 1); hueco(b, m); rotuloG(b, m, t); boletoTirado(b, m); pizzaPiso(b, x0 - 70 * u, m.suelo + 5 * u, u, 9); charcos(b, rx, m.suelo, u, curva(tramo(t, 1.4, 5)));
+  /* al oír quién firma, mira el dedo y después mira al público */
+  const at = clave(t, [[.3, 0], [.6, 1, frena], [1.6, .5]]), pr = clave(t, [[2.7, 0], [3, 1, rebota], [4.3, 1], [4.6, 0]]); titVos(b, X, m.suelo, u, posa(pies({ baja: 1 + at * 2, dx: -at * 4 }), { ropa: ropaG(), mira: t < SENALA + .1 ? .8 : clave(t, [[SENALA + .1, .8], [5.2, .55], [5.5, 0]]), ojy: t < SENALA ? .7 : clave(t, [[SENALA, .7], [SENALA + .2, 1], [5.2, 1], [5.45, 0]]), ojos: t < 2 ? 'susto' : t > SENALA + .7 ? parpadeo(t, 1.2) ? 'cerrados' : 'cansado' : 'normal', boca: t < 2.7 ? 'o' : 'recta', ceja: t < 2.7 ? -.7 : t < 4.6 ? .5 : .1, inc: -.07 * at, cabx: clave(t, [[2.8, 0], [3.1, 2.2], [4.3, 2.2], [4.6, 0]]),
+    bi: clave(t, [[.3, REPOSO], [.6, [1, .8], frena], [1.7, [.4, .5]], [2.6, CADERA_.vos(-1)], [4.5, CADERA_.vos(-1)], [5.2, REPOSO]]), bd: mezA(clave(t, [[.3, REPOSO], [.6, [.8, .9], frena], [1.7, REPOSO]]), [.62, 1.55], pr) }));
+  const rg = ruega(t); titLobo(b, rx, m.suelo, u, posa(hi ? hincado({ alza: 19 * (1 - cae) + Math.abs(sen(tramo(t, .32, .85) * PI * 3)) * 2 }) : quieto_(t), { mira: -.9, ojos: ll > .5 && t < SENALA - .3 ? 'cerrados' : 'normal', ojy: -.6, ceja: -1.2, oreja: 1, boca: t < .8 ? 'recta' : 'triste', cola: sen(t * 6) * .4, inc: -.03 - go * .04, caby: -go * 2.4 + (ll > .5 && ap < .1 ? sen(t * 19) * .8 : 0) },
+    { bi: mezA(rg.bi, wMano(-1, -49, -73), ap), bd: mezA(rg.bd, wMano(1, 6, -58), ap), frente: (T, BI, BD, br) => { if (ap < .5) br(BI); br(BD); } })); chorros(b, rx, m.suelo, u, t, ll * (1 - tramo(t, SENALA - .1, SENALA + .1)), 82);
+}, [[.34, () => Son.golpe(160, 0, .12, .4, .7)], [.5, () => Son.golpe(700, 0, .3, .16)], [SENALA + .1, () => Son.golpe(1300, 0, .05, .2)]], { cabeza: Object.assign({}, CAB3, { lobo: m => [hincaEn(m), m.suelo - 118 * m.u] }) });
+
+/* 5. el gerente firma. Se cae el letrero */
+const FIRMA_ = [.4, 1.95], TRUENA = 2.35, SUELTO = 3.25, GOLPE = 3.58;
+const conDespido = (T, k) => { /* k = cuánto lleva de la firma */
+  T.po([[-16, -68], [15, -69], [16, -39], [-15, -38]], P.white); T.po([[-14.6, -66.6], [13.8, -67.4], [14, -60.8], [-14.4, -60]], P.crim2, T.a, 0); if (T.u > 1.1) { const [x, y] = T.a(-2.6, -66); escribe(T.b, 'DESPIDO', x, y, { f: 's', c: P.white, al: 'c' }); } for (let i = 0; i < 4; i++) T.raya(-12, -57.4 + i * 3, 11 - (i % 2) * 6, -57.8 + i * 3, P.st1, 1); T.raya(-12, -43, 12, -43.4, P.can2, 1); const p = i => [-9 + 19 * i, -45.6 + sen(i * 36) * 3 * (1 - i * .4) - (i > .9 ? (i - .9) * 22 : 0)]; let a = p(0); for (let i = .02; i <= k; i += .02) { const c = p(i); T.raya(...a, ...c, P.blu2, 1.3); a = c; } return p(k);
+};
+cuenta(HIST3, 'cocina', 5.9, narra('Firmaste tu propio despido. Con muy buena letra.'), (b, t, m) => {
+  const u = m.u, X = vosDes(m), k = tramo(t, ...FIRMA_), q = t - TRUENA, f = t - SUELTO, c = lugarLet(m), so = clave(t, [[GOLPE, 0], [GOLPE + .1, 1, frena], [GOLPE + .5, 0]]); hueco(b, m); boletoTirado(b, m); pizzaPiso(b, loboDes(m) - 70 * u, m.suelo + 5 * u, u, 9);
+  if (q > 0) rotuloL(b, m);
+  if (f < 0) rotuloG(b, m, t, q > 0 ? 68 * (1 - Math.exp(-3.4 * q) * cosn(q * 10.5)) : 0);
+  /* cae, rebota una vez y queda acostado */
+  else { const a0 = 68 * PI / 180, x0 = c.x - 30 + 30 * cosn(a0) - 12 * sen(a0), y0 = c.y + 30 * sen(a0) + 12 * cosn(a0), piso = m.suelo - 6, d = GOLPE - SUELTO, y = f < d ? entre(y0, piso, (f / d) * (f / d)) : piso - 34 * Math.max(0, (f - d) * (.34 - f + d)) * 8, g = f < d ? 70 : Math.round(entre(70, 5, curva(tramo(f, d, d + .3))) / 5) * 5, n = Math.floor(t * 7) % 3, s = spr('letGi' + n + '_' + g, () => ladea(letreroG(n), g)); b.pega(s, Math.round(x0 + 25 * tramo(f, d, d + .34) - s.w / 2), Math.round(y - s.h / 2)); if (f > d && f < d + .4) for (let i = 0; i < 7; i++) { const z = (f - d) / .4, l = (i - 3) / 3; b.disco(x0 + l * (20 + z * 26), m.suelo + 2 - z * 7 * (1 + (i & 1)), 4 * (1 - z), conAlfa(P.white, .8)); } }
+  titLobo(b, loboDes(m), m.suelo, u, posa(so > .02 ? pies({ de: 'lobo', baja: so * 5 }) : quieto_(t), { mira: -.8, ojos: t > 1.2 && t < TRUENA ? 'cerrados' : t < TRUENA ? 'normal' : 'normal', ojy: t > TRUENA && t < GOLPE ? -.6 : 0, boca: so > .2 ? 'o' : 'triste', ceja: -1.2, oreja: so > .1 ? 0 : 1, cola: -.5, caby: 1.5 + sen(t * 14) * .5, inc: -.02, bi: wMano(-1, -4, -58 + sen(t * 2) * .8), bd: wMano(1, 4, -58 + sen(t * 2) * .8), frente: (T, BI, BD, br) => { br(BI); br(BD); } })); for (const l of [-1, 1]) { const v = (t * 1.1 + (l > 0 ? .5 : 0)) % 1; if (v < .8) b.elipse(loboDes(m) + (l * 12 - 3) * u, m.suelo - (94 - v * 52) * u, 2.2 * u, 3 * u, P.blu4); }
+  /* la mano sigue el trazo; al final, un rasgo largo de licenciado */
+  const fi = [-9 + 19 * k, -45.6 + sen(k * 36) * 3 * (1 - k * .4) - (k > .9 ? (k - .9) * 22 : 0)], firma_ = t < FIRMA_[1] + .02, mD = firma_ ? vMano(1, fi[0] + 5, fi[1] - 3) : clave(t, [[FIRMA_[1], vMano(1, 15, -50)], [FIRMA_[1] + .22, vMano(1, 28, -70), frena], [2.9, vMano(1, 27, -68)], [GOLPE, vMano(1, 25, -58)], [4.4, [.3, .3]]]);
+  titVos(b, X, m.suelo, u, posa(so > .02 ? pies({ baja: 1 + so * 5, dx: so * 3 }) : pies({ baja: 1 }), { ropa: ropaG(), mira: t < 2.5 ? .05 : clave(t, [[2.5, .05], [2.8, -.9], [4.7, -.9], [5, 0]]), ojy: t < 2.1 ? .9 : clave(t, [[2.1, .9], [2.8, -.7], [3.3, -.7], [GOLPE, .8], [4.1, -.6], [4.7, -.6], [5, 0]]), ojos: so > .2 ? 'dolor' : t < 2.1 ? 'normal' : t < 4 ? 'susto' : parpadeo(t, .9) ? 'cerrados' : 'cansado', boca: t < 2.1 ? 'chueca' : t < 4 ? 'o' : 'recta', ceja: t < 2.1 ? .2 : -.6, caby: t < 2.1 ? 1.6 : 0, inc: so * .05, bi: vMano(-1, -16, -46), bd: mD,
+    frente: (T, BI, BD, br) => { const p = conDespido(T, k); manoDe(T, BI, -1); br(BD, 1); const h = BD[2]; if (firma_) T.li([p, [h[0] + 3.6, h[1] - 7]], 1.3, P.blu1, 0); else T.li([[h[0] - 4, h[1] + 3], [h[0] + 5, h[1] - 9]], 1.3, P.blu1, 0); manoDe(T, BD, 1); if (t > FIRMA_[1] && t < FIRMA_[1] + .4) { const z = (t - FIRMA_[1]) / .4, [x, y] = T.a(12, -49), r = (2 + z * 7) * u; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) b.linea(x + i * r * .4, y + j * r * .4, x + i * r, y + j * r, P.lem, 1); } } }));
+}, [[FIRMA_[0], () => Son.pluma(1.5)], [FIRMA_[1], () => Son.abreNuevo()], [TRUENA, () => Son.chas()], [SUELTO, () => Son.chas()], [GOLPE, () => { Son.portazo(); }], [GOLPE + .34, () => Son.golpe(500, 0, .06, .2)], [4.6, () => Son.nada()]], { cabeza: CAB3, tiembla: t => t > GOLPE && t < GOLPE + .25 ? 3 : 0 });
+
+/* 6. la alfombra roja vuelve a ser mantel */
+/* caja con lo suyo: el letrero, el diploma, el paste y una matita */
+const conCaja = (T, BI, BD) => {
+  const x = (BI[2][0] + BD[2][0]) / 2, y = (BI[2][1] + BD[2][1]) / 2 - 2; T.li([[x + 9, y - 9], [x + 15, y - 27]], 2.8, P.paper, P.paper2); T.raya(x + 10.4, y - 20.4, x + 14.4, y - 22, P.crim2, 2); T.po([[x - 16, y - 20], [x + 5, y - 18.4], [x + 5, y - 8], [x - 15, y - 8]], P.jat1); T.raya(x - 15, y - 19, x + 4, y - 17.4, LOBO.o2, 1.4); if (T.u > .95) { const [q, v] = T.a(x - 5.4, y - 16); escribe(T.b, 'GEREN', q, v, { f: 's', c: P.white, al: 'c' }); }
+  T.po([[x - 17, y - 10], [x + 17, y - 10], [x + 15.4, y + 11], [x - 15.4, y + 11]], P.brn3); T.po([[x - 17, y - 10], [x + 17, y - 10], [x + 16.6, y - 6.4], [x - 16.6, y - 6.4]], P.brn4, T.a, 0); T.po([[x - 17, y - 10], [x - 23, y - 5], [x - 21, y - 2], [x - 16, y - 6]], P.brn4); T.po([[x + 17, y - 10], [x + 23, y - 5], [x + 21, y - 2], [x + 16, y - 6]], P.brn4); T.raya(x - 5, y + 2, x + 5, y + 2, P.brn1, 2); manoDe(T, BI, -1); manoDe(T, BD, 1);
+};
+/* el mantel a cuadros en la cara. q = qué tan fuerte se suena */
+const conPanuelo = (T, BI, BD, q, t) => { const a = BI[2], d = BD[2], n = 9, pts = [], ab = 27; for (let i = 0; i <= n; i++) { const k = i / n; pts.push([entre(a[0] - 4, d[0] + 4, k), entre(a[1], d[1], k) - 6 + sen(k * PI) * 2]); } for (let i = n; i >= 0; i--) { const k = i / n; pts.push([entre(a[0] - 6, d[0] + 6, k) + sen(t * 24 + i) * q * 3, entre(a[1], d[1], k) + ab - q * 7 + sen(t * 30 + i * 1.7) * q * 4 + (i & 1) * 2]); } const [ox, oy] = T.a(0, -90), e = 5 * T.u; T.po(pts, (x, y) => { const k = (Math.floor((x - ox) / e + 40) & 1) + (Math.floor((y - oy) / e + 40) & 1); return k === 2 ? P.jat1 : k ? P.pch1 : P.white; }); };
+const SONADA = [1.5, 2.35];
+cuenta(HIST3, 'jat', 5.4, narra('Saliste por la puerta de adelante. La alfombra roja ya era pañuelo.'), (b, t, m) => {
+  const u = m.u, w = marcha(t, .3, 4.6, m.W * .47, m.an ? m.W * .1 : -48 * u, u, { largo: 20, alto: 3.4, brazos: 0, baja: 1.6 }), q = SONADA.reduce((a, z) => a + (t > z ? Math.exp(-Math.pow((t - z - .22) / .17, 2)) : 0), 0), ad = clave(t, [[3.2, 0], [3.6, 1, rebota]]), v = t > 3.5 ? sen(t * 9) : 0;
+  /* llora en el mantel y después lo sacude para decir adiós */
+  const cara = l => wMano(l, l * 9 + (l < 0 ? -2 : -2), -88 - q * 2); titLobo(b, lugarLobo(m), m.suelo, u, posa(quieto_(t, { baja: q * 3 }), { mira: -.75, ojos: ad < .5 || Math.floor(t * 2) & 1 ? 'cerrados' : 'normal', oreja: 1 - q * 1.4, ceja: -1.2, boca: 'triste', cola: -.6 + sen(t * 3) * .2, caby: 1 + q * 3 + sen(t * 15) * .5, inc: q * .06, bi: mezA(cara(-1), [.35, .3], ad), bd: mezA(cara(1), [2.25 + v * .12, .35 + v * .3], ad), frente: (T, BI, BD, br) => {
+    if (ad < .45) { conPanuelo(T, BI, BD, q, t); br(BI); br(BD); } else { const h = BD[2], c = [[h[0] - 3, h[1] - 4], [h[0] + 6, h[1] - 6], [h[0] + 17 + v * 3, h[1] + 6 + v * 5], [h[0] + 12 + v * 5, h[1] + 24 + v * 3], [h[0] + 1 + v * 3, h[1] + 22]], [ox, oy] = T.a(h[0], h[1]), e = 5 * u; T.po(c, (x, y) => { const k = (Math.floor((x - ox) / e + 40) & 1) + (Math.floor((y - oy) / e + 40) & 1); return k === 2 ? P.jat1 : k ? P.pch1 : P.white; }); br(BD); } } }));
+  chorros(b, lugarLobo(m) - 3 * u, m.suelo, u, t, ad > .5 ? 1 : 0, 100); charcos(b, lugarLobo(m), m.suelo, u, curva(tramo(t, 3.4, 5.2)) * .7);
+  titVos(b, w.X, m.suelo, u, posa(w.pose, { ropa: ropaG(), ojos: mira_(t), ojy: .3, boca: 'recta', mira: .6, ceja: -.4, inc: .03, caby: 1.4, bi: vMano(-1, 12, -45), bd: vMano(1, 27, -45), bAtras: 'd', frente: (T, BI, BD) => conCaja(T, [0, 0, [BI[2][0] + 2, BI[2][1]]], [0, 0, [BD[2][0] + 1, BD[2][1]]]) }));
+  /* el zopilote lo acompaña */
+  titZopilote(b, w.X + (26 + sen(t * 1.3) * 8) * u, m.suelo - (m.an ? 158 : 176) * u + sen(t * 2.6) * 6 * u, u * .9, t * 13);
+}, [[.1, () => Son.campana()], [SONADA[0], () => Son.moco()], [SONADA[1], () => Son.moco()], [3.4, () => Son.aullido()], [4.4, () => Son.graznido()]]);
+
+/* 7. y en la casa, la pregunta de siempre */
+cuenta(HIST3, 'casa', 6, [{ t: .3, hasta: 2.45, globo: '¿Y ahora quién te despidió, mijo?', de: 'mama', voz: 2.05 }, { t: 2.5, globo: 'El gerente, mamá.', de: 'vos', voz: 1.25 }], (b, t, m) => {
+  const ap = clave(t, [[4.1, 0], [4.45, 1]]), no = t > 4.3 ? sen((t - 4.3) * 5) * 2.2 * Math.exp(-(t - 4.3) * .9) : 0; titMama(b, lugarMama(m), m.suelo, m.u, mamaEsp(0, { taconeo: 0, cruza: 0, mira: t < 4 ? -.85 : clave(t, [[4, -.85], [4.4, -.2]]), ojos: ap > .5 ? 'cerrados' : mira_(t, .5), ceja: t < 2.4 ? clave(t, [[.2, -.2], [.6, .5]]) : -.6, boca: ap > .5 ? 'sonrisa' : 'recta', cabx: no + clave(t, [[.2, 0], [.6, -2.2], [2.2, -2.2], [2.6, 0]]), bi: clave(t, [[.2, CADERA_.mama(-1)], [.6, [1, .8], rebota], [2.1, [1, .8]], [2.6, CADERA_.mama(-1)], [4.1, CADERA_.mama(-1)], [4.55, mMano(-1, -9, -73)]]), bd: CADERA_.mama(1), frente: t > 4.3 ? (T, BI, BD, br) => br(BI, -1) : null }));
+  titVos(b, lugarVos(m), m.suelo, m.u, posa(respira(t), { ropa: ropaG(), mira: t < 3.9 ? .6 : clave(t, [[3.9, .6], [4.2, 0]]), ojos: parpadeo(t, .4) ? 'cerrados' : t < 2.5 ? 'triste' : 'cansado', ojy: t < 2.4 ? .3 : 0, boca: t < 2.5 ? 'recta' : 'chueca', ceja: t < 2.4 ? -.6 : -.1, bi: vMano(-1, -14, -44), bd: vMano(1, 14, -44), frente: conCaja }));
+}, [[.1, () => Son.puerta()], [4.5, () => Son.suspiro()]]);
+
+/* de la segunda vez en adelante, solo lo indispensable */
+const DESPIDO3_L = () => E.sabe.d3 ? [Object.assign({}, HIST3[3], { textos: [{ t: .8, hasta: 2.75, globo: '¡Andate otra vez! ¡Te lo ruego!', de: 'lobo', voz: 1.85 }, { t: 2.8, hasta: 4.5, globo: '¿Firma el de siempre?', de: 'vos', voz: 1.5 }, { t: SENALA, globo: 'El de siempre.', de: 'lobo', voz: 1 }] }), Object.assign({}, HIST3[4], { textos: narra('Ya ni te temblaba la firma.') })] : HIST3;
 </script>
 <script>
 /* ============================================================
@@ -4149,12 +4387,12 @@ const partidaNueva = () => ({ v: 6, lis: 0, sue: {}, ab: 1, alc: 0, gra: 0, paso
   ayu: { p: 0, v: 0, c: 0, f: 0, z: 0, zv: 0, m: 0 }, per: { c: [], k: 0, n: 0, s: 0, z: '' },
   /* lo que se le debe a Chepe y las cláusulas de letra chiquita */
   deu: { d: 0, t: 0, n: 0, k: [] },
-  /* fases: la de ahora y la más alta que se ha visto. b2 y p2 = boletos y platos que ya había al empezar esta fase; mill = Boleto del Millón a medio raspar; cin = falta ver la cinemática; ci = en qué escena va; cx = cuántas veces se ha cerrado a la mitad */
+  /* fases: la de ahora y la más alta que se ha visto. b2 y p2 = boletos y platos que ya había al empezar esta fase; mill = Boleto del Millón a medio raspar; cin = falta ver la cinemática (1 el ascenso, 2 el despido, 3 está canjeando en el árbol); ci = en qué escena va; cx = cuántas veces se ha cerrado a la mitad */
   fase: 1, fmax: 1, b2: 0, p2: 0, mill: null, cin: 0, ci: 0, cx: 0, sg: 0, ped: { n: 0, r: 0, g: 0, s: 0, m: 0, c: 0, h: 0 }, g2: 0,
   /* fase 3: empleados con su nivel, quejas resueltas (n), seguidas sin fallar (r, y la mejor: m) y cuentas de los minijuegos */
   /* la mesa: nivel del campo, nivel del fajo y de a cuántos se está comprando */
   mes: { e: 0, f: 0, s: 0 },
-  emp: [0, 0, 0, 0], que: { n: 0, r: 0, m: 0, v: [] }, j3: { pin: 0, v21: 0 }, g3: 0, nov: 0 });
+  emp: [0, 0, 0, 0], que: { n: 0, r: 0, m: 0, v: [] }, j3: { pin: 0, v21: 0 }, g3: 0, nov: 0, arb: 1 });
 /* empezar de cero sin perder los ajustes de sonido */
 const deCero = e => Object.assign(partidaNueva(), { son: e.son !== false, mus: e.mus !== false, voces: e.voces !== false });
 /* paso: 0 historia · 1 lavando · 2 boleto regalado · 3 juego libre */
@@ -4200,10 +4438,12 @@ function cargar(s) {
   if (!s || ![2, 3, 4, 5, 6].includes(s.v)) return null; const e = Object.assign(partidaNueva(), s, { v: 6 }); if (s.v < 4) pasaA4(e); if (s.v < 5) pasaA5(e); if (s.v < 6) pasaA6(e);
   const N = (v, a, b) => lim(Math.round(+v) || 0, a, b), D = v => Math.max(0, Number.isFinite(+v) ? +v : 0), vt = obj(e.vent), lg = obj(e.log), pe = obj(e.per), cuentas = (o, b) => { const r = {}; for (const t of BOLETOS) if (+obj(o)[t.id] > 0) r[t.id] = lim(+o[t.id], 0, b); return r; };
   for (const k of ['din', 'gasto', 'gano', 'mejor', 'alc']) e[k] = D(e[k]); e.fase = N(e.fase, 1, FASES) || 1; e.fmax = lim(N(e.fmax, 1, 5) || 1, e.fase, 5); e.cora = Math.min(N(e.cora, 1, CORAS.length) || 1, e.fase * 4); e.rec = N(e.rec, 0, HASTA_REC[e.fase]); e.abo = N(e.abo, 0, 9); e.vicio = lim(D(e.vicio), 0, 100);
-  e.mazo = Array.isArray(e.mazo) ? e.mazo.filter(id => boletoPor(id)).slice(0, 40) : []; e.vuelta = N(e.vuelta, 1, 9999) || 1; e.des = N(e.des, 0, 9999); e.pre = N(e.pre, 0, 99999); e.cm = N(e.cm, 0, 1e6); e.gr = s.gr === undefined ? +(e.mejor >= 25000) : e.gr ? 1 : 0; e.va = N(e.va, 0, 2); e.b2 = N(e.b2, 0, 1e6); e.p2 = N(e.p2, 0, 1e6); e.g2 = e.g2 ? 1 : 0; e.g3 = e.g3 ? 1 : 0; e.nov = N(e.nov, 0, 3);
+  e.mazo = Array.isArray(e.mazo) ? e.mazo.filter(id => boletoPor(id)).slice(0, 40) : []; e.vuelta = N(e.vuelta, 1, 9999) || 1; e.des = N(e.des, 0, 9999); e.pre = N(e.pre, 0, 99999); e.cm = N(e.cm, 0, 1e6); e.gr = s.gr === undefined ? +(e.mejor >= 25000) : e.gr ? 1 : 0; e.va = N(e.va, 0, 2); e.b2 = N(e.b2, 0, 1e6); e.p2 = N(e.p2, 0, 1e6); e.g2 = e.g2 ? 1 : 0; e.g3 = e.g3 ? 1 : 0; e.nov = N(e.nov, 0, 4);
   /* antes los boletos se apilaban y caían solos; ahora se dejan en la mesa y se tocan */
   if (s.mes && typeof s.mes === 'object') e.mes = { e: N(s.mes.e, 0, CAMPO.c.length - 1), f: N(s.mes.f, 0, FAJO.c.length - 1), s: N(s.mes.s, 0, 2) }; else { e.mes = mesaDe(e.fase); if (e.paso > 2 && !e.nov) e.nov = 3; }
-  e.cin = N(e.cin, 0, 2); if (e.cin === 1 && e.fase < 2) e.cin = 0; e.ci = N(e.ci, 0, 40); e.cx = N(e.cx, 0, 9); e.sg = N(e.sg, 0, 1e12); e.lis = N(e.lis, 0, 9); e.ab = N(e.ab, 1, 5) || 1; e.tir = s.tir === undefined ? N(obj(s.sabe).tb, 0, 1e6) : N(e.tir, 0, 1e6); e.sabe = obj(e.sabe);
+  /* antes las ventajas se compraban cuando fuera; ahora se canjean en el árbol, después de cada despido */
+  if (!s.arb && e.paso > 2 && !e.nov && (e.vuelta > 1 || e.fase > 1 || e.pre > 0 || e.rec >= HOGAR)) e.nov = 4; e.arb = 1;
+  e.cin = N(e.cin, 0, 3); if (e.cin === 1 && e.fase < 2) e.cin = 0; e.ci = N(e.ci, 0, 40); e.cx = N(e.cx, 0, 9); e.sg = N(e.sg, 0, 1e12); e.lis = N(e.lis, 0, 9); e.ab = N(e.ab, 1, 5) || 1; e.tir = s.tir === undefined ? N(obj(s.sabe).tb, 0, 1e6) : N(e.tir, 0, 1e6); e.sabe = obj(e.sabe);
   { const q = obj(s.ped); e.ped = { n: N(q.n, 0, 1e6), r: N(q.r, 0, 1e6), g: N(q.g, 0, 2), s: N(q.s, 0, 1e6), m: N(q.m, 0, 1e6), c: N(q.c, 0, 1), h: N(q.h, 0, 1) }; const z = obj(s.mill).e; e.mill = Array.isArray(z) ? { e: z.filter(n => n >= 0 && n < 9).map(Math.floor).slice(0, 2) } : null; const w = obj(s.que), j = obj(s.j3); e.que = { n: N(w.n, 0, 1e6), r: N(w.r, 0, 1e6), m: N(w.m, 0, 1e6), v: (Array.isArray(w.v) ? w.v : []).filter(i => QUEJAS[i]).slice(0, 60) }; e.j3 = { pin: N(j.pin, 0, 1e6), v21: N(j.v21, 0, 1e6) }; }
   if (!ESTANTE[e.fase].includes(BOLETOS.findIndex(t => t.id === e.ult))) e.ult = BOLETOS[ESTANTE[e.fase][0]].id; e.vent = {}; for (const v of VENTAJAS) e.vent[v.id] = N(vt[v.id], 0, v.costo.length); e.log = {}; for (const l of LOGROS) if (lg[l.id]) e.log[l.id] = N(lg[l.id], 1, 2);
   { const a = obj(e.ayu); e.ayu = { p: N(a.p, 0, 1), v: N(a.v, 0, PERRO.v.length), c: N(a.c, 0, PERRO.c.length), f: N(a.f, 0, BOLETOS.length - 1), z: N(a.z, 0, 1), zv: N(a.zv, 0, ZOPI.v.length), m: N(a.m, 0, 1) }; const d = obj(e.deu); e.deu = { d: D(d.d), t: Math.max(D(d.t), D(d.d)), n: N(d.n, 0, 9), k: (Array.isArray(d.k) ? d.k : []).filter(k => CLAUSULAS[k]).slice(0, 4) }; if (!e.deu.d) e.deu = { d: 0, t: 0, n: 0, k: [] }; e.emp = [0, 1, 2, 3].map(i => N(obj(e.emp)[i], 0, 5)); }
@@ -4496,7 +4736,7 @@ function subeMejora() {
 /* qué conviene señalar: una sola flecha a la vez, para no marear */
 function guia() {
   if (modo !== 'mesa' || Msj || E.paso < 3 || vacio(B) && (E.sabe.tb || 0) < 5) return ''; const r = debeRec(); if (r && !E.sabe.re && E.din >= abonoDe(r)) return 'rec';
-  if (E.fase === 2 && !E.sabe.pd && Ped.cola.length || E.fase === 3 && !E.sabe.qj && Que.cola.length) return 'ped'; if (E.bol < 2 && !B && !B0 && !E.mazo.length && E.din >= precioDe(BOLETOS[0])) return 'compra'; if (!E.sabe.h0 && costoCora() && E.din >= costoCora()) return 'h0'; if (E.sabe.h0 && !E.sabe.h1 && costoEle() && E.din >= costoEle()) return 'h1'; if (!E.sabe.h3 && mesaLista()) return 'h3'; if (!E.sabe.h2 && ayudaLista()) return 'h2'; if (metaLista() && !E.sabe['as' + E.fase]) return 'meta'; return porRecoger() && !E.sabe.pa || faseLista() && !E.sabe.ti ? 'dip' : '';
+  if (E.fase === 2 && !E.sabe.pd && Ped.cola.length || E.fase === 3 && !E.sabe.qj && Que.cola.length) return 'ped'; if (E.bol < 2 && !B && !B0 && !E.mazo.length && E.din >= precioDe(BOLETOS[0])) return 'compra'; if (!E.sabe.h0 && costoCora() && E.din >= costoCora()) return 'h0'; if (E.sabe.h0 && !E.sabe.h1 && costoEle() && E.din >= costoEle()) return 'h1'; if (!E.sabe.h3 && mesaLista()) return 'h3'; if (!E.sabe.h2 && ayudaLista()) return 'h2'; if (metaLista() && !E.sabe['as' + E.fase]) return 'meta'; return porRecoger() && !E.sabe.pa ? 'dip' : '';
 }
 /* recibos de mamá: se abona de a poco; al completar uno, mamá habla y queda la ventaja */
 let recK = 0, luzK = 1, logro = 0, logroT = ['', ''];
@@ -4555,9 +4795,9 @@ function revisaHistoria() {
   else if (E.paso === 3 && !E.mama && !B && !B0 && !tomado && Voz.k > 3.2) { E.mama = true; Son.interruptor(); guarda(); charlar(E.vuelta > 1 ? CHARLA_LUZ2 : CHARLA_LUZ, () => voz('Tocá el recibo de la luz para ir abonando.', 2)); }
   else if (E.din >= metaDe() && !(E.lis >= E.fase) && T >= Voz.hasta && logro <= 0) { E.lis = E.fase; guarda(); celebra('¡LLEGASTE', 'A LA META!'); voz([, 'Con ' + pesos(metaDe(), 1) + ' ya podés buscar un trabajo mejor. Tocá la tira de supervisor.', 'Con ' + pesos(metaDe(), 1) + ' ya hablan de gerente. Tocá la tira del ascenso.', 'Con ' + pesos(metaDe(), 1) + ' ya hablan de vos en las noticias. Tocá la tira del ascenso.'][E.fase], 2); }
   else if (faseLista() && !E.sabe.mi && T >= Voz.hasta && Voz.k > 5 && logro <= 0) { E.sabe.mi = 1; Son.abreNuevo(); voz('Chepe sacó un boleto dorado de una caja fuerte. Pide una firma, y todo lo que tengás.', 2); }
-  else if (faseLista() && !E.sabe.ot && T >= Voz.hasta && Voz.k > 4 && logro <= 0) { E.sabe.ot = 1; voz((hayDiploma() ? 'Tocá tu diploma' : 'Abrí tu cuaderno') + ': ya podés comprar ventajas para siempre.', 2); }
+  else if (faseLista() && !E.sabe.ot && T >= Voz.hasta && Voz.k > 4 && logro <= 0) { E.sabe.ot = 1; voz('Si ese boleto falla, canjeás tus prestigios por ventajas para siempre. Tus títulos son prestigios.', 2); }
   else if (sinGuardar && sinGuardar !== 'dicho' && E.paso === 3 && E.bol >= 2 && T >= Voz.hasta && Voz.k > 4) { sinGuardar = 'dicho'; voz('Ojo: aquí no se puede guardar. Si cerrás esta página, se pierde la partida. Mejor abrila en otro navegador.', 2); }
-  else if (E.nov && E.paso === 3 && T >= Voz.hasta && Voz.k > 2 && !Msj) { const n = E.nov; E.nov = 0; guarda(); voz(n > 2 ? 'Novedad: los boletos caen cerrados en la mesa. Tocá uno para abrirlo. En la caja le podés hacer más campo.' : n > 1 ? 'El juego creció: precios nuevos y muchas ventajas más. Te devolvimos tus prestigios para que escojás otra vez.' : 'El juego creció: precios nuevos, más niveles y ayudantes. Tu partida sigue donde iba.', 2); }
+  else if (E.nov && E.paso === 3 && T >= Voz.hasta && Voz.k > 2 && !Msj) { const n = E.nov; E.nov = 0; guarda(); voz(n > 3 ? 'Novedad: las ventajas ahora salen de un árbol y se canjean cuando el Boleto del Millón te deja sin nada.' : n > 2 ? 'Novedad: los boletos caen cerrados en la mesa. Tocá uno para abrirlo. En la caja le podés hacer más campo.' : n > 1 ? 'El juego creció: precios nuevos y muchas ventajas más. Te devolvimos tus prestigios para que escojás otra vez.' : 'El juego creció: precios nuevos, más niveles y ayudantes. Tu partida sigue donde iba.', 2); }
   else if (E.paso === 3 && !B && !E.sabe.h0 && !E.sabe.pc && E.bol >= 2 && E.din >= costoCora() && Voz.k > 3) { E.sabe.pc = 1; voz('Esta cora está gastada. Tocala en la caja para subirla de nivel.', 2); }
   else if (E.paso === 3 && E.pide && !reca && Voz.k > 1.1 && !raspando && !(B && B.est !== 'listo')) recaida();
 }
@@ -4836,7 +5076,7 @@ Object.assign(EXPLICA_J, { dad: 'Raspá el cubilete para tirar. Si los dos dados
    9c. DOS CAMINOS AL LLEGAR LEJOS
    Avanzar: con la meta de la fase se busca un trabajo mejor y la base se queda con vos.
    El Boleto del Millón: Chepe pide una firma y todo lo que hay. Promete el millón si salen
-   tres comodines; el tercero nunca sale, te despiden y se empieza otra vez con títulos y ventajas.
+   tres comodines; el tercero nunca sale, te despiden, se canjean los prestigios en el árbol y se empieza otra vez.
    ============================================================ */
 const META = 5000000, METAS = [0, META, 500000000, 50000000000], metaDe = () => METAS[E.fase], metaLista = () => E.paso >= 3 && E.din >= metaDe(), PUESTO = ['', 'supervisor', 'gerente', 'presidente'], FASES = 3;
 let ofeK = 0, Mil = null;
@@ -4893,10 +5133,10 @@ function avanzaFase() {
   sobro = Math.max(0, E.din - metaDe()); E.din = Math.min(E.din, metaDe()); E.fase++; E.fmax = Math.max(E.fmax, E.fase); E.cin = 1; E.ci = E.cx = 0; E.b2 = E.bol; E.p2 = E.platos; E.ab = 1; E.ult = primero().id; E.restos = []; E.basu = 0; E.vicio = Math.min(E.vicio, 25); E.pide = false; E.mazo = []; Mesa.length = 0; tomado = null; E.per = partidaNueva().per; E.act = null; libera(B); B = null; E.alc = 0; E.ped = partidaNueva().ped; Ped.cola.length = 0; Ped.act = null; Ped.num = 0; Ped.prox = 7; Que.cola.length = 0; Que.act = null; Que.prox = 9; guarda();
 }
 /* cada animación con lo que sigue. Al repasar la historia desde el cuaderno salen todas las que ya se vivieron */
-const CINE_DE = { avance: () => E.fase > 2 ? [AVANCE3_L(), llegaLobo] : [AVANCE_L(), llegaPollo], despido: () => [DESPIDO(), otraPartida], repaso: () => [AVANCE, E.fase > 2 ? () => empiezaCine('repaso3') : null], repaso3: () => [AVANCE3, null] };
+const CINE_DE = { avance: () => E.fase > 2 ? [AVANCE3_L(), llegaLobo] : [AVANCE_L(), llegaPollo], despido: () => [DESPIDO(), llegaArbol], repaso: () => [AVANCE, E.fase > 2 ? () => empiezaCine('repaso3') : null], repaso3: () => [AVANCE3, null] };
 function empiezaCine(q, i0 = 0) { const [lista, fin] = CINE_DE[q](), i = lim(i0, 0, lista.length - 1); E.mill = null; if (fin && q !== 'repaso') E.ci = i; mig.length = conf.length = chis.length = flo.length = 0; modo = 'escenas'; Cine.fl = {}; Cine.lugar = null; Cine.paso = -1; Cine.fondos.clear(); esc = { i, t: 0, s: 0, lista, vuelve: /^repaso/.test(q), fin }; negro = 1; leeMomento(); }
 /* si la página se cerró a media animación, sigue en la escena donde iba; si se vuelve a cerrar, pasa directo a lo que sigue */
-function retomaCine() { const q = E.cin > 1 ? 'despido' : 'avance'; E.cx++; if (E.cx > 1) return CINE_DE[q]()[1](); empiezaCine(q, E.ci); escribeYa(); }
+function retomaCine() { if (E.cin > 2) return llegaArbol(); const q = E.cin > 1 ? 'despido' : 'avance'; E.cx++; if (E.cx > 1) return CINE_DE[q]()[1](); empiezaCine(q, E.ci); escribeYa(); }
 const leDejaste = () => 'Le dejaste ' + pesos(sobro, 1) + ' a mamá. Vos te quedaste con la base: ' + pesos(METAS[E.fase - 1], 1) + '.';
 /* primer día en Pollo Cuzcatlán */
 function llegaPollo() { const ya = E.sabe.f2; E.cin = E.ci = E.cx = 0; E.mama = true; E.sabe.f2 = 1; armar(); reinicia(); negro = 1; escribeYa(); charlar(ya ? CHARLA_POLLO2 : CHARLA_POLLO, () => { celebra('¡FASE 2!', 'SUPERVISOR'); voz(sobro >= 100 ? leDejaste() : 'Aquí el plato empieza en ' + pesos(pagoPlato(), 1) + '. Cuando cuelgue un papelito, tocalo: es un pedido.', 2); Ped.prox = 2.5; guarda(); }); }
@@ -4960,7 +5200,8 @@ const PUPU = { cada: 6, paga: 240000 }, Pup = { k: 0, salta: 0 };
 /* ============================================================
    9b. TÍTULOS, VENTAJAS Y LA SIGUIENTE PARTIDA
    Cada logro es un título de Letras y Literatura: un prestigio.
-   Los prestigios compran ventajas que se quedan para siempre.
+   Los prestigios se canjean por ventajas que se quedan para siempre, pero solo
+   cuando el Boleto del Millón lo deja a uno sin nada (79-arbol).
    ============================================================ */
 const V = id => (E.vent && E.vent[id]) || 0; /* nivel que se tiene de una ventaja */
 /* cada fase nueva abre un nivel más de todas las ventajas, y se queda abierto */
@@ -4970,34 +5211,36 @@ const RADIO = { cada: [80, 70, 60, 52, 44], dura: [20, 23, 26, 30, 36], fuerza: 
 const COMPA = [300, 250, 205, 165, 130]; /* cada cuántos segundos pasa el compa, más o menos */
 const PRACT = [45, 28, 16]; /* cada cuántos segundos lava un plato el practicante */
 const RAMAS = ['Ayudantes', 'Boletos', 'Trabajo'];
-/* r = rama, f = en qué fase aparece, costo de cada nivel en prestigios, d = lo que hace en ese nivel */
+/* r = rama, de = de cuál sale (hay que tener esa primero), f = en qué fase aparece, costo de cada nivel en prestigios, d = lo que hace en ese nivel */
 const VENTAJAS = [
   { id: 'perrito', r: 0, t: 'Perrito fiel', costo: [2], d: () => 'Empezás cada partida con el aguacatero, sin pagarlo.' },
-  { id: 'croqueta', r: 0, t: 'Croquetas finas', costo: [2, 4, 7, 11, 16], d: n => 'El perrito raspa ' + n * 15 + '% más rápido.' },
-  { id: 'hueso', r: 0, t: 'Hueso de res', costo: [3, 7, 14], d: n => 'El perrito aguanta ' + n + (n > 1 ? ' boletos' : ' boleto') + ' más antes de la siesta.' },
-  { id: 'colmillo', r: 0, t: 'Colmillo de oro', costo: [4, 9, 18], d: n => 'El perrito raspa boletos ' + (n > 1 ? n + ' clases más caros' : 'de una clase más cara') + ', sin pagarle el colmillo.' },
-  { id: 'zopi', r: 0, t: 'Zopilote amigo', costo: [8], d: () => 'Empezás con el zopilote. Él le lleva los boletos al perrito.' },
-  { id: 'compa', r: 0, t: 'El compa del boleto', costo: [3, 6, 10, 15, 22], d: n => n < 2 ? 'A veces Chepe te trae un boleto dorado, de los buenos.' : 'Chepe pasa más seguido con su boleto dorado.' },
-  { id: 'radio', r: 0, t: 'Radio de la pizzería', costo: [2, 5, 9, 14, 20], d: n => 'Cuando suena tu cumbia, todo va más rápido por ' + RADIO.dura[n - 1] + ' segundos.' },
-  { id: 'practicante', r: 0, t: 'Practicante de Letras', costo: [6, 12, 24], d: n => 'Lava un plato por vos cada ' + PRACT[n - 1] + ' segundos. No cobra: es por la experiencia.' },
+  { id: 'croqueta', r: 0, de: 'perrito', t: 'Croquetas finas', costo: [2, 4, 7, 11, 16], d: n => 'El perrito raspa ' + n * 15 + '% más rápido.' },
+  { id: 'hueso', r: 0, de: 'perrito', t: 'Hueso de res', costo: [3, 7, 14], d: n => 'El perrito aguanta ' + n + (n > 1 ? ' boletos' : ' boleto') + ' más antes de la siesta.' },
+  { id: 'colmillo', r: 0, de: 'croqueta', t: 'Colmillo de oro', costo: [4, 9, 18], d: n => 'El perrito raspa boletos ' + (n > 1 ? n + ' clases más caros' : 'de una clase más cara') + ', sin pagarle el colmillo.' },
+  { id: 'zopi', r: 0, de: 'hueso', t: 'Zopilote amigo', costo: [8], d: () => 'Empezás con el zopilote. Él le lleva los boletos al perrito.' },
+  { id: 'compa', r: 0, de: 'radio', t: 'El compa del boleto', costo: [3, 6, 10, 15, 22], d: n => n < 2 ? 'A veces Chepe te trae un boleto dorado, de los buenos.' : 'Chepe pasa más seguido con su boleto dorado.' },
+  { id: 'radio', r: 0, de: 'perrito', t: 'Radio de la pizzería', costo: [2, 5, 9, 14, 20], d: n => 'Cuando suena tu cumbia, todo va más rápido por ' + RADIO.dura[n - 1] + ' segundos.' },
+  { id: 'practicante', r: 0, de: 'compa', t: 'Practicante de Letras', costo: [6, 12, 24], d: n => 'Lava un plato por vos cada ' + PRACT[n - 1] + ' segundos. No cobra: es por la experiencia.' },
   { id: 'estampita', r: 1, t: 'Estampita', costo: [2, 5, 9, 14, 20], d: n => n < 2 ? 'Algo de suerte desde el principio. Cuánta, no dice.' : 'Más suerte desde el principio. Sigue sin decir cuánta.' },
-  { id: 'pulso', r: 1, t: 'Pulso de cirujano', costo: [2, 4, 8, 13, 20], d: n => 'Lo que raspás con tu mano paga ' + n * 10 + '% más.' },
-  { id: 'mayor', r: 1, t: 'Hijo de la suerte', costo: [1, 3, 6, 11, 18], d: n => 'El premio mayor y el súper premio pagan ' + n * 20 + '% más.' },
-  { id: 'menudo', r: 1, t: 'De poquito en poquito', costo: [2, 4, 8, 13, 20], d: n => 'Los premios que no son el mayor pagan ' + n * 8 + '% más.' },
-  { id: 'firma', r: 1, t: 'Doble título', costo: [6, 16], d: n => 'El primer premio mayor de cada boleto deja ' + (n > 1 ? n + ' prestigios más.' : 'un prestigio más.') },
-  { id: 'memoria', r: 1, t: 'Amigo de cipitillos', costo: [3, 8, 16], d: n => 'Los cipitillos llegan ' + n * 30 + '% más rápido.' },
-  { id: 'coleccion', r: 1, t: 'Coleccionista', costo: [4, 10, 20], d: n => 'Los premios suben ' + n * 2 + '% por cada boleto abierto en el mostrador.' },
-  { id: 'cupon', r: 1, t: 'Cupón de descuento', costo: [3, 6, 11, 17, 25], d: n => 'Los boletos cuestan ' + n * 4 + '% menos.' },
+  { id: 'pulso', r: 1, de: 'estampita', t: 'Pulso de cirujano', costo: [2, 4, 8, 13, 20], d: n => 'Lo que raspás con tu mano paga ' + n * 10 + '% más.' },
+  { id: 'mayor', r: 1, de: 'menudo', t: 'Hijo de la suerte', costo: [1, 3, 6, 11, 18], d: n => 'El premio mayor y el súper premio pagan ' + n * 20 + '% más.' },
+  { id: 'menudo', r: 1, de: 'estampita', t: 'De poquito en poquito', costo: [2, 4, 8, 13, 20], d: n => 'Los premios que no son el mayor pagan ' + n * 8 + '% más.' },
+  { id: 'firma', r: 1, de: 'mayor', t: 'Doble título', costo: [6, 16], d: n => 'El primer premio mayor de cada boleto deja ' + (n > 1 ? n + ' prestigios más.' : 'un prestigio más.') },
+  { id: 'memoria', r: 1, de: 'estampita', t: 'Amigo de cipitillos', costo: [3, 8, 16], d: n => 'Los cipitillos llegan ' + n * 30 + '% más rápido.' },
+  { id: 'coleccion', r: 1, de: 'memoria', t: 'Coleccionista', costo: [4, 10, 20], d: n => 'Los premios suben ' + n * 2 + '% por cada boleto abierto en el mostrador.' },
+  { id: 'cupon', r: 1, de: 'pulso', t: 'Cupón de descuento', costo: [3, 6, 11, 17, 25], d: n => 'Los boletos cuestan ' + n * 4 + '% menos.' },
   { id: 'esponja', r: 2, t: 'Esponja mágica', costo: [2, 5, 9, 14, 20], d: n => n < 2 ? 'Los platos salen más rápido.' : 'Los platos salen todavía más rápido.' },
-  { id: 'sueldo', r: 2, t: 'Buen sueldo', costo: [1, 3, 6, 11, 18], d: n => 'Los platos, los pedidos y las quejas pagan ' + n * 30 + '% más.' },
-  { id: 'manos', r: 2, t: 'Manos de seda', costo: [1, 3, 7], d: n => 'Se te quiebran ' + n * 30 + '% menos platos.' },
-  { id: 'te', r: 2, t: 'Té de manzanilla', costo: [2, 5, 11], d: n => 'Cada boleto sube ' + n * 12 + '% menos el vicio.' },
-  { id: 'chanchito', r: 2, t: 'Chanchito con hambre', costo: [2, 6, 13], d: n => 'A la alcancía de mamá le cabe y le cae ' + n * 40 + '% más.' },
-  { id: 'hijo', r: 2, t: 'Buen hijo', costo: [2, 6, 13], d: n => 'Las cosas de mamá cuestan ' + n * 10 + '% menos.' },
-  { id: 'socio', r: 2, t: 'Socio de Chepe', costo: [5, 13], d: n => 'Mientras le debás a Chepe, los premios pagan ' + n * 15 + '% más.' },
-  { id: 'mando', r: 2, f: 3, t: 'Don de mando', costo: [6, 14, 26], d: n => 'Tus empleados de la fase 3 trabajan ' + n * 25 + '% más rápido.' }
+  { id: 'sueldo', r: 2, de: 'esponja', t: 'Buen sueldo', costo: [1, 3, 6, 11, 18], d: n => 'Los platos, los pedidos y las quejas pagan ' + n * 30 + '% más.' },
+  { id: 'manos', r: 2, de: 'esponja', t: 'Manos de seda', costo: [1, 3, 7], d: n => 'Se te quiebran ' + n * 30 + '% menos platos.' },
+  { id: 'te', r: 2, de: 'manos', t: 'Té de manzanilla', costo: [2, 5, 11], d: n => 'Cada boleto sube ' + n * 12 + '% menos el vicio.' },
+  { id: 'chanchito', r: 2, de: 'hijo', t: 'Chanchito con hambre', costo: [2, 6, 13], d: n => 'A la alcancía de mamá le cabe y le cae ' + n * 40 + '% más.' },
+  { id: 'hijo', r: 2, de: 'esponja', t: 'Buen hijo', costo: [2, 6, 13], d: n => 'Las cosas de mamá cuestan ' + n * 10 + '% menos.' },
+  { id: 'socio', r: 2, de: 'sueldo', t: 'Socio de Chepe', costo: [5, 13], d: n => 'Mientras le debás a Chepe, los premios pagan ' + n * 15 + '% más.' },
+  { id: 'mando', r: 2, de: 'socio', f: 3, t: 'Don de mando', costo: [6, 14, 26], d: n => 'Tus empleados de la fase 3 trabajan ' + n * 25 + '% más rápido.' }
 ];
-const hayVent = v => (v.f || 1) <= (E.fmax || 1);
+const hayVent = v => (v.f || 1) <= (E.fmax || 1), ventDe = id => VENTAJAS.find(v => v.id === id), hijasDe = id => VENTAJAS.filter(v => v.de === id);
+/* se alcanza cuando ya se tiene la de abajo. Lo que alguien compró antes de que hubiera árbol, lo sigue teniendo */
+const alcanza_ = v => !v.de || V(v.de) > 0 || V(v.id) > 0, precioV = v => V(v.id) < nivMax(v) && hayVent(v) ? v.costo[V(v.id)] : 0, sePuede = v => alcanza_(v) && precioV(v) > 0 && E.pre >= precioV(v);
 /* cada despido deja algo para siempre: en la vida real también, dicen */
 const BONOS = ['Todos los premios pagan 25% más.', 'Empezás cada partida con $100. Los guardó mamá en la Biblia.', 'El súper premio sale el doble de seguido.', 'Los boletos nuevos salen con un cipitillo menos.'];
 const bonoDe = n => BONOS[n - 1] || 'Todos los premios pagan otro 10% más.', bonoDespido = () => E.des > 0 ? .25 + Math.max(0, E.des - BONOS.length) * .1 : 0, masSueldo = () => 1 + V('sueldo') * .3, abreCon = () => ABRE_NIV - (E.des > 3 ? 1 : 0);
@@ -5047,22 +5290,11 @@ function revisaLogros(calla) {
 }
 function recoge(l) { if (E.log[l.id] !== 1) return false; E.log[l.id] = 2; E.pre++; Son.titulo(recogidos()); vibra([14, 30, 14]); di(l.t + '. Prestigios: ' + E.pre); guarda(); return true; }
 
-/* --- pared de títulos, tienda y graduación --- */
+/* --- pared de títulos y graduación --- */
 let parK = 0, parAviso = '', parAvisoK = 0, parPag = 1; const vuelaT = [];
 const avisaPared = t => { parAviso = t; parAvisoK = 2.6; };
-function abrePared() { Aviso = null; premiado = null; avisos.length = 0; modo = 'pared'; parK = 0; parAvisoK = 0; E.sabe.pa = 1; { const q = LOGROS.filter(l => E.log[l.id] === 1); if (q.length) parPag = q.some(l => (l.f || 1) === E.fase) ? E.fase : q[0].f || 1; else parPag = E.fase; } vuelaT.length = 0; Son.papel(); di('Pared de títulos. Prestigios: ' + E.pre + '. Logros: ' + (recogidos() + porRecoger()) + ' de ' + logrosDe(1).length * E.fase); guarda(); }
-function abreTienda() { modo = 'tienda'; parK = 0; parAvisoK = 0; if (faseLista()) E.sabe.ti = 1; Son.toque(); di('Ventajas. Prestigios: ' + E.pre); guarda(); }
+function abrePared() { Aviso = null; premiado = null; avisos.length = 0; modo = 'pared'; parK = 0; parAvisoK = 0; if (!E.sabe.pa) { avisaPared('Cada título que recogés es un prestigio. Se canjean por ventajas cuando el Boleto del Millón te deja sin nada.'); parAvisoK = 7; } E.sabe.pa = 1; { const q = LOGROS.filter(l => E.log[l.id] === 1); if (q.length) parPag = q.some(l => (l.f || 1) === E.fase) ? E.fase : q[0].f || 1; else parPag = E.fase; } vuelaT.length = 0; Son.papel(); di('Pared de títulos. Prestigios: ' + E.pre + '. Logros: ' + (recogidos() + porRecoger()) + ' de ' + logrosDe(1).length * E.fase); guarda(); }
 function cierraPared() { modo = 'mesa'; Son.toque(); }
-/* la tienda: tres ramas y una ventaja escogida, que se explica abajo */
-let ramaV = 0, ventE = 'perrito';
-const ventDe = id => VENTAJAS.find(v => v.id === id), tiendaAbierta = () => faseLista() || E.vuelta > 1;
-function eligeRama(r) { ramaV = lim(r, 0, 2); if (ventDe(ventE).r !== ramaV) ventE = VENTAJAS.find(v => v.r === ramaV).id; Son.papel(); di('Ventajas de ' + RAMAS[ramaV]); }
-function eligeVent(id) { ventE = id; const v = ventDe(id); Son.toque(); di(v.t + ', nivel ' + V(id) + ' de ' + v.costo.length + '. ' + v.d(Math.min(V(id) + 1, v.costo.length))); }
-function compraVentaja(v) {
-  const n = V(v.id), c = v.costo[n]; if (!hayVent(v)) { avisaPared('Esa se abre en la fase ' + v.f + '.'); return Son.no(); } if (n >= nivMax(v)) { avisaPared(n >= v.costo.length ? 'Ya está al máximo.' : 'Ese nivel se abre en la fase ' + n + '.'); return Son.no(); }
-  if (!tiendaAbierta()) { avisaPared('Primero pagá las cosas de mamá o llegá a ' + pesos(META, 1) + '.'); return Son.no(); } if (E.pre < c) { avisaPared(c - E.pre === 1 ? 'Te falta 1 prestigio.' : 'Te faltan ' + (c - E.pre) + ' prestigios.'); return Son.no(); }
-  E.pre -= c; E.vent[v.id] = n + 1; Son.mejora(); vibra(20); confeti(36); di(v.t + ', nivel ' + (n + 1)); if (v.id === 'radio') Rad.prox = 12; if (v.id === 'compa') proxCompa = 20; if (v.id === 'perrito') E.ayu.p = 1; if (v.id === 'zopi') E.ayu.p = E.ayu.z = 1; armar(); guarda();
-}
 /* otra partida: se quedan los prestigios, las ventajas, lo aprendido y lo que dejó cada despido */
 function otraPartida() {
   for (const l of LOGROS) if (E.log[l.id] === 1) { E.log[l.id] = 2; E.pre++; } const k = E; E = Object.assign(partidaNueva(), { son: k.son, mus: k.mus, voces: k.voces !== false, vuelta: k.vuelta + 1, pre: k.pre, vent: k.vent, sabe: Object.assign({}, k.sabe), paso: 1, fmax: k.fmax, des: k.des + 1 });
@@ -5683,7 +5915,7 @@ function dibLatido() { const v = E.vicio; if (v < 70 || quieto.matches || E.paso
 function dibRecaida() { if (reca <= 0) return; const k = 1.9 - reca, a = k < .12 ? k / .12 : lim(reca / .5, 0, 1); g.globalAlpha = a * .75; caja(0, 0, W, H, css('mag0')); g.globalAlpha = a; const l = spr('recaida', () => { const b = letra('¡RECAÍDA!', { f: 'd', g: [P.white, P.lem, P.yel1, P.or2] }).triple(); b.borde(P.red0, true); b.borde(P.ink, true); b.borde(P.ink, true); return b; }); g.drawImage(l.cv(), Math.round(W / 2 - l.w / 2 + (Math.random() - .5) * 4), Math.round(H * .36 - l.h / 2 + (Math.random() - .5) * 4)); g.globalAlpha = 1; }
 
 function dibuja() {
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (modo === 'titulo') dibTitulo(); else if (modo === 'escenas') dibEscenas(); else if (modo === 'pared' || modo === 'tienda') { modo === 'pared' ? dibPared() : dibTienda(); dibParticulas(); } else if (modo === 'millon') { if (temblor > .2 && !quieto.matches) g.translate(Math.round((Math.random() - .5) * temblor), Math.round((Math.random() - .5) * temblor)); dibMillon(); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; if (modo === 'titulo') dibTitulo(); else if (modo === 'escenas') dibEscenas(); else if (modo === 'pared' || modo === 'arbol') { modo === 'pared' ? dibPared() : dibArbol(); dibParticulas(); } else if (modo === 'millon') { if (temblor > .2 && !quieto.matches) g.translate(Math.round((Math.random() - .5) * temblor), Math.round((Math.random() - .5) * temblor)); dibMillon(); }
   else {
     if (temblor > .2 && !quieto.matches) g.translate(Math.round((Math.random() - .5) * temblor), Math.round((Math.random() - .5) * temblor));
     dibMesa(); dibPenumbra(); dibCumbia(); dibMarcaTitulos(); dibCompa(); dibPistas(); if (modo === 'mesa' && !charla) dibPistaMesa(); dibCipi(); dibLatido(); dibHud(); dibPapelitos(); dibQuejas(); if (!hayDiploma()) dibMarcaTitulos(); if (modo !== 'charla') dibRecibo(); if (modo === 'mesa') dibVoz(); dibMensaje(); dibAviso(); if (modo === 'pedido') dibPedido(); if (modo === 'queja') dibQueja(); dibParticulas(); dibPremiado(); dibRecaida(); dibLogro(); if (modo === 'charla') dibCharla(); if (modo === 'libreta') dibLibreta(); if (modo === 'mejora') dibMejora(); if (modo === 'recibo') dibTarjetaRecibo(); if (modo === 'oferta') dibOferta(); if (modo === 'ascenso') dibAscenso(); if (modo === 'ayuda') dibAyuda(); if (modo === 'campo') dibCampo(); if (modo === 'deuda') dibDeuda();
@@ -5802,7 +6034,7 @@ Object.assign(DIB_J, {
   }
 });
 /* ============================================================
-   10b. PARED DE TÍTULOS, TIENDA DE VENTAJAS Y LO NUEVO DE LA MESA
+   10b. PARED DE TÍTULOS Y LO NUEVO DE LA MESA
    ============================================================ */
 const titulin = () => spr('titulin', () => pintaTitulin(1)), logroIco = id => spr('logro_' + id, ICO_LOGRO[id]);
 /* papel tapiz con comillas: por fin alguien colgó algo en ese cuarto */
@@ -5812,7 +6044,7 @@ const tapiz = () => spr('tapiz' + W + '_' + H, () => {
 });
 /* botones de abajo, repartidos a lo ancho. l = [[id, texto, estilo, peso]] */
 function filaBotones(l) { const g0 = 5, tot = l.reduce((a, q) => a + q[3], 0), an = Math.min(W - 10, 520), x0 = (W - an) >> 1; let x = x0; return l.map(([id, t, e, p]) => { const w = Math.floor((an - g0 * (l.length - 1)) * p / tot), r = { id, t, e, x, y: H - 27, w, h: 22 }; x += w + g0; return r; }); }
-const botonesPared = () => filaBotones([...(faseLista() ? [['otra', 'Boleto del Millón', 'oro', 1.9]] : []), modo === 'pared' ? ['tienda', 'Ventajas', 'si', 1.1] : ['pared', 'Títulos', 'si', 1.1], ['cerrar', 'Cerrar', 'madera', .9]]);
+const botonesPared = () => filaBotones([...(faseLista() ? [['otra', 'Boleto del Millón', 'oro', 1.9]] : []), ['arbol', 'Ver árbol', 'si', 1.1], ['cerrar', 'Cerrar', 'madera', .9]]);
 /* la pared tiene una hoja por cada fase que ya se conoce */
 const hojasPared = () => { const n = Math.min(FASES, E.fmax || 1); if (n < 2) return []; const x0 = W > 400 ? 122 : 62, w = Math.min(58, Math.floor((W - 80 - x0) / n) - 3); return Array.from({ length: n }, (_, i) => ({ id: 'hoja' + (i + 1), f: i + 1, x: x0 + i * (w + 3), y: 3, w, h: 21 })); };
 function celdasPared() {
@@ -5820,8 +6052,8 @@ function celdasPared() {
   return logrosDe(parPag).map((l, i) => ({ id: 'l' + i, l, x: x0 + (i % cols) * (w + sep), y: yy + Math.floor(i / cols) * (h + sep), w, h }));
 }
 const contador = () => ({ x: W - 74, y: 3, w: 70, h: 22 });
-function dibCabezaPared(t) {
-  g.drawImage(tapiz().cv(), 0, 0); rotulo(g, t, 9, 9, { f: 'd', c: P.lem, o: P.red0 }); const c = contador(), n = String(E.pre), a = anchoTexto(n, { f: 'd' }); poner(cuadro(c.w, c.h, 'papel'), c.x, c.y, 2); g.drawImage(titulin().cv(), c.x + 5, c.y - 1 - (saltaPre > 0 ? Math.round(Math.sin(saltaPre * 3.14) * 4) : 0)); rotulo(g, 'x', c.x + 36, c.y + 8, { f: 'm', c: P.taupe }); rotulo(g, n, c.x + c.w - 9 - a, c.y + 5, { f: 'd', c: P.crim1 }); { const q = 'Prestigios', x = c.x - 7 - anchoTexto(q, { f: 'm' }), h = modo === 'pared' ? hojasPared().pop() : 0; if (W > 330 && (!h || h.x + h.w + 5 < x)) rotulo(g, q, x, 10, { f: 'm', c: P.pch3, o: P.red0 }); }
+function dibCabezaPared(t, f = tapiz()) {
+  g.drawImage(f.cv(), 0, 0); rotulo(g, t, 9, 9, { f: 'd', c: P.lem, o: P.red0 }); const c = contador(), n = String(E.pre), a = anchoTexto(n, { f: 'd' }); poner(cuadro(c.w, c.h, 'papel'), c.x, c.y, 2); g.drawImage(titulin().cv(), c.x + 5, c.y - 1 - (saltaPre > 0 ? Math.round(Math.sin(saltaPre * 3.14) * 4) : 0)); rotulo(g, 'x', c.x + 36, c.y + 8, { f: 'm', c: P.taupe }); rotulo(g, n, c.x + c.w - 9 - a, c.y + 5, { f: 'd', c: P.crim1 }); { const q = 'Prestigios', x = c.x - 7 - anchoTexto(q, { f: 'm' }), h = modo === 'pared' ? hojasPared().pop() : 0; if (W > 330 && (!h || h.x + h.w + 5 < x)) rotulo(g, q, x, 10, { f: 'm', c: P.pch3, o: P.red0 }); }
 }
 let saltaPre = 0;
 function barrita(x, y, w, v, n, c) { caja(x, y, w, 7, css('ink')); caja(x + 1, y + 1, w - 2, 5, css('pel1')); caja(x + 1, y + 1, Math.round((w - 2) * lim(v / n, 0, 1)), 5, css(c)); }
@@ -5837,7 +6069,6 @@ function dibPared() {
   }
   dibPieParedes();
 }
-let saltoVent = '';
 function dibPieParedes() {
   for (const b of botonesPared()) boton(b.t, b, b.e, { a: b.id === 'otra' && Math.sin(T * 4) > 0 && !quieto.matches ? 1 : 0 });
   for (const v of vuelaT) { const k = suave(v.k / v.d), c = contador(); g.drawImage(titulin().cv(), Math.round(v.x + (c.x + 5 - v.x) * k), Math.round(v.y + (c.y - v.y) * k - Math.sin(k * 3.14) * 26)); }
@@ -5951,29 +6182,6 @@ function dibDeuda() {
   partir('De cada premio agarra una parte, hasta que le pagués todo.', c.w - 100, { f: 'm' }).slice(0, 3).forEach((l, i) => tx(l, c.x + 86, c.y + 48 + i * 10, { f: 'm', c: P.plum })); tx('Letra chiquita:', c.x + 14, c.y + 84, { f: 'm', b: true, c: P.taupe }); E.deu.k.forEach((k, i) => tx(CLAUSULAS[k], c.x + 14, c.y + 96 + i * 14, { c: P.crim1 }));
   boton(si ? 'Pagarle ' + pesos(d, 1) : 'Te faltan ' + dinero(d - E.din), c.sube, si ? 'oro' : 'gris', { a: si && Math.sin(T * 5) > .3 ? 1 : 0 }); boton('Cerrar', c.cierra, 'madera');
 }
-
-/* --- tienda de ventajas: tres ramas, ocho en cada una --- */
-function geoTienda() {
-  const an = L.ancho, tw = Math.min(W - 8, an ? 720 : 420), x0 = (W - tw) >> 1, y0 = 31, y1 = H - 36, th = 22, gw = an ? Math.round(tw * .58) : tw, l = VENTAJAS.filter(v => v.r === ramaV), cols = 4, fil = 2, sep = 4, cw = Math.floor((gw - sep * 3) / 4), ch = Math.min(82, Math.floor(((an ? y1 - y0 - th - 4 : Math.min(190, (y1 - y0) * .46)) - sep) / fil)), yg = y0 + th + 5;
-  const r = { pes: RAMAS.map((t, i) => { const w = Math.floor((gw - 8) / 3); return { i, t, x: x0 + i * (w + 4), y: y0, w, h: th }; }), cel: l.map((v, i) => ({ v, x: x0 + (i % cols) * (cw + sep), y: yg + Math.floor(i / cols) * (ch + sep), w: cw, h: ch })) }; const yp = an ? y0 : yg + fil * (ch + sep) + 2;
-  r.pan = { x: an ? x0 + gw + 6 : x0, y: yp, w: an ? tw - gw - 6 : tw, h: an ? y1 - y0 : Math.min(204, y1 - yp) }; const p = r.pan, bw = Math.min(p.w - 20, 190); r.compra = { x: p.x + ((p.w - bw) >> 1), y: p.y + p.h - 38, w: bw, h: 29 }; return r;
-}
-const precioV = v => V(v.id) < nivMax(v) && hayVent(v) ? v.costo[V(v.id)] : 0;
-function dibTienda() {
-  dibCabezaPared('Ventajas'); const G = geoTienda(), lista = tiendaAbierta(); G.pes.forEach(p => { const n = lista ? VENTAJAS.filter(v => v.r === p.i && precioV(v) && E.pre >= precioV(v)).length : 0; boton(p.t, p, ramaV === p.i ? 'oro' : 'madera'); if (n && ramaV !== p.i) dibGlobito(n, p.x + p.w - 10, p.y - 4); });
-  for (const c of G.cel) {
-    const v = c.v, n = V(v.id), hay = hayVent(v), costo = precioV(v), puede = lista && costo && E.pre >= costo, si = ventE === v.id, s = ventIco(v.id), cx = c.x + (c.w >> 1), br = saltoVent === v.id && parK < .5 ? Math.round(Math.abs(Math.sin(parK * 9)) * 4) : 0; poner(cuadro(c.w, c.h, si ? 'papel' : 'blanco'), c.x, c.y, 2); if (!hay) g.globalAlpha = .3; else if (!n) g.globalAlpha = .85; g.drawImage(s.cv(), cx - (s.w >> 1), c.y + 3 + ((c.h - 35 - s.h) >> 1) - br); g.globalAlpha = 1;
-    const m = v.costo.length, pw = m > 3 ? 8 : 10; pipsNiv(cx - ((m * (pw + 2) - 2) >> 1), c.y + c.h - 31, n, m, nivMax(v), puede && Math.sin(T * 6) > 0, pw); const y = c.y + c.h - 18; if (!hay) rotulo(g, 'Fase ' + v.f, cx, y + 3, { f: 'm', c: P.can3, al: 'c' }); else if (!costo) rotulo(g, n >= m ? 'Llena' : 'Fase ' + n, cx, y + 3, { f: 'm', b: true, c: n >= m ? P.grn1 : P.can3, al: 'c' });
-    else { const t = String(costo), w = anchoTexto(t, { f: 'd' }) + 19, x = cx - (w >> 1); rotulo(g, t, x, y + 1, { f: 'd', c: puede ? P.crim1 : P.can3 }); g.drawImage(spr('titulCh', () => chiquito(titulin(), 1, 17, 13)).cv(), x + w - 16, y); } if (si) marcoVivo(c.x - 1, c.y - 1, c.w + 2, c.h + 2, css('lem'));
-  }
-  const p = G.pan, v = ventDe(ventE), n = V(v.id), m = v.costo.length, tope = nivMax(v), hay = hayVent(v), costo = precioV(v), puede = lista && costo && E.pre >= costo, tx = (t, x, y, o) => rotulo(g, t, x, y, Object.assign({ f: 'd', c: P.ink }, o)); poner(cuadro(p.w, p.h, 'papel'), p.x, p.y, 3); enNicho(ventIco(v.id), p.x + 9, p.y + 9, 50, saltoVent === v.id && parK < .4 ? 3 : 0);
-  let y = p.y + 11; for (const l of partir(v.t, p.w - 76, { f: 'd' })) { tx(l, p.x + 67, y, { c: P.crim1 }); y += 13; } pipsNiv(p.x + 67, y + 2, n, m, tope, puede && Math.sin(T * 6) > 0, Math.min(18, Math.floor((p.w - 78) / m) - 2)); tx(!hay ? 'Se abre en la fase ' + v.f : n >= m ? 'Al máximo' : n ? 'Nivel ' + n + ' de ' + m : 'Todavía no la tenés', p.x + 67, y + 15, { f: 'm', c: P.taupe });
-  y = p.y + 66; const alto = G.compra.y - 6 - y, dice = (t, c, f = 'd') => { for (const l of partir(t, p.w - 22, { f })) { if (y + 9 > p.y + 66 + alto) return; tx(l, p.x + 11, y, { f, c }); y += f === 'd' ? 14 : 10; } y += 4; }; dice(v.d(Math.min(n + 1, n >= tope ? Math.max(1, n) : m)), P.plum); if (E.des > 0) dice('Por ' + E.des + (E.des > 1 ? ' despidos: ' : ' despido: ') + BONOS.slice(0, E.des).join(' ') + (E.des > BONOS.length ? ' Y ' + (E.des - BONOS.length) * 10 + '% más de premios.' : ''), P.grn1, 'm'); else dice('Cada vez que te despiden por el Boleto del Millón te queda un bono para siempre.', P.taupe, 'm');
-  boton(!hay ? 'Hasta la fase ' + v.f : n >= m ? 'Al máximo' : n >= tope ? 'Se abre en la fase ' + n : !lista ? 'Todavía no' : puede ? 'Comprar por ' + costo : 'Cuesta ' + costo, G.compra, n >= m ? 'si' : puede ? 'oro' : 'gris', { a: puede && Math.sin(T * 5) > .3 ? 1 : 0 }); dibPieParedes();
-}
-function tocaTienda(x, y) {
-  const G = geoTienda(), p = G.pes.find(q => dentroDe(q, x, y, 2)); if (p) return eligeRama(p.i); const c = G.cel.find(q => dentroDe(q, x, y, 1)); if (c) return eligeVent(c.v.id); if (dentroDe(G.compra, x, y, 3)) { saltoVent = ventE; parK = 0; compraVentaja(ventDe(ventE)); }
-}
 /* ============================================================
    10c. LA META, EL BOLETO DEL MILLÓN Y LOS PEDIDOS, DIBUJADOS
    ============================================================ */
@@ -6014,13 +6222,13 @@ function dibAscenso() {
 }
 function dibFirma() {
   const c = cajaOfe(), { tx, parra } = hojaCarta(c), s = spr('milloncitoG', () => pintaMilloncito(64, 58)); poner(s, c.x + 13, c.y + 13, 3); tx('¿De verdad, Lic.?', c.x + 90, c.y + 14, { c: P.crim1 }); partir('Esto borra la partida. No es para subir de puesto.', c.w - 104, { f: 'd' }).slice(0, 4).forEach((l, i) => tx(l, c.x + 90, c.y + 31 + i * 14, { c: P.plum }));
-  const y = parra('Perdés ' + dinero(E.din) + ', los boletos y la suerte que compraste.', c.y + 86, P.crim1, 3); parra('Volvés a la fase 1, a lavar platos en Pizza Wolf. Solo se quedan tus títulos, tus ventajas y el bono del despido.', y, P.crim1, 3);
+  const y = parra('Perdés ' + dinero(E.din) + ', los boletos y la suerte que compraste.', c.y + 86, P.crim1, 3); parra('Volvés a la fase 1, a lavar platos en Pizza Wolf. Solo se quedan tus prestigios, tus ventajas y el bono del despido.', y, P.crim1, 3);
   boton('Mejor no', c.sube, 'si'); boton('Sí, firmar y perder todo', c.cierra, 'no');
 }
 function dibOferta() {
   if (firma) return dibFirma();
   const c = cajaOfe(), ab = faseLista(), { tx, parra } = hojaCarta(c), s = spr('milloncitoG', () => pintaMilloncito(64, 58)); poner(s, c.x + 13, c.y + 13 - (quieto.matches ? 0 : Math.round(Math.abs(Math.sin(T * 2.4)) * 2)), 3); dibBrillo(c.x + 13, c.y + 13, 64, 58); tx('Boleto del Millón', c.x + 90, c.y + 14, { c: P.crim1 }); partir('Si te salen tres comodines, sos millonario.', c.w - 104, { f: 'd' }).slice(0, 3).forEach((l, i) => tx(l, c.x + 90, c.y + 31 + i * 14, { c: P.plum }));
-  let y = parra(ab ? '«Firmá aquí, Lic. Entregás todo lo que tenés, ' + dinero(E.din) + ', y te cambia la vida.» Es Chepe. Hoy trae corbata.' : elegirFijo(VENDEDOR, 14), c.y + 82, P.taupe, 3); y = parra(ab ? 'Si falla, volvés a la fase 1 con tus títulos, tus ventajas y un bono para siempre: ' + bonoDe(E.des + 1) : 'Te lo ofrece cuando pagués las cosas de mamá o llegués a ' + pesos(META, 1) + '.', Math.max(y, c.y + 126), P.grn1, 4);
+  let y = parra(ab ? '«Firmá aquí, Lic. Entregás todo lo que tenés, ' + dinero(E.din) + ', y te cambia la vida.» Es Chepe. Hoy trae corbata.' : elegirFijo(VENDEDOR, 14), c.y + 82, P.taupe, 3); y = parra(ab ? 'Si falla, te despiden, canjeás tus ' + (E.pre + porRecoger()) + ' prestigios por ventajas y te queda un bono: ' + bonoDe(E.des + 1) : 'Te lo ofrece cuando pagués las cosas de mamá o llegués a ' + pesos(META, 1) + '.', Math.max(y, c.y + 126), P.grn1, 4);
   boton(ab ? 'Firmar y entregar todo' : 'Todavía no te lo vende', c.sube, ab ? 'oro' : 'gris', { a: ab && Math.sin(T * 5) > .3 ? 1 : 0 }); boton(ab ? 'Mejor no' : 'Cerrar', c.cierra, 'madera');
 }
 /* la misma frase durante un rato, para que dé tiempo de leerla */
@@ -6209,6 +6417,102 @@ function dibCampo() {
 }
 function tocaCampo(x, y) { const c = cajaCampo(), b = c.bot.find(q => dentroDe(q, x, y, 2)), o = c.op.find(q => dentroDe(q, x, y, 2)); if (b) return subeMesa(b.q); if (o) return ponFajo(o.i); if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) cierraCampo(); }
 /* ============================================================
+   10g. EL ÁRBOL: aquí se canjean los prestigios, y solo cuando
+   el Boleto del Millón lo dejó a uno sin nada. Cada ventaja abre
+   las que salen de su rama, y el palo florece con lo que se canjea.
+   ============================================================ */
+/* canje = se puede canjear (si no, solo se mira); nace = la última que se canjeó y hace cuánto */
+const Arb = { canje: false, k: 0, sel: '', nace: '', nk: 9, nueva: false, seguro: 0, junto: 0 };
+function entraArbol(canje) { Object.assign(Arb, { canje, k: 0, sel: '', nace: '', nk: 9, nueva: false, seguro: 0, junto: 0 }); modo = 'arbol'; parAvisoK = 0; Aviso = premiado = null; mig.length = conf.length = chis.length = flo.length = vuelaT.length = 0; }
+/* después de cada despido. Los títulos que quedaron colgados se recogen solos */
+function llegaArbol() {
+  let n = 0; for (const l of LOGROS) if (E.log[l.id] === 1) { E.log[l.id] = 2; E.pre++; n++; } if (E.fase > 2) E.sabe.d3 = 1; E.cin = 3; E.ci = E.cx = 0; E.mill = null; entraArbol(true); Arb.junto = n; negro = 1; Cine.fondos.clear(); escribeYa();
+  di('Te quedaste sin nada. Tenés ' + E.pre + ' prestigios para canjear en el árbol. Con las flechas se escoge y con Enter se canjea. Con la tecla O empieza otra partida.');
+}
+function miraArbol() { entraArbol(false); E.sabe.ti = 1; Son.papel(); di('Árbol de ventajas. Se canjean cuando el Boleto del Millón te deja sin nada. Prestigios: ' + E.pre); guarda(); }
+/* no se va sin querer con prestigios que todavía alcanzan para algo */
+function empiezaOtra() { if (!Arb.canje) return; if (VENTAJAS.some(sePuede) && !(Arb.seguro > 0)) { Arb.seguro = 5; avisaPared('Todavía te alcanza para canjear. Tocá otra vez si querés empezar así.'); return Son.no(); } Son.fanfarria(); otraPartida(); }
+function eligeV(id) { Arb.sel = id; Arb.seguro = parAvisoK = 0; const v = ventDe(id), n = V(id); Son.toque(); di(v.t + (alcanza_(v) ? ', nivel ' + n + ' de ' + v.costo.length + '. ' : '. Se abre cuando tengás ' + ventDe(v.de).t + '. ') + v.d(Math.min(n + 1, v.costo.length)) + (precioV(v) ? ' Cuesta ' + precioV(v) + '.' : '')); }
+function petalosDe(x, y, n) { if (quieto.matches) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, f = 24 + Math.random() * 60; conf.push({ x: x + Math.cos(a) * 8, y: y + Math.sin(a) * 8, vx: Math.cos(a) * f, vy: Math.sin(a) * f * .7 + 22, c: MAQ[1 + azar(4)], k: 0, d: .9 + Math.random() * .9, f: Math.random() * 6 }); } }
+function canjea(v) {
+  const n = V(v.id), c = precioV(v), no = t => { avisaPared(t); return Son.no(); }; if (!Arb.canje) return no('Se canjean cuando el Boleto del Millón te deja sin nada.'); if (!hayVent(v)) return no('Esa se abre en la fase ' + v.f + '.'); if (!alcanza_(v)) return no('Primero necesitás «' + ventDe(v.de).t + '».');
+  if (!c) return no(n >= v.costo.length ? 'Ya está al máximo.' : 'Ese nivel se abre en la fase ' + n + '.'); if (E.pre < c) return no(c - E.pre === 1 ? 'Te falta 1 prestigio.' : 'Te faltan ' + (c - E.pre) + ' prestigios.');
+  parAvisoK = 0; E.pre -= c; E.vent[v.id] = n + 1; const q = geoArbol().en[v.id]; Object.assign(Arb, { nace: v.id, nk: 0, nueva: !n, seguro: 0 }); saltaPre = 1; Son.mejora(); vibra(20); petalosDe(q.x, q.y, n ? 12 : 26); escribeYa(); const h = n ? [] : hijasDe(v.id).filter(hayVent); di(v.t + ', nivel ' + (n + 1) + '. Te quedan ' + E.pre + ' prestigios.' + (h.length ? ' Se abre ' + h.map(z => z.t).join(' y ') + '.' : ''));
+}
+
+/* --- dónde va cada cosa --- */
+let _ga = null;
+function geoArbol() {
+  if (_ga && _ga.W === W && _ga.H === H) return _ga; const an = L.ancho, y0 = 29, y1 = H - 33; let A, pan;
+  if (an) { const pw = lim(Math.round(W * .33), 192, 250), tw = Math.min(W - pw - 16, Math.round((y1 - y0) * 1.7)), x0 = (W - tw - pw - 10) >> 1, ph = Math.min(y1 - y0 - 12, 206); A = { x: x0, y: y0 + 1, w: tw, h: y1 - y0 - 5 }; pan = { x: x0 + tw + 8, y: y0 + 6 + ((y1 - y0 - 12 - ph) >> 1), w: pw, h: ph }; }
+  else { const tw = Math.min(W, 430), hp = lim(y1 - y0 - 316, 108, 126); A = { x: (W - tw) >> 1, y: y0, w: tw, h: y1 - y0 - hp - 5 }; pan = { x: ((W - tw) >> 1) + 5, y: y1 - hp - 1, w: tw - 10, h: hp }; }
+  const kx = A.w / 300, ky = A.h / 312, P_ = (x, y) => [A.x + x * kx, A.y + y * ky], e = lim(Math.min(kx, ky), .88, 1.4), en = {}, hor = P_(150, 250), nodos = VENTAJAS.map(v => { const [x, y] = P_(...SITIO_V[v.id]); return en[v.id] = { v, id: v.id, x: Math.round(x), y: Math.round(y) }; }), hondo = v => v.de ? 1 + hondo(ventDe(v.de)) : 0, tallo = { perrito: [116, 259], esponja: [184, 258], estampita: [146, 220] };
+  for (const n of nodos) { const h = hondo(n.v), z = [n.x, n.y], a = h ? [en[n.v.de].x, en[n.v.de].y] : [hor[0], hor[1] - 3]; n.pts = curvaRama(a, h ? arqueo(a, z, ARCO_V[n.id] || 0) : P_(...tallo[n.id]), z); [n.r0, n.r1] = [[6.6, 4.4], [3.9, 2.6], [2.8, 2], [2.1, 1.6]][h].map(r => r * e); }
+  return _ga = { W, H, an, A, pan, kx, ky, e, gr: Math.min(kx, ky) >= 1.32, en, nodos, suelo: Math.round(A.y + A.h - 3), tronco: [A.x + 150 * kx, A.y + A.h - 3, hor[1], 21 * e], P_ };
+}
+const estadoV = v => !hayVent(v) || !alcanza_(v) ? 'cerrada' : V(v.id) >= v.costo.length ? 'oro' : V(v.id) ? 'flor' : 'libre';
+const capas = { clave: '', palo: null };
+function paloArbol(G) {
+  const clave = W + '_' + H + '_' + VENTAJAS.map(v => V(v.id) + (alcanza_(v) ? 'a' : 'c')).join(''); if (capas.clave === clave) return capas.palo; capas.clave = clave; const r = semilla(21), flores = [], hojas = [], petalos = []; let n = 0;
+  G.nodos.forEach((q, i) => { const t = V(q.id); if (t) { n++; flores.push([q.x, q.y, i + 1, 1 + Math.min(.6, t * .14)]); const m = q.pts[8]; flores.push([m[0], m[1], i + 40, .55]); } else if (alcanza_(q.v) && hayVent(q.v)) hojas.push([q.x, q.y, i + 1]); }); for (let i = 0; i < n * 5; i++) petalos.push([G.A.x + r() * G.A.w, G.suelo - 8 + r() * 10, 1 + Math.floor(r() * 4)]);
+  return capas.palo = pintaPalo(W, H, { e: G.e, flores, hojas, petalos, tronco: G.tronco, ramas: G.nodos.map(q => ({ pts: q.pts, r0: q.r0, r1: q.r1, viva: !q.v.de || V(q.v.de) > 0 || V(q.id) > 0 })) }).cv();
+}
+const botonesArbol = () => { if (!Arb.canje) return filaBotones([...(faseLista() ? [['otra', 'Boleto del Millón', 'oro', 1.9]] : []), ['pared', 'Títulos', 'si', 1.1], ['cerrar', 'Cerrar', 'madera', .9]]); const v = Arb.sel && ventDe(Arb.sel), c = v ? precioV(v) : 0, puede = v && sePuede(v), t = !v ? 'Tocá una flor' : !hayVent(v) ? 'Fase ' + v.f : !alcanza_(v) ? 'Cerrada' : !c ? V(v.id) >= v.costo.length ? 'Al máximo' : 'Fase ' + V(v.id) : (puede ? 'Canjear por ' : 'Cuesta ') + c; return filaBotones([['canjea', t, puede ? 'oro' : 'gris', 1.15], ['empieza', Arb.seguro > 0 ? 'Sí, empezar' : 'Empezar otra vez', Arb.seguro > 0 ? 'no' : 'si', 1.2]]); };
+
+/* --- pintarlo --- */
+const vosArbol = (ojos, boca, ojy) => spr('vosArb' + ojos + boca + ojy, () => { const b = new Buf(64, 68); titVos(b, 32, 63, .6, posa(pies({ baja: 15, fi: [-14, 0, -.1], fd: [14, 0, -.1] }), { ojos, boca, ojy, mira: .25, bi: [.35, -.75], bd: [.5, -1.35], ceja: -.2 })); return b; });
+const cajitaArbol = () => spr('cajitaArb', () => icono(26, 20, b => { b.rect(3, 7, 20, 12, P.brn3); b.rect(3, 7, 20, 2, P.brn4); b.rect(20, 9, 3, 10, P.brn2); b.poli([[3, 7], [0, 10], [2, 12], [5, 9]], P.brn4); b.poli([[23, 7], [26, 10], [24, 12], [21, 9]], P.brn4); b.rect(10, 13, 6, 1, P.brn1); b.capsula(8, 6, 6, 1, 1.4, P.paper); b.rect(12, 2, 7, 6, P.jat1); b.rect(12, 2, 7, 1, P.jat0); }));
+const letreroRama = t => spr('letRama' + t, () => { const w = anchoTexto(t, { f: 'm' }) + 11, b = new Buf(w, 15); b.rect(0, 2, w, 13, P.ink); b.rect(1, 3, w - 2, 11, P.brn2); b.rect(1, 3, w - 2, 1, P.brn4); b.rect(1, 12, w - 2, 2, P.brn1); b.rect(4, 0, 1, 3, P.ink); b.rect(w - 5, 0, 1, 3, P.ink); escribe(b, t, w >> 1, 5, { f: 'm', c: P.white, al: 'c' }); return b; });
+/* de una cerrada, por dónde hay que empezar para llegar a ella */
+const haciaV = v => { while (v && !alcanza_(v)) v = ventDe(v.de); return v; };
+function dibNodo(q, i) {
+  const v = q.v, G = geoArbol(), est = estadoV(v), n = V(v.id), R = G.gr ? 18 : 14, puede = Arb.canje && sePuede(v), si = Arb.sel === v.id, nace = Arb.nace === v.id ? Arb.nk : 9, s = spr('florV_' + v.id + est + (G.gr ? 1 : 0), () => pintaFlorV(v.id, est, G.gr)); let y = q.y, z = 1;
+  if (nace < .5) { if (Arb.nueva) z = .55 + .45 * rebote(nace / .45); else y -= Math.round(Math.sin(nace / .5 * 3.14) * 6); } else if (puede && !quieto.matches) y -= Math.max(0, Math.round(Math.sin(T * 3.4 + i * 1.7) * 1.6)); const w = Math.round(s.w * z), h = Math.round(s.h * z);
+  if (puede) { g.globalAlpha = quieto.matches ? .5 : .38 + .22 * Math.sin(T * 4 + i); g.fillStyle = css('lem'); const r = R + 7; for (let k = -r; k <= r; k++) { const a = Math.floor(Math.sqrt(r * r - k * k)); g.fillRect(q.x - a, y + k, a * 2, 1); } g.globalAlpha = 1; }
+  if (z === 1) g.drawImage(s.cv(), q.x - (s.w >> 1), y - (s.h >> 1)); else g.drawImage(s.cv(), Math.round(q.x - w / 2), Math.round(y - h / 2), w, h);
+  if (Arb.sel && !si && !alcanza_(ventDe(Arb.sel)) && haciaV(ventDe(Arb.sel)) === v) { const r = R + 6 + (quieto.matches ? 0 : Math.sin(T * 6) * 2); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; caja(q.x + Math.cos(a) * r - 1.5, y + Math.sin(a) * r - 1.5, 3, 3, css('ink')); caja(q.x + Math.cos(a) * r - .5, y + Math.sin(a) * r - .5, 2, 2, css('crim2')); } }
+  /* niveles abajo y, arriba, cuánto cuesta el que sigue */
+  if (est !== 'cerrada') { const m = v.costo.length, p = spr('ptsV' + n + '_' + nivMax(v) + '_' + m, () => pintaPuntosV(n, nivMax(v), m)); g.drawImage(p.cv(), q.x - (p.w >> 1), y + R + (n ? 3 : 1)); const c = precioV(v); if (c) { const t = spr('prV' + c + (puede ? 1 : 0), () => pintaPrecioV(c, puede)); g.drawImage(t.cv(), Math.min(W - t.w - 1, q.x + R - 5 - (t.w > 14 ? 3 : 0)), y - R - 6); } }
+  if (si) { const r = R + (n ? 8 : 5); for (let k = 0; k < 18; k++) { const a = k / 18 * 6.283 + (quieto.matches ? 0 : T * .9), x = q.x + Math.cos(a) * r, yy = y + Math.sin(a) * r; caja(x - 1.5, yy - 1.5, 3, 3, css('ink')); caja(x - .5, yy - .5, k & 1 ? 1 : 2, k & 1 ? 1 : 2, css(k & 1 ? 'white' : 'lem')); } }
+}
+/* al canjear una nueva, la savia sube por las ramas que se abren */
+function dibSavia() {
+  if (!Arb.nueva || Arb.nk > 1.5 || quieto.matches) return; const G = geoArbol(); for (const h of hijasDe(Arb.nace)) { if (!hayVent(h)) continue; const q = G.en[h.id], k = lim((Arb.nk - .12) / .6, 0, 1), m = k * 16; for (let i = 0; i < m; i++) { const [x, y] = q.pts[i], f = 1 - (m - i) / 9; if (f > 0) { g.globalAlpha = f; caja(x - 2, y - 2, 4, 4, css(i > m - 2 ? 'white' : 'lem')); } } g.globalAlpha = 1; const z = (Arb.nk - .72) / .5; if (z > 0 && z < 1) { g.globalAlpha = 1 - z; const r = 12 + z * 18; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; caja(q.x + Math.cos(a) * r - 1, q.y + Math.sin(a) * r - 1, 3, 3, css(i & 1 ? 'lem' : 'white')); } g.globalAlpha = 1; } }
+}
+function dibPanelArbol(G) {
+  const p = G.pan, tx = (t, x, y, o) => rotulo(g, t, x, y, Object.assign({ f: 'd', c: P.ink }, o)), v = Arb.sel && ventDe(Arb.sel), fin = p.y + p.h - 6; poner(cuadro(p.w, p.h, 'papel'), p.x, p.y, 3); let y = p.y + 9; /* un párrafo que no cabe entero no se pone */ const dice = (t, c, f = 'd') => { const a = f === 'd' ? 13 : 10, l = partir(t, p.w - 22, { f }); if (y + a * l.length - (f === 'd' ? 4 : 3) > fin) return false; for (const q of l) { tx(q, p.x + 11, y, { f, c }); y += a; } y += f === 'd' ? 3 : 2; return true; }, toca = () => dice('Tocá una flor para ver qué hace. Cada una que canjeás abre las que siguen en su rama.', P.taupe, 'm') || dice('Tocá una flor para ver qué hace.', P.taupe, 'm');
+  if (!v) {
+    if (Arb.canje) { dice(E.des ? 'Otra vez sin nada' : 'Te quedaste sin nada', P.crim1); dice(E.pre ? 'Los títulos no te los quita nadie: tenés ' + E.pre + (E.pre === 1 ? ' prestigio' : ' prestigios') + ' para canjear.' : 'Ni prestigios para canjear. En la partida que viene, recogé títulos.', P.plum); if (Arb.junto) dice('Recogiste ' + (Arb.junto > 1 ? Arb.junto + ' títulos que habías' : 'un título que habías') + ' dejado sin recoger.', P.taupe, 'm'); dice('Por este despido te queda para siempre: ' + bonoDe(E.des + 1), P.grn1, 'm'); toca(); }
+    else { dice('Aquí solo se mira', P.crim1); dice('Las ventajas se canjean cuando el Boleto del Millón te deja sin nada.', P.plum); if (E.des > 0) dice('Por ' + E.des + (E.des > 1 ? ' despidos: ' : ' despido: ') + BONOS.slice(0, E.des).join(' ') + (E.des > BONOS.length ? ' Y ' + (E.des - BONOS.length) * 10 + '% más de premios.' : ''), P.grn1, 'm'); else dice('Cada despido deja, además, un bono para siempre.', P.grn1, 'm'); toca(); } return;
+  }
+  const n = V(v.id), m = v.costo.length, tope = nivMax(v), hay = hayVent(v), abre = alcanza_(v), c = precioV(v), N = 42; enNicho(ventIco(v.id), p.x + 8, p.y + 8, N, Arb.nace === v.id && Arb.nk < .4 ? 3 : 0); const x = p.x + N + 16; tx(v.t, x, p.y + 9, { c: P.crim1, f: anchoTexto(v.t, { f: 'd' }) > p.w - N - 24 ? 'm' : 'd' });
+  pipsNiv(x, p.y + 25, n, m, tope, Arb.canje && sePuede(v) && Math.sin(T * 6) > 0, Math.min(17, Math.floor((p.w - N - 26) / m) - 2)); tx(!hay ? 'Se abre en la fase ' + v.f : !abre ? 'Rama cerrada' : n >= m ? 'Al máximo' : n >= tope ? 'Sigue en la fase ' + n : n ? 'Nivel ' + n + ' de ' + m : 'Todavía no la tenés', x, p.y + 38, { f: 'm', c: P.taupe });
+  y = p.y + N + 14; const sig = Math.min(n + 1, n >= tope ? Math.max(1, n) : m); dice((n && c ? 'Nivel ' + sig + ': ' : '') + v.d(sig), P.plum); const hj = hijasDe(v.id); if (!abre) dice('Se abre cuando tengás «' + ventDe(v.de).t + '».', P.crim1, 'm'); else if (hay && !n && hj.length) dice('Abre: ' + hj.map(q => q.t).join(', ') + '.', P.grn1, 'm');
+  if (G.an && c) { const t = String(c); y = Math.max(y + 2, fin - 22); tx('Cuesta', p.x + 11, y + 4, { c: P.taupe }); tx(t, p.x + 58, y + 4, { c: E.pre >= c ? P.crim1 : P.can3 }); g.drawImage(titulin().cv(), p.x + 64 + anchoTexto(t, { f: 'd' }), y); }
+}
+function dibArbol() {
+  const G = geoArbol(), ho = Math.floor(T * .35) % 3; dibCabezaPared(Arb.canje ? 'Canjeá tus prestigios' : W > 330 ? 'Árbol de ventajas' : 'Ventajas', spr('cieloA' + W + '_' + H, () => pintaCieloA(W, H, G.suelo, 32))); g.drawImage(paloArbol(G), 0, 0);
+  /* el nombre de cada rama: dos cuelgan de su gajo y el del medio va clavado en el tronco */
+  for (const [t, x, y] of [[RAMAS[0], 108, 260], [RAMAS[1], 150, 271], [RAMAS[2], 193, 260]]) { const s = letreroRama(t), [a, b] = G.P_(x, y); g.drawImage(s.cv(), Math.round(a - s.w / 2), Math.round(b)); }
+  /* el Licenciado, su caja y el zopilote, a la sombra */
+  { const fe = Arb.nk < 1.6, s = vosArbol(fe ? 'feliz' : parpadeo(T, 1) ? 'cerrados' : 'normal', fe ? 'grande' : 'sonrisa', ho === 1 ? .3 : -.8), x = G.P_(G.an ? 25 : 47, 0)[0], y = G.suelo + 4; g.drawImage(cajitaArbol().cv(), Math.round(x + 25), y - 22); g.drawImage(s.cv(), Math.round(x - 32), y - 64 - (fe && !quieto.matches ? Math.round(Math.abs(Math.sin(Arb.nk * 9)) * 3) : 0)); const pi = Math.sin(T * 1.3) > .82; const z = spr('zopArb' + (pi ? 1 : 0), () => pintaZopi(pi ? { dy: 3 } : {})); g.drawImage(z.cv(), Math.round(G.P_(240, 0)[0]), y - 31); }
+  dibSavia(); const o = G.nodos.slice().sort((a, b) => (a.id === Arb.sel ? 1 : 0) - (b.id === Arb.sel ? 1 : 0) || a.y - b.y); for (const q of o) dibNodo(q, G.nodos.indexOf(q));
+  /* pétalos que se sueltan: más mientras más florece */
+  if (!quieto.matches) { const n = Math.min(26, 3 + VENTAJAS.filter(v => V(v.id)).length * 2), al = G.suelo - 60; for (let i = 0; i < n; i++) { const f = 13 + (i % 5) * 4, y = 50 + (T * f + i * 71) % al, x = G.A.x + ((i * 61.7 + Math.sin(T * .9 + i) * 15 + T * 5) % G.A.w), u = Math.floor(T * 4 + i) & 1; caja(x, y, u ? 3 : 2, u ? 1 : 2, i % 3 ? '#ffadc3' : '#e97f9f'); } }
+  dibPanelArbol(G); for (const b of botonesArbol()) boton(b.t, b, b.e, { a: (b.e === 'oro' || b.id === 'empieza' && !VENTAJAS.some(sePuede)) && Math.sin(T * 5) > .3 && !quieto.matches ? 1 : 0 });
+  if (parAvisoK > 0) { const o = { f: 'd', c: P.ink }, w = Math.min(W - 16, anchoTexto(parAviso, o) + 20), l = partir(parAviso, w - 16, o), h = 10 + l.length * 14, x = (W - w) >> 1, y = H - 38 - h; poner(cuadro(w, h, 'papel'), x, y, 3); l.forEach((q, i) => rotulo(g, q, W >> 1, y + 5 + i * 14, Object.assign({ al: 'c' }, o))); }
+}
+function pasaArbol(dt) { const a = Arb.nk; Arb.k += dt; Arb.nk += dt; if (Arb.nueva && a < .72 && Arb.nk >= .72 && hijasDe(Arb.nace).some(hayVent)) Son.abreNuevo(); Arb.seguro = Math.max(0, Arb.seguro - dt); parK += dt; parAvisoK = Math.max(0, parAvisoK - dt); saltaPre = Math.max(0, saltaPre - dt * 4); vive(chis, dt); vive(conf, dt, p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(.2, dt); }); }
+
+/* --- toques y teclas --- */
+function accArbol(id) { if (id === 'canjea') { if (Arb.sel) return canjea(ventDe(Arb.sel)); avisaPared('Tocá una flor del árbol y aquí la canjeás.'); return Son.no(); } if (id === 'empieza') return empiezaOtra(); if (id === 'otra') { Son.toque(); return abreOferta(); } if (id === 'pared') return abrePared(); if (id === 'cerrar') return cierraPared(); }
+const florEn = (x, y) => { const G = geoArbol(); let d = G.gr ? 27 : 23, m = null; for (const q of G.nodos) { const h = Math.hypot(q.x - x, q.y - y); if (h < d) { d = h; m = q; } } return m; };
+function tocaArbol(x, y) { const b = botonesArbol().find(q => dentroDe(q, x, y, 3)); if (b) return accArbol(b.id); if (dentroDe(geoArbol().pan, x, y)) return; const q = florEn(x, y); if (q) return eligeV(q.id); if (Arb.sel) { Arb.sel = ''; Arb.seguro = 0; Son.toque(); } }
+function mueveArbol(dx, dy) { const G = geoArbol(), a = G.en[Arb.sel]; if (!a) return eligeV('estampita'); let m = null, d = 1e9; for (const q of G.nodos) { const x = q.x - a.x, y = q.y - a.y, f = x * dx + y * dy, l = Math.abs(x * dy) + Math.abs(y * dx); if (q !== a && f > 4 && f + l * 1.6 < d) { d = f + l * 1.6; m = q; } } if (m) eligeV(m.id); }
+function teclaArbol(n) {
+  if (n === 'libreta') return Arb.canje ? undefined : cierraPared(); if (n === 'titulos') return Arb.canje ? undefined : abrePared(); if (n === 'oro') return Arb.canje ? empiezaOtra() : faseLista() ? abreOferta() : undefined; if (n === 'ok') return accArbol('canjea'); const m = /^boleto(\d)$/.exec(n), l = m && VENTAJAS.filter(v => Arb.canje ? sePuede(v) : alcanza_(v)); if (m && l[+m[1]]) eligeV(l[+m[1]].id);
+}
+/* ============================================================
    11. MANOS A LA MESA: puntero, teclado y ciclo del juego
    ============================================================ */
 const punta = { x: -99, y: -99, vx: 0, vy: 0, vel: 0, abajo: false, raton: false, h: null }; let frotando = false, raspando = false, foco = null, tarea = null, moviendo = null;
@@ -6246,7 +6550,7 @@ function baja(e) {
   if (modo === 'ayuda') return tocaAyuda(x, y); if (modo === 'campo') return tocaCampo(x, y); if (modo === 'deuda') { const c = cajaDeu(); if (dentroDe(c.sube, x, y, 2)) return pagaDeuda(); if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) return cierraDeuda(); return; }
   if (modo === 'queja') return tocaQueja(x, y);
   if (modo === 'recibo') { const c = cajaRec(); if (dentroDe(c.sube, x, y, 2)) return abona(); if (dentroDe(c.cierra, x, y, 3) || !dentroDe(c, x, y)) return cierraRecibo(); return; }
-  if (modo === 'pared' || modo === 'tienda') return tocaPared(x, y);
+  if (modo === 'pared') return tocaPared(x, y); if (modo === 'arbol') return tocaArbol(x, y);
   if (modo === 'libreta') { const b = botones.find(q => dentroDe(q, x, y, 2)); if (b) { if (b.fn) { Son.toque(); b.fn(); } } else if (!borrar && !preguntaAdelanto && Math.abs(x - W / 2) > Math.min(W - 10, 300) / 2) cierraLibreta(); return; }
   if (sobreMsj(x, y)) { const c = cajaMsj(); if (Msj.k > .3) { if (dentroDe(c.si, x, y, 3)) respondeMensaje(true); else if (dentroDe(c.no, x, y, 3)) respondeMensaje(false); } return; }
   if (Aviso && Aviso.k > .3 && Aviso.k < 3.1 && dentroDe(cajaAviso(), x, y, 3)) { Aviso = null; return abrePared(); }
@@ -6285,7 +6589,7 @@ function mueve(e) {
   lienzo.style.cursor = moviendo || llevaBol() ? 'grabbing' : punta.h ? 'none' : punta.raton && modo === 'mesa' && !sobreMsj(punta.x, punta.y) && enAsa(punta.x, punta.y) ? 'grab' : punta.raton && activo(punta.x, punta.y) ? 'pointer' : 'default';
 }
 function activo(x, y) {
-  if (modo === 'titulo') return botonesTitulo().some(b => dentroDe(b, x, y)); if (modo === 'escenas' || modo === 'charla') return true; if (modo === 'millon') return false; if (modo === 'oferta' || modo === 'ascenso') return dentroDe(cajaOfe().sube, x, y) || dentroDe(cajaOfe().cierra, x, y); if (modo === 'pedido') return cajaPed().menu.some(q => dentroDe(q, x, y)) || dentroDe(cajaPed().cierra, x, y); if (modo === 'mejora' || modo === 'recibo') { const c = modo === 'recibo' ? cajaRec() : cajaMej(); return dentroDe(c.sube, x, y) || dentroDe(c.cierra, x, y); } if (modo === 'ayuda') { const c = cajaAyuda(); return [...c.bot, ...c.pes, c.cierra].some(b => dentroDe(b, x, y)); } if (modo === 'campo') { const c = cajaCampo(); return [...c.bot, ...c.op, c.cierra].some(b => dentroDe(b, x, y)); } if (modo === 'deuda') return dentroDe(cajaDeu().sube, x, y) || dentroDe(cajaDeu().cierra, x, y); if (modo === 'queja') return cajaQue().bot.some(b => dentroDe(b, x, y)) || dentroDe(cajaQue().cierra, x, y); if (modo === 'libreta') return botones.some(b => dentroDe(b, x, y)); if (modo === 'pared' || modo === 'tienda') return botonesPared().some(b => dentroDe(b, x, y)) || modo === 'pared' && hojasPared().some(b => dentroDe(b, x, y)) || (modo === 'pared' ? celdasPared().some(c => E.log[c.l.id] === 1 && dentroDe(c, x, y)) : [...geoTienda().pes, ...geoTienda().cel, geoTienda().compra].some(c => dentroDe(c, x, y)));
+  if (modo === 'titulo') return botonesTitulo().some(b => dentroDe(b, x, y)); if (modo === 'escenas' || modo === 'charla') return true; if (modo === 'millon') return false; if (modo === 'oferta' || modo === 'ascenso') return dentroDe(cajaOfe().sube, x, y) || dentroDe(cajaOfe().cierra, x, y); if (modo === 'pedido') return cajaPed().menu.some(q => dentroDe(q, x, y)) || dentroDe(cajaPed().cierra, x, y); if (modo === 'mejora' || modo === 'recibo') { const c = modo === 'recibo' ? cajaRec() : cajaMej(); return dentroDe(c.sube, x, y) || dentroDe(c.cierra, x, y); } if (modo === 'ayuda') { const c = cajaAyuda(); return [...c.bot, ...c.pes, c.cierra].some(b => dentroDe(b, x, y)); } if (modo === 'campo') { const c = cajaCampo(); return [...c.bot, ...c.op, c.cierra].some(b => dentroDe(b, x, y)); } if (modo === 'deuda') return dentroDe(cajaDeu().sube, x, y) || dentroDe(cajaDeu().cierra, x, y); if (modo === 'queja') return cajaQue().bot.some(b => dentroDe(b, x, y)) || dentroDe(cajaQue().cierra, x, y); if (modo === 'libreta') return botones.some(b => dentroDe(b, x, y)); if (modo === 'pared') return botonesPared().some(b => dentroDe(b, x, y)) || hojasPared().some(b => dentroDe(b, x, y)) || celdasPared().some(c => E.log[c.l.id] === 1 && dentroDe(c, x, y)); if (modo === 'arbol') return botonesArbol().some(b => dentroDe(b, x, y)) || !dentroDe(geoArbol().pan, x, y) && !!florEn(x, y);
   if (sobreMsj(x, y)) { const c = cajaMsj(); return dentroDe(c.si, x, y) || dentroDe(c.no, x, y); } return botonesHud().some(b => dentroDe(b, x, y, 2)) || boletoEn(x, y) >= 0 || !!botonFajo() && dentroDe(botonFajo(), x, y, 4) || dentroDe(L.caja, x, y) || debeRec() && dentroDe(L.recibo, x, y) || (E.fase === 2 ? Ped : Que).cola.some((p, k) => dentroDe(zonaPapel(k), x, y)) || E.paso >= 3 && (dentroDe(L.meta, x, y) || dentroDe(L.oro, x, y)) || enAsa(x, y) || L.perro && hayPerro() && dentroDe(L.perro, x, y) || L.puerco && dentroDe(L.puerco, x, y) || E.paso >= 3 && (dentroDe(L.tablero, x, y) || !B && E.bol >= 2 && !E.mazo.length && (dentroDe(botonOtro(), x, y) || dentroDe(botonCinco(), x, y))) || L.deco.some(d => dentroDe(d, x, y) && (d.n !== 'bote' || E.paso >= 3));
 }
 /* al soltar: basurero, de vuelta a su lugar o, si fue un toque, cuánto falta para el otro cipitillo */
@@ -6293,17 +6597,16 @@ function sueltaArrastre() {
   if (B) B.agarre = moviendo; moviendo = null; if (!B || B.est !== 'listo') return; const d = Math.hypot(B.mx, B.my); if (sobrePerro(punta.x, punta.y) && d > 20) { if (daMesaAlPerro({ x: punta.x, y: punta.y })) return; } else if ((sobreBote(punta.x, punta.y) && d > 20 || d > 105 && perdido(B)) && tiraBoleto()) { B.de = { x: punta.x, y: punta.y }; return; } B.vuelve = 1;
   if (d < 6) { B.mx = B.my = 0; const id = clase(B.t), n = nivelCat(id), f = n < NIVELES ? Math.max(1, Math.ceil((xpDe(id)[n] - (E.cat[id] || 0)) / (1 + V('memoria') * .3))) : 0; Son.toque(); voz(f ? (n < 5 ? 'Cipitillos: ' + n + ' de 5. ' : 'Cipitillos de oro: ' + (n - 5) + ' de 5. ') + (f > 1 ? 'Faltan ' + f + ' boletos' : 'Falta un boleto') + ' de estos para el otro.' : 'Los cinco cipitillos de oro ya viven aquí.', true); }
 }
-/* --- pared de títulos y tienda: toques y teclas --- */
-function botonPared(id) { if (id === 'tienda') return abreTienda(); if (id === 'pared') return abrePared(); if (id === 'cerrar') return cierraPared(); if (id === 'otra') { Son.toque(); E.sabe.ti = 1; if (modo === 'pared') return abreTienda(); abreOferta(); } }
+/* --- pared de títulos: toques y teclas --- */
+function botonPared(id) { if (id === 'arbol') return miraArbol(); if (id === 'cerrar') return cierraPared(); if (id === 'otra') { Son.toque(); abreOferta(); } }
 function recogeCelda(c) { if (!recoge(c.l)) return false; vuelaT.push({ x: c.x + (c.w >> 1) - 13, y: c.y + (c.h >> 1) - 10, k: 0, d: .5 }); for (let i = 0; i < 7; i++) chis.push({ x: c.x + Math.random() * c.w, y: c.y + Math.random() * c.h, k: -i * .04, d: .4 }); if (logrosDe(parPag).every(l => E.log[l.id] === 2)) { confeti(120); avisaPared([, '¡Los diez títulos! Ya no cabe otro clavo.', '¡Los diez de la fase 2! Vas a necesitar otra pared.', '¡Los treinta! Ya ni la universidad tiene tantos.'][parPag]); } return true; }
 function tocaPared(x, y) {
-  const b = botonesPared().find(q => dentroDe(q, x, y, 3)); if (b) return botonPared(b.id); const h = modo === 'pared' && hojasPared().find(q => dentroDe(q, x, y, 3)); if (h) { parPag = h.f; return Son.papel(); }
-  if (modo === 'pared') { const c = celdasPared().find(q => dentroDe(q, x, y)); if (c && !recogeCelda(c)) { Son.toque(); if (E.log[c.l.id] === 2) avisaPared(c.l.t + '. Ya está en la pared.'); else { const v = c.l.v(); avisaPared(c.l.q + (c.l.n > 1 ? '. Vas ' + v + ' de ' + c.l.n + '.' : '.')); } } return; }
-  tocaTienda(x, y);
+  const b = botonesPared().find(q => dentroDe(q, x, y, 3)); if (b) return botonPared(b.id); const h = hojasPared().find(q => dentroDe(q, x, y, 3)); if (h) { parPag = h.f; return Son.papel(); }
+  const c = celdasPared().find(q => dentroDe(q, x, y)); if (c && !recogeCelda(c)) { Son.toque(); if (E.log[c.l.id] === 2) avisaPared(c.l.t + '. Ya está en la pared.'); else { const v = c.l.v(); avisaPared(c.l.q + (c.l.n > 1 ? '. Vas ' + v + ' de ' + c.l.n + '.' : '.')); } }
 }
 function teclaPared(n) {
-  if (n === 'libreta') return cierraPared(); if (n === 'titulos') return modo === 'pared' ? abreTienda() : abrePared(); const m = /^boleto(\d)$/.exec(n); if (modo === 'tienda') { const l = VENTAJAS.filter(v => v.r === ramaV), i = l.findIndex(v => v.id === ventE); if (m && l[+m[1]]) eligeVent(l[+m[1]].id); else if (n === 'sigue') { if (i + 1 < l.length) eligeVent(l[i + 1].id); else eligeRama((ramaV + 1) % 3); } else if (n === 'ok') { saltoVent = ventE; parK = 0; compraVentaja(ventDe(ventE)); } return; }
-  const c = celdasPared().find(q => E.log[q.l.id] === 1); if (c) recogeCelda(c); else if (m && hojasPared()[m[1]]) { parPag = +m[1] + 1; Son.papel(); } else if (n === 'ok') abreTienda();
+  if (n === 'libreta') return cierraPared(); if (n === 'titulos') return miraArbol(); const m = /^boleto(\d)$/.exec(n);
+  const c = celdasPared().find(q => E.log[q.l.id] === 1); if (c) recogeCelda(c); else if (m && hojasPared()[m[1]]) { parPag = +m[1] + 1; Son.papel(); } else if (n === 'ok') miraArbol();
 }
 function sube(e) { if (otroDedo(e)) return; Son.abre(); punta.abajo = false; punta.falta = 0; punta.mini = -1; if (moviendo) sueltaArrastre(); if (tomado) sueltaTomado(punta.x, punta.y, e.type === 'pointercancel'); frotando = raspando = false; if (!punta.raton) punta.h = null; else punta.h = mano(punta.x, punta.y); }
 lienzo.addEventListener('pointerdown', e => { if (e.button) return; try { lienzo.setPointerCapture(e.pointerId); } catch (x) { /* sigue */ } e.preventDefault(); baja(e); });
@@ -6317,27 +6620,27 @@ const acciones = {
 };
 const zonaFoco = f => modo === 'titulo' ? botonesTitulo()[0] : modo === 'mejora' ? cajaMej().sube : modo === 'recibo' ? cajaRec().sube : modo === 'oferta' || modo === 'ascenso' ? cajaOfe().sube : modo !== 'mesa' ? null : f === 'titulos' ? L.deco.find(d => d.n === 'diploma') || botonesHud()[0] : f === 'perro' ? (hayPerro() ? L.perro : null) : f === 'ayuda' || f === 'campo' ? (E.paso >= 3 ? casilla(f === 'campo' ? 3 : 2) : null) : f === 'fajo' ? botonFajo() : f === 'tirar' ? bote() : f === 'recibo' ? (debeRec() ? L.recibo : null) : f === 'meta' || f === 'oro' ? (E.paso >= 3 ? L[f] : null) : f === 'pedido' ? (Ped.cola.length || Que.cola.length ? zonaPapel(0) : null) : f === 'lavar' ? { x: L.huacal.x - R_HUACAL, y: L.huacal.y - R_HUACAL, w: R_HUACAL * 2, h: R_HUACAL * 2 } : f === 'raspar' ? L.sitio : f === 'cora' ? casilla(0) : f === 'ele' ? casilla(1) : f === 'contestar' || f === 'ignorar' ? (Msj ? cajaMsj()[f === 'contestar' ? 'si' : 'no'] : null) : f.startsWith('boleto') ? (E.paso >= 3 ? { x: L.tablero.x + 3 + f.slice(6) * L.tablero.paso, y: L.tablero.y + 6, w: L.tablero.mw, h: L.tablero.mh } : null) : botonesHud().find(b => b.id === f);
 function accion(n) {
-  if (!L) return; if (atras) return ponAlDia(); ultimoToque = T; Son.abre(); Son.prende(E.son); if (n === 'sonido' || n === 'musica') return acciones[n](); if (modo === 'titulo') return tocaTitulo(vieja ? 'sigue' : 'nueva'); if (modo === 'escenas') return avanzaEscena(); if (modo === 'charla') return avanzaCharla(); if (modo === 'recibo') return n === 'libreta' ? cierraRecibo() : abona(); if (modo === 'deuda') return n === 'libreta' ? cierraDeuda() : pagaDeuda(); if (modo === 'queja') { const m = /^boleto(\d)$/.exec(n); return n === 'libreta' ? cierraQueja() : m ? respondeQueja(+m[1]) : undefined; } if (modo === 'ayuda') { const m = /^boleto(\d)$/.exec(n), c = cajaAyuda(), b = m && c.bot[+m[1]]; if (n === 'libreta') return cierraAyuda(); if (n === 'ayuda' && c.pes.length) { hojaA = 1 - hojaA; return Son.papel(); } return b ? b.emp === undefined ? compraAyuda(b.q) : contrata(b.emp) : undefined; } if (modo === 'campo') { const m = /^boleto(\d)$/.exec(n), q = m && cajaCampo().bot[+m[1]]; return n === 'libreta' || n === 'campo' ? cierraCampo() : n === 'fajo' ? cambiaFajo() : q ? subeMesa(q.q) : undefined; } if (modo === 'ascenso') return n === 'libreta' ? cierraAscenso() : asciende(); if (modo === 'oferta') return n === 'libreta' ? cierraOferta() : !firma ? pideFirma() : n === 'contestar' ? compraMillon() : cierraOferta(); if (modo === 'millon') return teclaMillon(); if (modo === 'pedido') { const m = /^boleto(\d)$/.exec(n); return n === 'libreta' ? cierraPedido() : m && PLATILLOS[m[1]] ? ponPlatillo(PLATILLOS[m[1]]) : undefined; } if (modo === 'pared' || modo === 'tienda') return teclaPared(n); if (modo === 'mejora' && mejora === 1 && /^boleto[0-4]$/.test(n)) return eligeSue(estante()[+n[6]]); if (modo === 'mejora') return n === 'libreta' ? cierraMejora() : (n === 'cora' || n === 'ele') && (n === 'ele' ? 1 : 0) !== mejora ? abreMejora(n === 'ele' ? 1 : 0) : subeMejora();
+  if (!L) return; if (atras) return ponAlDia(); ultimoToque = T; Son.abre(); Son.prende(E.son); if (n === 'sonido' || n === 'musica') return acciones[n](); if (modo === 'titulo') return tocaTitulo(vieja ? 'sigue' : 'nueva'); if (modo === 'escenas') return avanzaEscena(); if (modo === 'charla') return avanzaCharla(); if (modo === 'recibo') return n === 'libreta' ? cierraRecibo() : abona(); if (modo === 'deuda') return n === 'libreta' ? cierraDeuda() : pagaDeuda(); if (modo === 'queja') { const m = /^boleto(\d)$/.exec(n); return n === 'libreta' ? cierraQueja() : m ? respondeQueja(+m[1]) : undefined; } if (modo === 'ayuda') { const m = /^boleto(\d)$/.exec(n), c = cajaAyuda(), b = m && c.bot[+m[1]]; if (n === 'libreta') return cierraAyuda(); if (n === 'ayuda' && c.pes.length) { hojaA = 1 - hojaA; return Son.papel(); } return b ? b.emp === undefined ? compraAyuda(b.q) : contrata(b.emp) : undefined; } if (modo === 'campo') { const m = /^boleto(\d)$/.exec(n), q = m && cajaCampo().bot[+m[1]]; return n === 'libreta' || n === 'campo' ? cierraCampo() : n === 'fajo' ? cambiaFajo() : q ? subeMesa(q.q) : undefined; } if (modo === 'ascenso') return n === 'libreta' ? cierraAscenso() : asciende(); if (modo === 'oferta') return n === 'libreta' ? cierraOferta() : !firma ? pideFirma() : n === 'contestar' ? compraMillon() : cierraOferta(); if (modo === 'millon') return teclaMillon(); if (modo === 'pedido') { const m = /^boleto(\d)$/.exec(n); return n === 'libreta' ? cierraPedido() : m && PLATILLOS[m[1]] ? ponPlatillo(PLATILLOS[m[1]]) : undefined; } if (modo === 'pared') return teclaPared(n); if (modo === 'arbol') return teclaArbol(n); if (modo === 'mejora' && mejora === 1 && /^boleto[0-4]$/.test(n)) return eligeSue(estante()[+n[6]]); if (modo === 'mejora') return n === 'libreta' ? cierraMejora() : (n === 'cora' || n === 'ele') && (n === 'ele' ? 1 : 0) !== mejora ? abreMejora(n === 'ele' ? 1 : 0) : subeMejora();
   if (modo === 'libreta' && n !== 'libreta') return; if (E.paso < 3 && /^(boleto|cora|ele|ayuda|campo|fajo|tirar|recibo|titulos|perro|meta|oro|pedido)/.test(n)) return; if (acciones[n]) acciones[n]();
 }
 for (const b of document.querySelectorAll('[data-acc]')) { b.addEventListener('click', () => accion(b.dataset.acc)); b.addEventListener('focus', () => { foco = b.matches(':focus-visible') ? b.dataset.acc : null; }); b.addEventListener('blur', () => { foco = null; }); }
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; if (atras) { e.preventDefault(); return ponAlDia(); } const k = e.key.toLowerCase(), n = { l: 'lavar', r: 'raspar', 1: 'boleto0', 2: 'boleto1', 3: 'boleto2', c: 'cora', e: 'ele', y: 'contestar', n: 'ignorar', t: 'tirar', p: 'recibo', g: 'titulos', d: 'perro', h: 'ayuda', 4: 'boleto3', 5: 'boleto4', 6: 'boleto5', k: 'pedido', o: 'oro', a: 'meta', j: 'campo', f: 'fajo', m: 'sonido', b: 'musica', escape: 'libreta' }[k];
   if (n) { e.preventDefault(); if (e.repeat && n !== 'lavar' && n !== 'raspar') return; if (n === 'libreta' && modo === 'escenas') return finEscenas(); if (n === 'libreta' && modo === 'titulo') return; accion(n); }
-  else if ((k === ' ' || k === 'enter') && (modo === 'pared' || modo === 'tienda')) { e.preventDefault(); if (!e.repeat) teclaPared('ok'); } else if (modo === 'tienda' && /^arrow(right|down)$/.test(k)) { e.preventDefault(); teclaPared('sigue'); }
+  else if ((k === ' ' || k === 'enter') && (modo === 'pared' || modo === 'arbol')) { e.preventDefault(); if (!e.repeat) modo === 'pared' ? teclaPared('ok') : teclaArbol('ok'); } else if (modo === 'arbol' && /^arrow/.test(k)) { e.preventDefault(); const d = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k]; mueveArbol(d[0], d[1]); }
   else if ((k === ' ' || k === 'enter') && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.acc)) { e.preventDefault(); accion(B ? 'raspar' : 'lavar'); }
 });
 
 /* --- lo que pasa en cada instante --- */
 function pasa(dt) {
-  T += dt; Son.mide(); Mus.late(modo === 'titulo' ? 'mirador' : modo === 'escenas' ? relato()[esc.i].fondo : 'mesa'); negro = Math.max(0, negro - dt * 2.6); temblor *= Math.pow(.02, dt); avisaDinero = Math.max(0, avisaDinero - dt); salto = Math.max(0, salto - dt * 5); mejK = Math.max(0, mejK - dt * 3); vicLat = Math.max(0, vicLat - dt * 2.4); reca = Math.max(0, reca - dt); logro = Math.max(0, logro - dt); recK = Math.max(0, recK - dt * 3); saltoBote = Math.max(0, saltoBote - dt * 3); { const q = E.mama && E.rec === 0 ? 0 : 1; luzK += lim(q - luzK, -dt * 1.4, dt * 2.6); } if (Cipi && (Cipi.k += dt) > Cipi.d) Cipi = null; vive(vuelan, dt); vicVis += (E.vicio - vicVis) * Math.min(1, dt * 7);
+  T += dt; Son.mide(); Mus.late(modo === 'titulo' || modo === 'arbol' && Arb.canje ? 'mirador' : modo === 'escenas' ? relato()[esc.i].fondo : 'mesa'); negro = Math.max(0, negro - dt * 2.6); temblor *= Math.pow(.02, dt); avisaDinero = Math.max(0, avisaDinero - dt); salto = Math.max(0, salto - dt * 5); mejK = Math.max(0, mejK - dt * 3); vicLat = Math.max(0, vicLat - dt * 2.4); reca = Math.max(0, reca - dt); logro = Math.max(0, logro - dt); recK = Math.max(0, recK - dt * 3); saltoBote = Math.max(0, saltoBote - dt * 3); { const q = E.mama && E.rec === 0 ? 0 : 1; luzK += lim(q - luzK, -dt * 1.4, dt * 2.6); } if (Cipi && (Cipi.k += dt) > Cipi.d) Cipi = null; vive(vuelan, dt); vicVis += (E.vicio - vicVis) * Math.min(1, dt * 7);
   punta.vel += ((punta.rec || 0) / Math.max(dt, .001) - punta.vel) * .4; punta.vx = (punta.dx || 0) / Math.max(dt, .001); punta.vy = (punta.dy || 0) / Math.max(dt, .001); punta.rec = punta.dx = punta.dy = 0; giroCora += (lim(punta.vx * .001, -.42, .42) - giroCora) * .25;
   /* primero avanza la voz; la escena, el texto y los gestos van a su paso */
   Habla.pasa(dt); if (modo === 'escenas') esc.t = Habla.G && Habla.ata === esc && Habla.ati === esc.i ? Math.max(esc.t, Habla.x0 + Habla.k) : esc.t + dt; Habla.mira();
   if (modo === 'escenas') { const h = relato()[esc.i]; if (esc.t > pausaMomento(h) && !quieto.matches && negro <= 0) { avanzaEscena(true); return; } while (esc.s < h.sfx.length && esc.t >= h.sfx[esc.s][0]) h.sfx[esc.s++][1](); for (const x of h.textos) { const n = x.de ? Habla.letras(dicho(h, x), esc.t - x.t) : Math.floor((esc.t - x.t) * VEL); if (n > 0 && n < (x.narra || x.cartel || x.globo).length && n % 3 === 0 && n !== esc.l && (!x.de || !Habla.on)) { esc.l = n; Son.letra(x.de); } } }
   if (charla) { const t = charla.l[charla.i][1], a = Math.floor(charla.n); charla.n = Habla.clave === 'c' + charla.i + t ? Math.max(a, Habla.van(t)) : 0; if (Math.floor(charla.n) > a && a % 3 === 0 && !Habla.on) Son.letra(charla.l[charla.i][0]); }
-  if (modo === 'pared' || modo === 'tienda') { parK += dt; parAvisoK = Math.max(0, parAvisoK - dt); saltaPre = Math.max(0, saltaPre - dt * 4); vive(vuelaT, dt, (v, fin) => { if (fin) saltaPre = 1; }); vive(chis, dt); vive(conf, dt, p => { p.x += p.vx * dt; p.y += p.vy * dt; }); }
-  if (/^(titulo|escenas|libreta|mejora|recibo|pared|tienda|oferta|ascenso|pedido|ayuda|campo|deuda|queja)$/.test(modo)) { Son.roce('frote', 0); Son.roce('raspe', 0); if (!/^(mejora|recibo|oferta|ascenso|pedido|ayuda|campo|deuda|queja)$/.test(modo)) return; }
+  if (modo === 'arbol') pasaArbol(dt); if (modo === 'pared') { parK += dt; parAvisoK = Math.max(0, parAvisoK - dt); saltaPre = Math.max(0, saltaPre - dt * 4); vive(vuelaT, dt, (v, fin) => { if (fin) saltaPre = 1; }); vive(chis, dt); vive(conf, dt, p => { p.x += p.vx * dt; p.y += p.vy * dt; }); }
+  if (/^(titulo|escenas|libreta|mejora|recibo|pared|arbol|oferta|ascenso|pedido|ayuda|campo|deuda|queja)$/.test(modo)) { Son.roce('frote', 0); Son.roce('raspe', 0); if (!/^(mejora|recibo|oferta|ascenso|pedido|ayuda|campo|deuda|queja)$/.test(modo)) return; }
   if (modo === 'millon') { if (tarea && tarea.t === 'millon') { tarea.q -= dt; rasparMillonSolo(dt); if (tarea && tarea.q <= 0) tarea = null; } pasaMillon(dt); if (modo !== 'millon') return; } else if (modo === 'pedido') pasaPedido(dt); else if (modo === 'queja') pasaQueja(dt);
   if (modo === 'mesa') pasaPrestigio(dt);
   if (tarea && modo === 'mesa') { tarea.q -= dt; tarea.t === 'lavar' ? lavarSolo(dt) : rasparSolo(dt); if (tarea.q <= 0) { tarea = null; delete auto.paste; delete auto.cora; } }
@@ -6374,7 +6677,7 @@ function pasa(dt) {
 let ultFondo = 0; function adelanta() { if (T - ultFondo < .5) return; ultFondo = T; const f = (esc.lista ? [...new Set(esc.lista.map(q => q.fondo))] : ['mirador', 'calle', 'casa', 'jat']).find(k => !Cine.fondos.has(k + W + 'x' + H)); if (f) fondoCine(f, M); }
 let antes = 0, ultimoToque = 0, salteo = 0, fallas = 0;
 /* si algo se rompe y la pantalla se queda pegada, no hay que empezar de nuevo: una animación rota se salta y la mesa se arma otra vez con lo guardado */
-function revive() { if (modo === 'escenas' && esc.fin) return finEscenas(); modo = 'mesa'; escribeYa(); const s = laMejor(); if (s) { E = s; Mil = null; Ped.cola.length = 0; Ped.act = null; } armar(); reinicia(); }
+function revive() { if (modo === 'escenas' && esc.fin) return finEscenas(); if (modo === 'arbol' && Arb.canje) return otraPartida(); modo = 'mesa'; escribeYa(); const s = laMejor(); if (s) { E = s; Mil = null; Ped.cola.length = 0; Ped.act = null; } armar(); reinicia(); }
 function cuadroSeguro(dt) { try { pasa(dt); dibuja(); fallas = 0; } catch (e) { if (++fallas === 1) setTimeout(() => { throw e; }); if (fallas === 40) try { revive(); } catch (x) { /* se intenta una vez */ } } }
 /* sin nadie jugando baja a 20 cuadros por segundo, para cuidar la batería */
 const ocioso = () => (modo === 'mesa' && !Msj && !Aviso && !Cha && Rad.on <= 0 || modo === 'titulo') && T - ultimoToque > 6 && !tarea && !mon.length && !flo.length && !B0 && !Lav.seva && !reca && !Ped.cola.length && !Que.cola.length && !Zop.v && !lavaSolo && !Moto.v && !E.per.c.length && (!B || B.est === 'listo') && !tomado && !Mesa.some(q => q.k < 1);
