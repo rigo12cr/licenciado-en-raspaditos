@@ -8,28 +8,35 @@ Te graduaste de Letras, no salió trabajo y terminaste de lavaplatos. Un amigo t
 
 ## Cómo se juega
 
-- **Lavá platos:** frotá el plato con el dedo o el mouse. Cada uno paga $2, y $3 cuando vuelve la luz.
-- **Raspá boletos:** comprá uno en el mostrador y raspalo con la cora. Cada boleto trae su propio juego. En la fase 1: tres iguales, números de la suerte, tres en raya, bingo y la escalera. En la fase 2: tragamonedas, el cofre, carrera de gallos, ruleta y buscaminas. El premio mayor es treinta veces lo que cuesta. Los boletos más caros se abren cuando juntás suficiente dinero.
+- **Lavá platos:** frotá el plato con el dedo o el mouse. Cada uno paga $2 en la fase 1, $600 en la 2 y $45,000 en la 3. De vez en cuando se quiebra uno, y con mucho vicio se quiebran más.
+- **Raspá boletos:** comprá uno en el mostrador y raspalo con la cora. Cada boleto trae su propio juego.
+- **Buscá el premio mayor:** paga treinta veces lo que cuesta el boleto, y el súper premio, cien. En cada partida, la primera vez que un boleto te lo da también te deja prestigios.
+- **Juntá cipitillos:** cada clase de boleto sube hasta diez niveles mientras más abrís, y cada nivel aumenta sus premios. Al tercero sale al mostrador el boleto que sigue.
 - **Acumulá:** tocá varias veces el mostrador, o dejalo apretado, y los boletos se apilan en la mesa.
-- **Tirá lo que no sirve:** si ya salieron figuras distintas, revisá el bono y arrastrá el boleto al basurero.
-- **Ayudá a tu mamá:** pagá por abonos la luz, el agua, la renta, la vacuna del chucho y el gas. Cada cosa deja una ayuda para esa partida: un foco que avisa, platos de dos en dos, una alcancía, un chucho que escarba el basurero y pupusas que dan boletos gratis.
-- **Juntá cipitillos:** cada clase de boleto sube hasta cinco niveles mientras más abrís, y cada nivel aumenta sus premios.
+- **Tirá lo que no sirve:** si ya perdiste, revisá el bono y arrastrá el boleto al basurero.
+- **Traé ayudantes:** el perrito raspa los boletos que le des, pero se cansa y duerme su siesta. El zopilote le lleva los de la pila y, con confianza, hasta sale a comprarlos.
+- **Ayudá a tu mamá:** pagá por abonos la luz, el agua, la renta, la vacuna del chucho y el gas. Cada cosa deja una ayuda para esa partida.
 - **Mejorá:** tocá la caja de herramientas para subir de nivel la cora y el elefantito. Cada boleto tiene su propia suerte.
+- **Si te quedás sin nada,** Chepe te presta. Después se cobra con una parte de cada premio, hasta que quedés a mano.
 - **Cuidado con el vicio:** raspar lo sube, lavar platos lo baja.
 
 ## Las fases
 
-- **Fase 1, Pizza Wolf:** lavaplatos. Al juntar $25,000 podés renunciar por las buenas y buscar un trabajo mejor. No se gastan: se van con vos.
-- **Fase 2, Pollo Cuzcatlán:** supervisor, con un gallo de jefe. Se empieza con $25,000 y la meta son $250,000. Cuando cuelgue un papelito, tocalo y armá el pedido antes de que se acabe la propina. Con lo que ganés vas pagando un carro, tu propia pupusería, la casita de tu mamá y un viaje a la playa.
+- **Fase 1, Pizza Wolf:** lavaplatos. Boletos de tres iguales, números de la suerte, tres en raya, bingo y la escalera. Al juntar $50,000 podés renunciar por las buenas y buscar un trabajo mejor.
+- **Fase 2, Pollo Cuzcatlán:** supervisor, con un gallo de jefe. Boletos de tragamonedas, el cofre, carrera de gallos, ruleta y buscaminas. Cuando cuelgue un papelito, tocalo y armá el pedido antes de que se acabe la propina. La meta son $5 millones.
+- **Fase 3, otra vez Pizza Wolf:** el lobo no puede con los platos y te ruega que volvás, ahora de gerente. Boletos de dados, memoria de parejas, piñata, caja fuerte y veintiuno. Los clientes se quejan y vos escogés qué contestar, y podés contratar a cuatro empleados. La meta son $500 millones.
+
+El dinero de la meta no se gasta: con eso empezás la fase que sigue. En cada una hay cosas que pagar para tu mamá y para vos: un carro, una pupusería, la casita, un viaje a la playa, y más adelante su carrera y una biblioteca.
 
 ## Títulos y ventajas
 
 - **Ganá títulos:** hay diez logros por fase. Cada uno es un título de Letras y Literatura, y cada título es un prestigio. Tocá el diploma de la mesa, o abrí el cuaderno, para recogerlos.
-- **Empezá otra partida:** cuando pagás las cosas de mamá, llegás a la meta o ya vas en la fase 2, Chepe te ofrece el Boleto del Millón. Firmás, entregás todo lo que tenés y, si no salen los tres comodines, te despiden y volvés a la fase 1. El dinero se pierde, pero los prestigios y las ventajas se quedan para siempre: un perrito que abre boletos, una esponja mágica, una estampita de la suerte, un radio que pone tu cumbia y un compa que trae boletos dorados.
+- **Comprá ventajas:** hay 24, en tres ramas: ayudantes, boletos y trabajo. Se pagan con prestigios y se quedan para siempre.
+- **Empezá otra partida:** cuando pagás las cosas de mamá, llegás a la meta o ya vas en la fase 2, Chepe te ofrece el Boleto del Millón. Firmás, entregás todo lo que tenés y, si no salen los tres comodines, te despiden y volvés a la fase 1. El dinero se pierde, pero los prestigios y las ventajas se quedan, y cada despido te deja un bono para siempre.
 
 La partida se guarda sola en tu navegador, con una copia de respaldo. Si abrís el juego en varias pestañas, sigue siempre la partida más nueva. Con la bocina de arriba se apaga la música o todo el sonido.
 
-En compu también se puede con el teclado: `L` lava, `R` raspa, `1` a `5` compran boletos, `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido y ahí `1` a `6` ponen cada cosa, `A` abre el trabajo que sigue, `O` abre el Boleto del Millón, `D` le da un boleto al perrito, `G` abre los títulos y las ventajas, `C` y `E` abren las mejoras.
+En compu también se puede con el teclado: `L` lava, `R` raspa, `1` a `5` compran boletos, `T` tira el boleto, `P` abre el recibo o la misión, `K` abre un pedido o una queja y ahí los números escogen, `H` abre los ayudantes, `D` le da un boleto al perrito, `A` abre el trabajo que sigue, `O` abre el Boleto del Millón, `G` abre los títulos y las ventajas, `C` y `E` abren las mejoras.
 
 ## Aclaraciones
 
