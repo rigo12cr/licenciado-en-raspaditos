@@ -783,7 +783,7 @@ fig('cadejo', b => {
   for (const l of [-1, 1]) { b.poli([[17 + l * 3, 15], [17 + l * 10, 12.6], [17 + l * 9, 18], [17 + l * 4, 18.6]], P.ink); b.elipse(17 + l * 6.4, 15.8, 2.4, 1.9, P.blu4); b.rect(17 + l * 6.4 - .5, 15, 2, 2, P.white); } b.elipse(17, 25, 5.6, 4.6, w1); b.elipse(17, 22.4, 3, 2.2, P.ink); b.rect(16.4, 24, 1, 3, P.ink); b.linea(13.4, 27.6, 20.6, 27.6, P.ink);
 });
 fig('luna', b => { b.disco(17, 17, 14, (x, y, dx, dy, r) => Math.hypot(dx - .46, dy + .2) < .82 ? 0 : r > .9 ? P.or2 : dx + dy < -.5 ? P.lem : P.yel1); for (const [x, y, r] of [[8, 20, 2], [12, 27, 1.6], [5.6, 14, 1.2]]) b.disco(x, y, r, P.or2); for (const [x, y, s] of [[24, 9, 3], [28, 20, 2], [20, 17, 1]]) { b.rect(x - s, y, s * 2 + 1, 1, P.white); b.rect(x, y - s, 1, s * 2 + 1, P.white); } });
-fig('candela', b => { b.elipse(17, 29, 12, 3.6, luz3('lem', 'yel1', 'brn2')); b.elipse(17, 28, 8, 2, P.brn2); b.rect(12, 14, 10, 15, P.paper); b.rect(19, 14, 3, 15, P.paper2); b.rect(12, 14, 2, 8, P.white); b.elipse(17, 14, 5, 1.8, P.paper2); b.rect(10, 16, 3, 7, P.paper); b.elipse(17, 7.4, 4, 6, P.or2); b.elipse(17, 8.6, 2.8, 4.4, P.yel1); b.elipse(17, 10, 1.6, 2.6, P.white); b.rect(16.4, 12, 1, 3, P.ink); });
+fig('candela', b => { /* palmatoria azul con su agarradera: el color y el hueco debajo de la llama evitan que parezca campana */ b.elipse(28, 26, 5, 4.6, (x, y, dx, dy, r) => r > .5 ? P.blu1 : 0); b.elipse(16, 29, 13, 3.8, P.blu1); b.elipse(16, 28, 13, 3.4, P.blu3); b.elipse(16, 27.6, 8, 1.8, P.blu1); b.rect(11, 13, 10, 15, P.white); b.rect(17, 13, 4, 15, P.st3); b.rect(11, 13, 10, 2, P.cer); b.rect(12, 15, 2, 5, P.cer); b.rect(15, 10, 2, 4, P.ink); b.poli([[16, 0], [20, 6], [19, 10], [13, 10], [12, 6]], P.or2); b.poli([[16, 3], [18, 7], [17.4, 9.6], [14.6, 9.6], [14, 7]], P.lem); });
 fig('huella', b => { const c = luz3('blu4', 'blu3', 'blu2', .4, .6); b.elipse(17, 22, 9, 7.6, c); b.elipse(17, 27, 5, 2.4, P.blu2); for (const [x, y] of [[5.6, 14], [12, 6.6], [22, 6.6], [28.4, 14]]) b.elipse(x, y, 4, 5.2, c); });
 fig('llave', b => { const c = luz3('lem', 'yel1', 'or2', .3, .5); b.disco(10, 10, 8, (x, y, dx, dy, r) => r < .42 ? 0 : c(x, y, dx, dy)); b.linea(15, 15, 29, 29, P.yel1, 4); b.linea(15, 14, 28, 27, P.lem, 1); b.linea(24, 27, 20, 31, P.or2, 3); b.linea(28, 23, 31, 20, P.or2, 0); b.linea(20, 23, 17, 26, P.or2, 3); });
 /* --- Jaguar y ruinas --- */
@@ -881,9 +881,13 @@ function pintaMiniCerrado(lleva, son, w = 50, h = 42) {
   b.pega(ICO_CANDADO, (w >> 1) - 9, son ? 4 : 9); if (son) for (let i = 0; i < son; i++) { const c = cipiCabeza(), x = Math.round(w / 2 - son * 5 + i * 10) - 1; b.pega(i < lleva ? c : c.silueta(P.red0), x, h - 15); } return b;
 }
 /* precio: papelito pegado */
-function pintaPrecio(txt, puedo, max = 99) {
-  const chica = anchoTexto(txt, { f: 'm', b: true }) + 9 > max; if (chica) { const o = anchoTexto(txt, { f: 'm' }) + 7 > max ? { f: 's' } : { f: 'm' }, w = anchoTexto(txt, o) + 7, b = new Buf(w, 14); b.rect(1, 1, w - 1, 13, P.ink); b.rect(0, 0, w, 13, P.ink); b.rect(1, 1, w - 2, 11, puedo ? P.lem : P.can1); b.rect(1, 10, w - 2, 2, puedo ? P.yel1 : P.can2); escribe(b, txt, 4, o.f === 's' ? 4 : 3, Object.assign(o, { c: puedo ? P.red0 : P.can3 })); return b; }
-  const w = anchoTexto(txt, { f: 'm', b: true }) + 9, b = new Buf(w, 15); b.rect(1, 1, w - 1, 14, P.ink); b.rect(0, 0, w, 13, P.ink); b.rect(1, 1, w - 2, 11, puedo ? P.lem : P.can1); b.rect(1, 10, w - 2, 2, puedo ? P.yel1 : P.can2); escribe(b, txt, 5, 3, { f: 'm', b: true, c: puedo ? P.red0 : P.can3 }); return b; }
+function pintaPrecio(txt, puedo, w, neg) {
+  const b = new Buf(w + 1, 15), o = { f: 'm', b: neg }; b.rect(1, 1, w, 14, P.ink); b.rect(0, 0, w, 13, P.ink); b.rect(1, 1, w - 2, 11, puedo ? P.lem : P.can1); b.rect(1, 10, w - 2, 2, puedo ? P.yel1 : P.can2); escribe(b, txt, Math.round((w - anchoTexto(txt, o)) / 2), 3, { ...o, c: puedo ? P.red0 : P.can3 }); return b;
+}
+/* precio en corto y con el mismo tamaño de letra en todo el mostrador */
+const enCorto = c => c >= 1e5 ? '$' + abrevia(c / 100) : pesos(c, 1);
+const memoPrecios = new Map();
+function precioMini(l, i, puedo, w) { const k = l.join() + w; let n = memoPrecios.get(k); if (n === undefined) { if (memoPrecios.size > 40) memoPrecios.clear(); memoPrecios.set(k, n = l.every(c => anchoTexto(enCorto(c), { f: 'm', b: true }) <= w - 4)); } return spr('mini$' + l[i] + puedo + n + w, () => pintaPrecio(enCorto(l[i]), puedo, w, n)); }
 
 /* sello de hule: COBRADO / NADA */
 function pintaSello(txt, col) {
@@ -1056,7 +1060,9 @@ function tituloSaltarin(txt, colores, bordes, salto = [0, -2, 1, -1, 2, 0, -1, 1
   for (const l of L) if (l.ch !== ' ') { const q = letra(l.ch, { f: 'd', g: colores }).doble(); b.pega(q, l.x + 10 - 8, l.y + 14 - 8); }
   for (const [c, n] of bordes) for (let i = 0; i < n; i++) b.borde(c, true); const r = new Buf(b.w, b.h + 3); r.pega(b.silueta(P.ink), 1, 3); r.pega(b, 0, 0); r.an = x; return r;
 }
-/* etiquetas negras con letra blanca, como las instrucciones */
+/* instrucciones y rango de premios: letra de 7 pixeles, que se lea en el teléfono */
+function cintaM(b, t, x, y) { const w = anchoTexto(t, { f: 'm' }) + 8; b.rect(x + 1, y, w - 2, 13, P.ink); b.rect(x, y + 1, w, 11, P.ink); escribe(b, t, x + 4, y + 3, { f: 'm', c: P.white }); return w; }
+/* etiquetas negras con letra blanca */
 function cinta(b, t, x, y, o = {}) { const w = anchoTexto(t, { f: 's' }) + 6, x0 = Math.round(o.al === 'c' ? x - w / 2 : o.al === 'd' ? x - w : x); b.rect(x0 + 1, y, w - 2, 9, o.f || P.ink); b.rect(x0, y + 1, w, 7, o.f || P.ink); escribe(b, t, x0 + 3, y + 2, { f: 's', c: o.c || P.white }); return w; }
 /* banderita de El Salvador: azul, blanco y azul, con el escudo al centro */
 const AZUL_SV = hex('1b50be');
@@ -1172,7 +1178,7 @@ function pintaBoleto(t, ac, W, H) {
     const R = Math.min(23, Math.floor((W * .515 - 30) / 6)), pw = R * 6 + 32, px = W - F - pw, aw = px - F, ah = H - F * 2, ax = F, py = F + 11, ph = H - F - py;
     const e = pintaEscena(t, aw, ah, COMPO[ID].ac(aw, ah));
     esq = px - 1; cip = { x: px + 5, y: H - F - 17 }; asa = { w: px, h: H - F - 13 - 36 }; b.pega(e, ax, F); b.rect(px - 1, F, 1, ah, m3); b.rect(px, F, pw, 11, m1); b.rect(px, py, pw, ph, p1); for (let x = px; x < px + pw; x++) for (let y = py + ph - 14; y < py + ph; y++) if ((x + y) % 16 < 8) b.set(x, y, mezcla(p1, p2, .35)); zonaT(px, F + 1, pw);
-    const yc = H - F - 13 - 27 - 12 - 20, yt = Math.round(yc - 45 - (ah > 190 ? 8 : 0)); b.pega(A, ax - 2, yt - 14); b.pega(C, ax, yt + 7); cinta(b, regla || 'SI TE SALEN 3 FIGURAS IGUALES,', ax + 3, yc); cinta(b, r1 ? 'PREMIOS: ' + rangoDe(t).toUpperCase() : 'GANÁS EL PREMIO INDICADO.', ax + 3, yc + 8);
+    const yc = H - F - 13 - 27 - 12 - 20, yt = Math.round(yc - 45 - (ah > 190 ? 8 : 0)); b.pega(A, ax - 2, yt - 14); b.pega(C, ax, yt + 7); cintaM(b, regla || 'Tres iguales y ganás.', ax + 3, yc + 3);
     if (gj !== 'tres') { pintaRango(b, t, ax + 8, H - F - 13 - 32, aw - 16, 27); pie(ax, H - F - 13, Math.min(aw, 150)); pintaJuego(b, t, gj, px + 6, py + 4, pw - 12, ph - 19, Z, papel); b.rect(W - F - 50, H - F - 10, 50, 10, P.white); escribe(b, 'SV-' + (4207 + indiceDe(t) * 311), W - F - 25, H - F - 8, { f: 's', c: P.ink, al: 'c' }); } else {
     extra(ax + 7, H - F - 13 - 32, aw - 11, 27); pie(ax, H - F - 13, Math.min(aw, 150)); const yj = juego(px + 6, py + 7, pw - 12, R, H > 204 ? 36 : 32); const q = Math.round(yj + (H - F - 12 - yj) / 2) + 1;
     escribe(b, 'HASTA', px + (pw >> 1), q - 19, { f: 's', c: P.white, al: 'c' }); const big = letra(pesos(t.max, 1), { f: 'd', g: [P.white, P.white, P.lem, P.yel1] }).doble(); big.borde(p2, true); big.borde(p2, true); b.pega(big, px + (pw >> 1) - (big.w >> 1), q - 11 - 8); escribe(b, 'EN PREMIOS', px + (pw >> 1), q + 11, { f: 's', c: P.white, al: 'c' });
@@ -1180,8 +1186,8 @@ function pintaBoleto(t, ac, W, H) {
   } else {
     const chico = H < 244, iw = W - F * 2, R = Math.min(chico ? 22 : 25, Math.floor((iw - 30) / 6)), hp = chico ? 23 : 27, hb = chico ? 23 : 27, yPie = H - F - 13, yB = yPie - hb - (chico ? 3 : 5), altoP = R * 2 + hp + (chico ? 16 : 20), yP = yB - (chico ? 3 : 5) - altoP, yZ = yP - 15, ah = yZ - F, aw = iw;
     const e = pintaEscena(t, aw, ah, COMPO[ID].pa(aw, ah));
-    b.pega(e, F, F); /* con poco alto, la regla va en una sola línea para no tapar el título */ const corta = ah < 82, yt = corta ? Math.max(15, Math.round(F + (ah - 60) * .5 + 5)) : Math.round(F + (ah - 24 - 46) * .62 + 8); b.pega(A, F + 1, yt - 12); b.pega(C, F + 3, yt + 9); if (corta) cinta(b, r1 ? 'PREMIOS: ' + rangoDe(t).toUpperCase() : 'SI SALEN 3 IGUALES, GANÁS.', F + 4, yZ - 11); else { cinta(b, regla || 'SI TE SALEN 3 FIGURAS IGUALES,', F + 4, yZ - 20); cinta(b, r1 ? 'PREMIOS: ' + rangoDe(t).toUpperCase() : 'GANÁS EL PREMIO INDICADO.', F + 4, yZ - 12); }
-    cip = { x: F + iw - 71, y: yZ }; asa = { w: W, h: yZ }; b.rect(F, yZ, iw, 15, m1); escribe(b, NOMBRE_J[gj] || 'ZONA DE RASPAR', F + 3, yZ + (iw > 166 ? 4 : 5), { f: iw > 166 ? 'm' : 's', b: iw > 166, c: P.lem }); b.rect(F, yP, iw, altoP, p1); b.rect(F, yP + altoP, iw, 1, m3); b.rect(F, yP + altoP + 1, iw, H - F - yP - altoP - 1, t.arena[0]); for (let i = 0; i < 40; i++) b.rect(F + (i * 37) % iw, yB - 3 + (i * 17) % (hb + 6), 2, 1, t.arena[1]);
+    b.pega(e, F, F); /* con poco alto, la regla va en una sola línea para no tapar el título */ const corta = ah < 82, yt = corta ? Math.max(15, Math.round(F + (ah - 60) * .5 + 5)) : Math.max(17, Math.min(Math.round(F + (ah - 24 - 46) * .62 + 8), yZ - 71)); b.pega(A, F + 1, yt - 12); b.pega(C, F + 3, yt + 9); if (corta) cintaM(b, regla || 'Tres iguales y ganás.', F + 3, yZ - 14); else { cintaM(b, regla || 'Tres iguales y ganás.', F + 3, yZ - 27); cintaM(b, 'Premios: ' + rangoDe(t), F + 3, yZ - 15); }
+    cip = { x: F + iw - 71, y: yZ }; asa = { w: W, h: yZ }; b.rect(F, yZ, iw, 15, m1); { const cabe = q => anchoTexto(q, { f: 'm', b: true }) <= iw - 74, q = NOMBRE_J[gj] || (cabe('ZONA DE RASPAR') ? 'ZONA DE RASPAR' : 'A RASPAR'); escribe(b, q, F + 3, yZ + 4, { f: 'm', b: cabe(q), c: P.lem }); } b.rect(F, yP, iw, altoP, p1); b.rect(F, yP + altoP, iw, 1, m3); b.rect(F, yP + altoP + 1, iw, H - F - yP - altoP - 1, t.arena[0]); for (let i = 0; i < 40; i++) b.rect(F + (i * 37) % iw, yB - 3 + (i * 17) % (hb + 6), 2, 1, t.arena[1]);
     if (gj !== 'tres') { b.rect(F, yP, iw, yPie - yP, p1); for (let x = F; x < F + iw; x++) for (let y = yP; y < yPie; y++) if ((x + y) % 16 < 8) b.set(x, y, mezcla(p1, p2, .3)); pintaJuego(b, t, gj, F + 6, yP + 3, iw - 12, yPie - yP - 6, Z, papel); } else { juego(F + 6, yP + (chico ? 4 : 6), iw - 12, R, hp); extra(F + 8, yB, iw - 14, hb); } pie(F, yPie, iw);
   }
   precio(); rotuloLoteria(b, esq, m3); const r = { buf: b, zonas: Z, w: W, h: H, cip, asa }; memoBoleto.set(k, r); return r;
@@ -1419,29 +1425,51 @@ const pintaCandela = () => icono(16, 30, b => { b.elipse(8, 26, 7, 2.6, luz3('st
 const JUEGO_DE = { izote: 'num', volcan: 'raya', cadejo: 'bingo', tazumal: 'esc' };
 const juegoDe = t => t.oro ? 'tres' : JUEGO_DE[t.id] || 'tres';
 const NOMBRE_J = { num: 'NÚMEROS', raya: 'TRES EN RAYA', bingo: 'BINGO', esc: 'LA ESCALERA' };
-const REGLA_J = { tres: 'TRES IGUALES Y GANÁS.', num: 'IGUALÁ UN NÚMERO GANADOR.', raya: 'HACÉ UNA LÍNEA DE TRES.', bingo: 'LLENÁ UNA FILA, O TODAS.', esc: 'SUBÍ O COBRÁ. VOS DECIDÍS.' };
+const REGLA_J = { tres: 'Tres iguales y ganás.', num: 'Igualá los que ganan.', raya: 'Hacé una línea de tres.', bingo: 'Llená una fila, o todas.', esc: 'Subí o cobrá.' };
 /* premios en veces el precio. Fila por fila en el bingo, escalón por escalón en la escalera */
 const FILA_BINGO = [2, 3, 5], ESCALONES = [3, 5, 8, 12, 20, 30];
+/* --- tablas de pagos: todo lo que explica cuánto se gana tiene que leerse en un teléfono ---
+   Figuras de 17 pixeles con contorno, y las cantidades con la letra grande */
+/* achica promediando, para que la figura no se deshaga en manchas, y le pone contorno */
+function achica(s, n) {
+  if (s === FIG.luna) { /* sin las estrellitas, que de ese tamaño ensucian */ const q = new Buf(s.w, s.h); s.cada((p, x, y) => { const c = s.get(x, y); if (x < 17 || y > 23) q.set(x, y, c); }); s = q; }
+  const b = new Buf(n, n), m = n - 2, k = Math.max(s.w, s.h) / m; for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
+    let R = 0, G = 0, A = 0; const l = []; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const c = s.get(Math.floor((x + (i + .5) / 4 - m / 2) * k + s.w / 2), Math.floor((y + (j + .5) / 4 - m / 2) * k + s.h / 2)); if (c >>> 24) { R += c & 255; G += c >> 8 & 255; A += c >> 16 & 255; l.push(c); } }
+    if (l.length < 7) continue; R /= l.length; G /= l.length; A /= l.length; let q = 1e9, c = 0; for (const z of l) { const d = Math.pow((z & 255) - R, 2) + Math.pow((z >> 8 & 255) - G, 2) + Math.pow((z >> 16 & 255) - A, 2); if (d < q) { q = d; c = z; } } b.set(x + 1, y + 1, c);
+  } b.borde(P.ink); return b;
+}
+/* figura sobre un cuadrito de papel, igual que como sale al raspar */
+const figTabla = n => { const b = new Buf(17, 17); b.rect(0, 0, 17, 17, hex('fff8e0')); b.pega(achica(FIG[n], 17), 0, 0); return b; };
+/* miles redondos en corto: $9K, $1.5K */
+const pesosK = c => { const m = c / 1e5; return m >= 1 && m < 1000 && Number.isInteger(m * 10) ? '$' + m + 'K' : pesos(c, 1); };
+/* un renglón: lo que tiene que salir y cuánto paga. on = ya salió; top = el premio mayor */
+function renglon(b, x, y, w, h, im, t, { on, top, o } = {}) {
+  const f = on ? P.yel1 : top ? hex('7a1022') : P.ink; b.rect(x + 1, y, w - 2, h, f); b.rect(x, y + 1, w, h - 2, f); if (on) b.rect(x + 1, y, w - 2, 1, P.lem); b.pega(im, x + 1, y + ((h - im.h) >> 1)); const cabe = w - im.w - 3;
+  escribe(b, t, x + im.w + 2 + Math.max(0, Math.round((cabe - anchoTexto(t, o)) / 2)), y + ((h - ALTO[o.f]) >> 1), { ...o, c: on ? P.red0 : top ? P.lem : P.white });
+}
+/* tabla de seis. Guarda dónde quedó cada renglón, para encenderlo cuando salga */
+function tablaPagos(b, l, x, y, w, cols, h, sep = 1) { const e = cols > 2 ? 1 : 2, cw = Math.floor((w - (cols - 1) * e) / cols), x0 = x + ((w - cw * cols - (cols - 1) * e) >> 1), o = [{ f: 'd' }, { f: 'm', b: true }, { f: 'm' }].find(q => l.every(([, im, t]) => anchoTexto(t, q) <= cw - im.w - 3)) || { f: 's' }; b.tabla = l.map(([v, im, t], j) => { const q = { v, im, t, o, x: x0 + (j % cols) * (cw + e), y: y + Math.floor(j / cols) * (h + sep), w: cw, h, top: !j }; renglon(b, q.x, q.y, q.w, q.h, im, t, q); return q; }); }
+const enciende = (b, s, v) => { const q = b.tabla && b.tabla.find(z => z.v === v); if (q) g.drawImage(spr('reng' + b.t.id + v + '_' + q.w + '_' + q.h, () => { const n = new Buf(q.w, q.h); renglon(n, 0, 0, q.w, q.h, q.im, q.t, { on: 1, o: q.o }); return n; }).cv(), s.x + q.x, s.y + q.y); };
 /* reparte las casillas en el espacio (x, y, w, h) del boleto */
 function pintaJuego(b, t, g, x, y, w, h, Z, papel) {
   const [m1, m2, m3] = t.marco, p2 = t.panel[1], P0 = n => pesos(t.precio * n, 1);
   const cas = (rol, i, cx, cy, cw, ch, et) => { b.rect(cx - 1, cy - 1, cw + 2, ch + 2, p2); papel(cx, cy, cw, ch, () => 1); Z.push({ tipo: 'cas', rol, i, x: cx, y: cy, w: cw, h: ch, g: et }); };
   if (PINTA_J[g]) return PINTA_J[g]({ b, t, x, y, w, h, cas, Z, papel, P0, m3, p2 });
   if (g === 'num') {
-    const cw = Math.floor((w - 8) / 3), ch = Math.min(44, Math.floor((h - 17) / 3)), y0 = y + ((h - 17 - ch * 3) >> 1); escribe(b, 'NÚMEROS', x + (cw >> 1), y0 + (ch >> 1) - 7, { f: 's', c: P.lem, al: 'c' }); escribe(b, 'GANADORES', x + (cw >> 1), y0 + (ch >> 1) + 1, { f: 's', c: P.lem, al: 'c' });
-    for (const i of [0, 1]) cas('gan', i, x + (cw + 4) * (i + 1), y0, cw, ch, '?'); const y1 = y0 + ch + 12; escribe(b, 'TUS NÚMEROS', x + (w >> 1), y1 - 8, { f: 's', c: P.white, al: 'c' });
+    const cw = Math.floor((w - 8) / 3), ch = Math.min(44, Math.floor((h - 17) / 3)), y0 = y + ((h - 17 - ch * 3) >> 1); escribe(b, 'ESTOS', x + (cw >> 1), y0 + (ch >> 1) - 9, { f: 'm', b: true, c: P.lem, al: 'c' }); escribe(b, 'GANAN', x + (cw >> 1), y0 + (ch >> 1) + 1, { f: 'm', b: true, c: P.lem, al: 'c' });
+    for (const i of [0, 1]) cas('gan', i, x + (cw + 4) * (i + 1), y0, cw, ch, '?'); const y1 = y0 + ch + 12; escribe(b, 'TUS NÚMEROS', x + (w >> 1), y1 - 9, { f: 'm', b: true, c: P.white, al: 'c' });
     for (let i = 0; i < 6; i++) cas('tu', i, x + (cw + 4) * (i % 3), y1 + (i > 2 ? ch + 4 : 0), cw, ch, '$');
   } else if (g === 'raya') {
     const hp = 22, ch = Math.min(40, Math.floor((h - hp - 10) / 3)), cw = Math.min(Math.floor((w - 6) / 3), Math.round(ch * 1.6)), x0 = x + ((w - cw * 3 - 6) >> 1), y0 = y + ((h - hp - 10 - ch * 3) >> 1); b.rect(x0 - 3, y0 - 3, cw * 3 + 12, ch * 3 + 12, m3);
     for (let i = 0; i < 9; i++) cas('raya', i, x0 + (cw + 3) * (i % 3), y0 + (ch + 3) * Math.floor(i / 3), cw, ch, '?'); const wp = Math.min(w - 10, 128), xp = x + ((w - wp) >> 1), yp = y0 + ch * 3 + 11; b.rect(xp - 1, yp - 1, wp + 2, hp, p2); papel(xp, yp, wp, hp - 2, () => 1); Z.push({ tipo: 'premio', i: 9, x: xp, y: yp, w: wp, h: hp - 2 });
   } else if (g === 'bingo') {
     const tg = 34, ch = Math.min(42, Math.floor((h - 18) / 3)), cw = Math.floor((w - tg - 12) / 4), y0 = y + ((h - 18 - ch * 3) >> 1);
-    for (let r = 0; r < 3; r++) { const yr = y0 + r * (ch + 3); for (let i = 0; i < 4; i++) cas('bin', r * 4 + i, x + i * (cw + 3), yr, cw, ch, '?'); const xt = x + w - tg, my = yr + (ch >> 1); b.poli([[xt - 4, my], [xt + 1, my - 5], [xt + 1, my + 5]], P.yel1); b.rect(xt, my - 7, tg, 14, P.ink); b.rect(xt + 1, my - 6, tg - 2, 12, P.yel1); b.rect(xt + 1, my - 6, tg - 2, 3, P.lem); escribe(b, P0(FILA_BINGO[r]), xt + (tg >> 1), my - 2, { f: 's', c: P.red0, al: 'c' }); }
-    cinta(b, 'TABLA LLENA: ' + P0(30), x + (w >> 1), y0 + ch * 3 + 9, { al: 'c', f: P.crim1, c: P.lem });
+    for (let r = 0; r < 3; r++) { const yr = y0 + r * (ch + 3); for (let i = 0; i < 4; i++) cas('bin', r * 4 + i, x + i * (cw + 3), yr, cw, ch, '?'); const xt = x + w - tg, my = yr + (ch >> 1); b.poli([[xt - 4, my], [xt + 1, my - 5], [xt + 1, my + 5]], P.yel1); b.rect(xt, my - 7, tg, 14, P.ink); b.rect(xt + 1, my - 6, tg - 2, 12, P.yel1); b.rect(xt + 1, my - 6, tg - 2, 3, P.lem); escribe(b, pesosK(t.precio * FILA_BINGO[r]), xt + (tg >> 1), my - 3, { f: 'm', b: true, c: P.red0, al: 'c' }); }
+    { const q = 'TABLA LLENA: ' + pesosK(t.precio * 30), n = anchoTexto(q, { f: 'm', b: true }) + 8, X = x + ((w - n) >> 1), Y = y0 + ch * 3 + 8; b.rect(X + 1, Y, n - 2, 11, P.crim1); b.rect(X, Y + 1, n, 9, P.crim1); escribe(b, q, X + 4, Y + 2, { f: 'm', b: true, c: P.lem }); }
   } else {
     const ch = Math.min(27, Math.floor((h - 10) / 6)), cw = Math.min(82, w - 72), paso = Math.floor((w - cw) / 5), y0 = y + ((h - 10 - ch * 6) >> 1);
     for (let i = 0; i < 6; i++) { const cx = x + i * paso, cy = y0 + (5 - i) * (ch + 2); b.rect(cx - 1, cy + ch + 1, x + w - cx + 1, 1, m3); if (i < 5) b.rect(cx + cw + 1, cy - 1, x + w - cx - cw - 1, ch + 2, (i & 1) ? hex('7a3412') : hex('8f4218')); cas('esc', i, cx, cy, cw, ch, P0(ESCALONES[i])); }
-    { const xm = x + ((paso * 4) >> 1), ym = y0 + ch - 4; escribe(b, 'CALAVERA:', xm, ym, { f: 's', c: P.pch3, al: 'c' }); escribe(b, 'LA MITAD', xm, ym + 8, { f: 's', c: P.pch3, al: 'c' }); }
+    { const xm = x + ((paso * 4) >> 1), ym = y0 + ch - 4; escribe(b, 'CALAVERA:', xm, ym - 3, { f: 'm', c: P.pch3, al: 'c' }); escribe(b, 'LA MITAD', xm, ym + 7, { f: 'm', c: P.pch3, al: 'c' }); }
   }
 }
 /* letrerito con el rango de premios, donde los otros llevan el juego extra */
@@ -1474,7 +1502,7 @@ function pintaContenido(c, t, s, Z, act) {
   const rojo = [P.crim2, P.crim1, P.red0], P0 = n => pesos(t.precio * n, 1), cen = (q, z, dy = 0) => c.pega(q, z.x + ((z.w - q.w) >> 1), z.y + ((z.h - q.h) >> 1) + dy);
   for (const z of Z) {
     if (PINTA_J[s.g] && z.rol) contenido2(c, t, s, z, act, cen); else if (z.rol === 'gan') cen(letra('' + s.gan[z.i], { f: 'd', g: rojo }), z);
-    else if (z.rol === 'tu') { cen(letra('' + s.tus[z.i].n, { f: 'd', c: P.ink }), z, -4); escribe(c, P0(s.tus[z.i].m), z.x + (z.w >> 1), z.y + (z.h >> 1) + 5, { f: 's', c: P.grn1, al: 'c' }); }
+    else if (z.rol === 'tu') { cen(letra('' + s.tus[z.i].n, { f: 'd', c: P.ink }), z, -4); escribe(c, P0(s.tus[z.i].m), z.x + (z.w >> 1), z.y + (z.h >> 1) + 5, { f: 'm', b: true, c: P.grn1, al: 'c' }); }
     else if (z.rol === 'raya') { const n = Math.min(z.h - 2, 30); cen(s.c[z.i] ? chiquito(FIG[t.icono], 1, n, n) : letra('X', { f: 'd', c: P.taupe }), z); }
     else if (z.rol === 'bin') { const n = Math.min(z.h - 2, z.w - 2, 30); if (s.c[z.i]) { c.rect(z.x, z.y, z.w, z.h, hex('fff2a8')); cen(chiquito(FIG[t.icono], 1, n, n), z); } else cen(letra('X', { f: 'd', c: P.st3 }), z); }
     else if (z.rol === 'esc') { if (s.c[z.i]) { c.rect(z.x, z.y, z.w, z.h, hex('d8f8c0')); cen(letra(P0(ESCALONES[z.i]), { f: 'd', c: P.grn1 }), z); } else { c.rect(z.x, z.y, z.w, z.h, hex('f8c8b8')); cen(pintaCalaca(), z); } }
@@ -1580,7 +1608,7 @@ const chiquito = (s, n, w = 26, h = 26) => { const b = new Buf(w, h), k = Math.m
 const ICO_LOGRO = {
   espuma: () => { const b = icono(26, 26, q => { q.disco(13, 14, 11, P.st3); q.disco(13, 14, 10, P.white); q.disco(13, 14, 7, P.st3); q.disco(13, 14, 6, P.cer); }); for (const [x, y, r] of [[6, 7, 4.4], [13, 4, 3.4], [19, 7, 4], [22, 13, 2.6]]) burbuja(b, x, y, r); return b; },
   hijo: () => icono(26, 26, b => { b.rect(3, 3, 20, 15, P.grn2); b.rect(3, 3, 20, 2, P.grn3); b.rect(3, 16, 20, 2, P.grn1); b.poli([[6, 18], [13, 18], [6, 24]], P.grn2); b.disco(10, 9, 3, P.white); b.disco(16, 9, 3, P.white); b.poli([[7, 10], [19, 10], [13, 16]], P.white); }),
-  raspa: () => { const b = new Buf(26, 26), t = pintaBoletito(BOLETOS[0], .7); b.pega(chiquito(t, 1, 26, 14), 0, 9); b.pega(chiquito(pintaCora(-.2, 2, 8), 1, 15, 15), 11, 0); return b; },
+  raspa: () => { const b = new Buf(26, 26), t = pintaBoletito(BOLETOS[0], .7); b.pega(chiquito(t, 1, 26, 14), 0, 11); b.disco(18, 8, 8, P.ink); b.disco(18, 8, 7, luz3('white', 'st3', 'st1', .5, .5)); b.disco(18, 8, 5.4, P.cer); escribe(b, '25', 18, 6, { f: 's', c: P.ink, al: 'c' }); return b; },
   chiripa: () => icono(26, 26, b => { for (const [x, y] of [[9, 8], [17, 8], [9, 16], [17, 16]]) b.disco(x, y, 5, luz3('grn4', 'grn2', 'grn1', .5, .6)); b.linea(13, 13, 17, 24, P.grn1, 2); b.rect(12, 11, 2, 2, P.grn0); }),
   conta: () => chiquito(pintaServicio('luz'), 1), cora: () => pintaCora(-.12, 4, 12), ele: () => { const b = new Buf(26, 26), e = pintaElefante(2, .6); b.pega(e, (26 - e.w) >> 1, (26 - e.h) >> 1); return b; },
   cipi: () => { const b = new Buf(26, 26); b.pega(cipi(0).doble(), 0, -2); return b; },
@@ -2092,7 +2120,7 @@ function pintaLimpionLobo(w, h) {
    ============================================================ */
 Object.assign(JUEGO_DE, { cusuco: 'slot', tiburon: 'llave', gallo: 'car', garrobo: 'rul', cohete: 'mina' });
 Object.assign(NOMBRE_J, { slot: 'TRAGAMONEDAS', llave: 'EL COFRE', car: 'CARRERA', rul: 'LA RULETA', mina: 'BUSCAMINAS' });
-Object.assign(REGLA_J, { slot: 'TRES IGUALES EN UNA FILA.', llave: 'BUSCÁ LA LLAVE DEL COFRE.', car: 'ESCOGÉ GALLO Y RASPÁ LA PISTA.', rul: 'RASPÁ Y SOLTÁ LA BOLITA.', mina: 'SUMÁ SIN TOCAR UNA BOMBA.' });
+Object.assign(REGLA_J, { slot: 'Tres iguales en una fila.', llave: 'Hallá la llave del cofre.', car: 'Escogé tu gallo.', rul: 'Raspá y soltá la bolita.', mina: 'Sumá sin tocar bombas.' });
 /* lo que paga cada figura del tragamonedas, en el orden de t.iconos */
 const SLOT_V = [30, 8, 12, 5, 3, 2], FORMAS = ['corazon', 'estrella', 'luna', 'gema', 'rayo', 'corona', 'sol', 'trebol'];
 const RUL = [30, 0, 3, 0, 8, 2, 0, 12, 0, 4, 5, 0, 20, 0], angRul = i => -Math.PI / 2 + (i + .5) * Math.PI * 2 / RUL.length;
@@ -2114,6 +2142,18 @@ const FORMA_M = {
   rayo: ['....####.', '...####..', '..####...', '.#######.', '....###..', '...###...', '..###....', '..#......'], corona: ['#...#...#', '#...#...#', '##.###.##', '#########', '#########', '.........', '#########'],
   sol: ['....#....', '.#..#..#.', '...###...', '..#####..', '#########', '..#####..', '...###...', '.#..#..#.', '....#....'], trebol: ['...###...', '...###...', '.#######.', '#########', '#########', '.##.#.##.', '....#....', '...###...']
 }, FORMA_C = { corazon: 'crim2', estrella: 'blu2', luna: 'pur2', gema: 'tea2', rayo: 'or1', corona: 'mag1', sol: 'brn2', trebol: 'grn1' };
+/* las mismas, de 13 pixeles: para la llave y el candado, que es lo que se compara */
+const FORMA_G = {
+  corazon: ['..###...###..', '.#####.#####.', '#############', '#############', '#############', '#############', '.###########.', '..#########..', '...#######...', '....#####....', '.....###.....', '......#......'],
+  estrella: ['......#......', '......#......', '.....###.....', '.....###.....', '#############', '.###########.', '..#########..', '...#######...', '...#######...', '..#########..', '..####.####..', '.###.....###.', '.#.........#.'],
+  luna: ['....#####....', '..#####......', '.#####.......', '.####........', '#####........', '#####........', '#####........', '#####........', '######.....#.', '.######..###.', '.###########.', '..#########..', '....#####....'],
+  gema: ['...#######...', '..#########..', '.###########.', '#############', '.............', '.###########.', '..#########..', '...#######...', '....#####....', '.....###.....', '......#......'],
+  rayo: ['......#####..', '.....#####...', '....#####....', '...#####.....', '..#########..', '..########...', '.....####....', '....####.....', '....###......', '...###.......', '...##........', '..##.........', '..#..........'],
+  corona: ['#.....#.....#', '##...###...##', '###..###..###', '####.###.####', '#############', '#############', '#############', '#############', '.............', '#############', '#############'],
+  sol: ['......#......', '.##...#...##.', '.##.......##.', '....#####....', '...#######...', '..#########..', '#.#########.#', '..#########..', '...#######...', '....#####....', '.##.......##.', '.##...#...##.', '......#......'],
+  trebol: ['.....###.....', '....#####....', '....#####....', '....#####....', '.###.###.###.', '#############', '#############', '#############', '.###..#..###.', '......#......', '.....###.....', '....#####....']
+};
+const figGrande = (b, n, cx, cy) => { const m = FORMA_G[n], y = Math.round(cy - m.length / 2); m.forEach((f, j) => { for (let i = 0; i < 13; i++) if (f[i] === '#') b.set(cx - 6 + i, y + j, P[FORMA_C[n]]); }); };
 const figurita = (b, n, cx, cy) => { const m = FORMA_M[n], y = cy - (m.length >> 1); m.forEach((f, j) => { for (let i = 0; i < 9; i++) if (f[i] === '#') b.set(cx - 4 + i, y + j, P[FORMA_C[n]]); }); };
 /* cofre de tapa redonda: abierto enseña el oro; cerrado lleva el candado con su figura */
 function pintaCofre(w, h, abierto, forma) {
@@ -2121,17 +2161,17 @@ function pintaCofre(w, h, abierto, forma) {
   for (let y = 0; y < h; y++) { const d = mete(y), a = d + 1, z = w - d - 1; b.rect(d, y, w - d * 2, 1, P.ink); if (y < 1 || y > h - 2) continue; const k = y < t ? y % 7 : (y - t) % 9; b.rect(a, y, z - a, 1, k === 0 ? m0 : k === 1 ? m2 : y > h - 5 ? m0 : m1); for (const q of [.13, .8]) { const x = Math.round(d + (w - d * 2) * q); b.rect(x, y, 7, 1, o2); b.rect(x, y, 2, 1, o1); b.rect(x + 6, y, 1, 1, m0); } }
   if (abierto) { for (let y = 3; y < t; y++) { const d = mete(y); b.rect(d + 3, y, w - d * 2 - 6, 1, hex(y < 6 ? '1a0c04' : '2a1408')); } const r = semilla(8); for (let i = 0; i < w / 2.6; i++) b.disco(8 + r() * (w - 16), t - 1 - r() * (t * .42), 2.8, luz3('lem', 'yel1', 'or2')); for (const [x, c] of [[.26, 'crim2'], [.5, 'tea3'], [.74, 'blu3']]) { const X = Math.round(w * x); b.poli([[X, t - 11], [X + 5, t - 6], [X, t], [X - 5, t - 6]], P[c]); b.rect(X - 1, t - 9, 1, 3, P.white); } }
   b.rect(0, t - 1, w, 4, P.ink); b.rect(1, t, w - 2, 2, o2); b.rect(1, t, w - 2, 1, o1);
-  if (!abierto) { const cx = w >> 1, cy = Math.min(t + 5, h - 12); b.disco(cx, cy, 11.6, P.ink); b.disco(cx, cy, 10.4, luz3('lem', 'yel1', 'or2')); b.disco(cx, cy, 7.8, P.paper); figurita(b, forma, cx, cy); } return b;
+  if (!abierto) { const cx = w >> 1, cy = Math.min(t + 5, h - 15), X = cx + .5, Y = cy + .5; b.disco(X, Y, 14.4, P.ink); b.disco(X, Y, 13.2, luz3('lem', 'yel1', 'or2')); b.disco(X, Y, 10.6, P.ink); b.disco(X, Y, 9.8, P.white); figGrande(b, forma, cx, cy + .5); } return b;
 }
 /* llave con cabeza redonda y su figura */
-function pintaLlave(w, h, n, si) { const b = new Buf(w, h), y = h >> 1, c1 = si ? P.yel1 : P.st2, c2 = si ? P.or2 : P.st1, r = Math.min(11, y), x0 = r + 1; b.rect(x0 + r - 2, y - 2, w - x0 - r, 5, P.ink); b.rect(x0 + r - 2, y - 1, w - x0 - r - 1, 3, c2); b.rect(x0 + r - 2, y - 1, w - x0 - r - 1, 1, c1); for (const x of [w - 5, w - 10]) { b.rect(x - 1, y + 1, 4, 6, P.ink); b.rect(x, y + 1, 2, 4, c2); } b.disco(x0, y, r + .6, P.ink); b.disco(x0, y, r - .6, c1); b.disco(x0, y, r - 2.4, P.paper); figurita(b, n, x0, y); return b; }
+function pintaLlave(w, h, n, si) { const b = new Buf(w, h), y = h >> 1, c1 = si ? P.yel1 : P.st2, c2 = si ? P.or2 : P.st1, r = Math.min(13, y), x0 = r + 1; b.rect(x0 + r - 2, y - 2, w - x0 - r, 5, P.ink); b.rect(x0 + r - 2, y - 1, w - x0 - r - 1, 3, c2); b.rect(x0 + r - 2, y - 1, w - x0 - r - 1, 1, c1); for (const x of [w - 5, w - 10]) { b.rect(x - 1, y + 1, 4, 6, P.ink); b.rect(x, y + 1, 2, 4, c2); } b.disco(x0 + .5, y + .5, r + .4, P.ink); b.disco(x0 + .5, y + .5, r - .6, c1); b.disco(x0 + .5, y + .5, r - 2, P.white); figGrande(b, n, x0, y + .5); return b; }
 const pintaBomba = n => icono(n, n, b => { const r = n * .32, c = n / 2; b.disco(c - 1, c + 2, r, luz3('neg3', 'neg1', 'neg0')); b.linea(c + r * .5, c - r * .4, c + r, c - r - 1, P.brn3, 1); b.disco(c + r, c - r - 1, 1.8, P.or2); b.rect(c + r, c - r - 2, 1, 2, P.lem); });
 
 const PINTA_J = {
   slot({ b, t, x, y, w, h, cas, P0, m3 }) {
-    const hl = 25, ch = Math.min(38, Math.floor((h - hl - 12) / 2)), cw = Math.floor((w - 14) / 3), y0 = y + ((h - hl - 6 - ch * 2) >> 1); b.rect(x, y0 - 3, w, ch * 2 + 9, m3); b.rect(x + 1, y0 - 2, w - 2, ch * 2 + 7, P.or2); b.rect(x + 1, y0 - 2, w - 2, 1, P.lem); b.rect(x + 3, y0 - 1, w - 6, ch * 2 + 5, m3);
+    const rh = 19, hl = rh * 2 + 1, ch = Math.min(46, Math.floor((h - hl - 12) / 2)), cw = Math.floor((w - 14) / 3), y0 = y + 3 + ((h - hl - 12 - ch * 2) >> 1); b.rect(x, y0 - 3, w, ch * 2 + 9, m3); b.rect(x + 1, y0 - 2, w - 2, ch * 2 + 7, P.or2); b.rect(x + 1, y0 - 2, w - 2, 1, P.lem); b.rect(x + 3, y0 - 1, w - 6, ch * 2 + 5, m3);
     for (let i = 0; i < 6; i++) cas('sl', i, x + 4 + (i % 3) * (cw + 3), y0 + (i > 2 ? ch + 3 : 0), cw, ch, '?');
-    /* tabla de pagos: cada figura con lo suyo */ const y1 = y0 + ch * 2 + 8, orden = [0, 2, 1, 3, 4, 5], pw = Math.floor(w / 3); orden.forEach((k, j) => { const X = x + (j % 3) * pw, Y = y1 + (j > 2 ? 12 : 0); b.rect(X, Y, pw - 2, 11, P.ink); b.pega(chiquito(FIG[t.iconos[k]], 1, 10, 10), X + 1, Y + 1); escribe(b, P0(SLOT_V[k]), X + 13, Y + 3, { f: 's', c: k ? P.lem : P.tea4 }); });
+    /* tabla de pagos: cada figura con lo suyo */ tablaPagos(b, [0, 2, 1, 3, 4, 5].map(k => [k, figTabla(t.iconos[k]), pesosK(SLOT_V[k] * t.precio)]), x, y0 + ch * 2 + 9, w, 3, rh);
   },
   llave({ b, x, y, w, h, cas, Z, papel, p2 }) {
     const ch = Math.min(30, Math.floor((h * .5 - 4) / 2)), hc = Math.min(64, h - ch * 2 - 9), cw = Math.floor((w - 8) / 3), W0 = Math.min(w - 8, 104), xc = x + ((w - W0) >> 1), y0 = y + ((h - hc - ch * 2 - 9) >> 1), t0 = Math.round(hc * .42);
@@ -2142,10 +2182,11 @@ const PINTA_J = {
     for (let l = 0; l < 3; l++) { const Y = y0 + l * (ch + 3); b.rect(x, Y - 1, w, ch + 2, m3); b.rect(x + 1, Y, hd - 2, ch, l & 1 ? hex('4a9a4a') : hex('57aa52')); b.rect(x + hd - 2, Y, w - hd - me + 1, ch, hex('c98f55')); for (let j = 0; j < ch; j += 3) for (let i = 0; i < me - 1; i += 2) b.rect(x + w - me + i, Y + j, 2, 3, (i / 2 + j / 3) & 1 ? P.white : P.ink); for (let i = 0; i < 3; i++) cas('car', l * 3 + i, x + hd + i * (cw + 1), Y + 1, cw, ch - 2, ''); }
     const wp = Math.min(w - 10, 128), xp = x + ((w - wp) >> 1), yp = y0 + ch * 3 + 11; b.rect(xp - 1, yp - 1, wp + 2, hp, p2); papel(xp, yp, wp, hp - 2, () => 1); Z.push({ tipo: 'premio', i: 9, x: xp, y: yp, w: wp, h: hp - 2 });
   },
-  rul({ b, x, y, w, h, cas, m3 }) {
-    const hb = 20, r = Math.floor(Math.min(w - 4, h - hb - 5) / 2), cx = x + (w >> 1), cy = y + ((h - hb - 5) >> 1), n = RUL.length; b.disco(cx, cy, r + 1.5, P.ink); b.disco(cx, cy, r + .4, luz3('lem', 'or2', 'brn2'));
+  rul({ b, t, x, y, w, h, cas, m3 }) {
+    const hb = 20, r = Math.min(66, Math.floor(Math.min(w - 4, h - hb - 5) / 2)), gr = r > 45, cx = x + (w >> 1), cy = y + ((h - hb - 5) >> 1), n = RUL.length; b.disco(cx, cy, r + 1.5, P.ink); b.disco(cx, cy, r + .4, luz3('lem', 'or2', 'brn2'));
     b.disco(cx, cy, r - 2.4, (px, py) => { const a = (Math.atan2(py + .5 - cy, px + .5 - cx) + Math.PI / 2 + Math.PI * 4) % (Math.PI * 2), k = Math.floor(a / (Math.PI * 2) * n) % n, f = a / (Math.PI * 2) * n - k, d = Math.hypot(px + .5 - cx, py + .5 - cy), v = RUL[k]; return d > r * .55 && (f * d * .45 < .55 || (1 - f) * d * .45 < .55) ? P.lem : v === 30 ? P.or2 : v ? (k & 1 ? hex('14764a') : hex('1a9a5c')) : k % 4 === 1 ? hex('2a2030') : hex('5a1428'); });
-    RUL.forEach((v, i) => { const a = angRul(i), X = cx + Math.cos(a) * r * .8, Y = cy + Math.sin(a) * r * .8; escribe(b, v ? String(v) : 'X', Math.round(X) + 1, Math.round(Y) - 2, { f: 's', c: v ? P.white : P.pch1, al: 'c' }); }); b.disco(cx, cy, r * .5, luz3('lem', 'yel1', 'or2')); b.disco(cx, cy, r * .5 - 2, m3); const q = Math.round(r * .68); cas('ru', 0, cx - (q >> 1), cy - (q >> 1), q, q, ''); const wp = Math.min(w - 4, 140); cas('ru', 1, x + ((w - wp) >> 1), y + h - hb + 1, wp, hb - 2, 'OTRA BOLITA');
+    RUL.forEach((v, i) => { const a = angRul(i), X = Math.round(cx + Math.cos(a) * r * .78), Y = Math.round(cy + Math.sin(a) * r * .78); if (v) escribe(b, String(v), X + (v > 9 ? 1 : 0), Y - (gr ? 4 : 3), { f: gr ? 'd' : 'm', b: !gr, c: P.white, al: 'c' }); else b.rect(X - 1, Y - 1, 3, 3, P.pch1); });
+    /* abajo, a los lados: qué quiere decir cada número */ [[30, 0], [2, 1]].forEach(([v, d]) => { const q = pesosK(t.precio * v), n = anchoTexto(String(v), { f: 'd' }) + 6, X = d ? x + w - n : x, Y = cy + r - 25, f = v === 30 ? P.or2 : hex('1a9a5c'); b.rect(X, Y, n, 13, P.ink); b.rect(X + 1, Y + 1, n - 2, 11, f); escribe(b, String(v), X + 3, Y + 2, { f: 'd', c: P.white }); escribe(b, q, d ? x + w : x, Y + 16, { f: 'd', c: d ? P.white : P.lem, al: d ? 'd' : 'i' }); }); b.disco(cx, cy, r * .5, luz3('lem', 'yel1', 'or2')); b.disco(cx, cy, r * .5 - 2, m3); const q = Math.round(r * .68); cas('ru', 0, cx - (q >> 1), cy - (q >> 1), q, q, ''); const wp = Math.min(w - 4, 140); cas('ru', 1, x + ((w - wp) >> 1), y + h - hb + 1, wp, hb - 2, 'OTRA BOLITA');
   },
   mina({ x, y, w, h, cas }) { const cw = Math.floor((w - 12) / MINA_C), ch = Math.min(38, Math.floor((h - 22) / MINA_F)), y0 = y + ((h - 16 - (ch + 3) * MINA_F) >> 1), x0 = x + ((w - (cw + 3) * MINA_C + 3) >> 1); for (let i = 0; i < MINA_C * MINA_F; i++) cas('mi', i, x0 + (i % MINA_C) * (cw + 3), y0 + Math.floor(i / MINA_C) * (ch + 3), cw, ch, '?'); }
 };
@@ -2154,11 +2195,11 @@ const ruedaDe = b => { const z = b.zonas[0]; return { x: z.x + (z.w >> 1), y: z.
 /* lo que hay debajo. act trae el gallo escogido */
 function contenido2(c, t, s, z, act, cen) {
   if (CONT_J[s.g]) return CONT_J[s.g](c, z);
-  const R = [P.crim2, P.crim1, P.red0], n = Math.min(z.h - 2, z.w - 2, 32); if (z.rol === 'sl') cen(chiquito(FIG[t.iconos[s.c[z.i]]], 1, n, n), z);
+  const R = [P.crim2, P.crim1, P.red0], n = Math.min(z.h - 2, z.w - 2, 32); if (z.rol === 'sl') cen(n > 30 ? chiquito(FIG[t.iconos[s.c[z.i]]], 1, n, n) : achica(FIG[t.iconos[s.c[z.i]]], n), z);
   else if (z.rol === 'll') { const si = s.k[z.i] === s.f; if (si) c.rect(z.x, z.y, z.w, z.h, hex('fff2a8')); cen(pintaLlave(Math.min(z.w - 4, 46), Math.min(z.h - 1, 26), FORMAS[s.k[z.i]], si), z); }
   else if (z.rol === 'car') { c.rect(z.x, z.y, z.w, z.h, hex('d8a468')); for (let i = 0; i < 6; i++) c.rect(z.x + (i * 11 + 3) % (z.w - 3), z.y + (i * 7 + 2) % (z.h - 2), 2, 1, hex('b07a44')); if (act && act.ga !== undefined) { const v = pasosDe(s, act)[Math.floor(z.i / 3)][z.i % 3]; escribe(c, '+' + v, z.x + (z.w >> 1), z.y + 3, { f: 'm', b: true, c: P.red0, al: 'c' }); for (let k = 0; k < v; k++) { const X = z.x + (z.w >> 1) - v * 4 + k * 8 + 2, Y = z.y + z.h - 7; c.rect(X, Y, 1, 4, P.brn1); c.rect(X - 2, Y + 1, 1, 2, P.brn1); c.rect(X + 2, Y + 1, 1, 2, P.brn1); } } }
   else if (z.rol === 'ru') { c.rect(z.x, z.y, z.w, z.h, z.i ? hex('fff2a8') : P.yel1); z.i ? cen(letra('¡AHÍ VA!', { f: 'd', g: R }), z) : cen(letra('¡VA!', { f: 'm', b: true, c: P.red0 }), z); }
-  else if (z.rol === 'mi') { if (s.c[z.i]) { c.rect(z.x, z.y, z.w, z.h, hex('f8a890')); cen(pintaBomba(Math.min(n, 24)), z); } else { const v = vecinas(z.i).filter(q => s.c[q]).length; c.rect(z.x, z.y, z.w, z.h, hex('d8f8c0')); cen(letra(v ? String(v) : 'OK', { f: v ? 'd' : 'm', b: !v, c: P[['grn1', 'blu2', 'grn1', 'or1', 'crim2', 'crim1'][Math.min(5, v)]] }), z); } }
+  else if (z.rol === 'mi') { if (s.c[z.i]) { c.rect(z.x, z.y, z.w, z.h, hex('f8a890')); cen(pintaBomba(Math.min(n, 24)), z); } else { const v = vecinas(z.i).filter(q => s.c[q]).length; c.rect(z.x, z.y, z.w, z.h, hex('eafcd8')); const q = letra(v ? String(v) : 'OK', { f: v ? 'd' : 'm', b: !v, c: P[['grn1', 'blu1', 'grn0', 'crim2', 'pur1', 'red0'][Math.min(5, v)]] }); cen(v && z.h > 27 && z.w > 21 ? q.doble() : q, z); } }
 }
 
 /* --- FIGURA, PAISAJE Y MASCOTA DEL BOLETO DEL GALLO --- */
@@ -2180,10 +2221,15 @@ TIT.gallo = [['fbff86', 'fde03a', 'f9c22b', 'f79617', 'e8602a'], '3a1206', ['fff
    ============================================================ */
 /* --- figuras de 34×34 --- */
 const puntosDado = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
-/* cara de un dado, de n pixeles */
-function caraDado(v, n = 18, c = P.white, s = P.st3, p = P.crim1) {
-  const b = new Buf(n, n); b.rect(1, 0, n - 2, n, P.ink); b.rect(0, 1, n, n - 2, P.ink); b.rect(1, 1, n - 2, n - 2, c); b.rect(1, n - 3, n - 2, 2, s); b.rect(n - 3, 1, 2, n - 2, s); const d = n * .27, r = Math.max(1, n * (v === 1 ? .15 : .09)); for (const [x, y] of puntosDado[v]) b.disco((n - 1) / 2 + x * d + .3, (n - 1) / 2 + y * d + .3, r + .3, p); return b;
+/* cara de un dado, de n pixeles. Los puntos van negros, cuadraditos y con aire entre uno y otro, para contarlos de un vistazo; el uno va grande y rojo.
+   PUNTO_D da el tamaño del punto y a cuánto queda del centro según el tamaño del dado; en el seis, los de cada columna se separan un poquito más */
+const PUNTO_D = { 14: [2, 4], 15: [3, 4], 16: [2, 4], 17: [3, 4, 5], 19: [3, 5], 20: [4, 5, 6], 21: [3, 5, 6], 22: [4, 6], 24: [4, 6, 7] };
+function caraDado(v, n = 17) {
+  const b = new Buf(n, n), [k, d, d6] = PUNTO_D[n]; b.rect(1, 0, n - 2, n, P.ink); b.rect(0, 1, n, n - 2, P.ink); b.rect(1, 1, n - 2, n - 2, P.white); if (n > 18) { b.rect(1, n - 2, n - 2, 1, P.st3); b.rect(n - 2, 1, 1, n - 2, P.st3); }
+  const q = v === 1 ? k + 2 : k, z = (n - q) / 2; for (const [x, y] of puntosDado[v]) { const X = z + x * d, Y = z + y * (v === 6 && d6 || d), c = v === 1 ? P.crim2 : P.ink; q > 3 ? (b.rect(X + 1, Y, q - 2, q, c), b.rect(X, Y + 1, q, q - 2, c)) : b.rect(X, Y, q, q, c); } return b;
 }
+/* los dos dados juntos, para la tabla */
+const parDado = (v, n) => { const b = new Buf(n * 2 + 1, n), d = caraDado(v, n); b.pega(d, 0, 0); b.pega(d, n + 1, 0); return b; };
 fig('dado', b => { b.poli([[4, 11], [17, 4], [30, 11], [17, 18]], P.white); b.poli([[4, 11], [17, 18], [17, 32], [4, 25]], P.cer); b.poli([[30, 11], [17, 18], [17, 32], [30, 25]], P.st3); b.elipse(17, 11, 3, 1.8, P.crim2); for (const [x, y] of [[8, 16], [13, 26]]) b.elipse(x, y, 1.6, 2, P.crim2); for (const [x, y] of [[21, 18], [26, 16], [21, 26], [26, 23]]) b.elipse(x, y, 1.5, 1.9, P.crim1); });
 fig('ficha', b => { b.disco(17, 19, 13.4, P.jat3); b.disco(17, 16.6, 13.4, (x, y, dx, dy, r) => { const a = Math.floor((Math.atan2(dy, dx) + 7) * 4 / 3.1416) & 1; return r > .74 ? (a ? P.white : P.crim2) : r > .66 ? P.jat2 : dx + dy < -.3 ? P.or3 : P.crim2; }); b.pega(letra('$', { f: 'd', c: P.lem, o: P.red0 }), 10, 8); });
 fig('mapache', b => { for (const l of [-1, 1]) { b.disco(17 + l * 9.6, 7.4, 4.4, P.can3); b.disco(17 + l * 9.6, 7.8, 2.4, P.pch2); } b.elipse(17, 17, 13.4, 11.6, luz3('can1', 'can2', 'can3', .55, .55)); b.poli([[17, 6], [20, 13], [17, 17], [14, 13]], P.white); for (const l of [-1, 1]) { b.poli([[17 + l * 2, 13], [17 + l * 13, 13], [17 + l * 12, 20], [17 + l * 6, 21], [17 + l * 2, 18]], P.neg0); b.poli([[17 + l * 3, 11.4], [17 + l * 12, 10], [17 + l * 12, 12.6], [17 + l * 4, 13.4]], P.white); b.rect(17 + l * 7 - 2, 15, 3, 1, P.blu4); } b.elipse(17, 23, 6.4, 4.8, P.white); b.elipse(17, 20.6, 2.6, 1.9, P.ink); b.rect(13, 25, 8, 1, P.ink); b.rect(16, 23, 1, 2, P.ink); b.poli([[10, 28], [24, 28], [28, 33], [6, 33]], P.neg1); b.poli([[14, 28], [20, 28], [17, 32]], P.white); b.poli([[13, 29], [17, 31], [13, 33]], P.crim2); b.poli([[21, 29], [17, 31], [21, 33]], P.crim2); });
@@ -2249,7 +2295,7 @@ Object.assign(ESCENA, {
     const hz = o.hz; for (let y = 0; y < hz + 4; y++) for (let x = 0; x < w; x++) { const k = Math.sin(x * .24) * .5 + .5; b.set(x, y, k > .75 ? hex('8a1c34') : k > .4 ? hex('6e142a') : hex('520e20')); } for (let i = 0; i * 9 < w; i++) { b.disco(i * 9 + 4, 4, 2.2, i & 1 ? P.lem : P.or2); b.disco(i * 9 + 4, 4, 1, P.white); } b.rect(0, 0, w, 2, hex('2e0812'));
     for (const [x, c] of [[w * .16, 'yel1'], [w * .46, 'tea3']]) { b.rect(x - 11, hz - 26, 22, 28, P.ink); b.rect(x - 10, hz - 25, 20, 26, P.jat1); b.rect(x - 8, hz - 20, 16, 9, P.white); for (const q of [-6, -1, 4]) b.rect(x + q, hz - 18, 3, 5, P[q < 0 ? 'crim2' : c]); b.rect(x - 8, hz - 8, 16, 5, P[c]); b.disco(x + 13, hz - 18, 2, P.crim2); b.rect(x + 12, hz - 17, 2, 9, P.st2); }
     for (let y = hz + 2; y < h; y++) for (let x = 0; x < w; x++) b.set(x, y, y < hz + 5 ? hex('7a4a24') : (x * 7 + y * 13) % 41 < 1 ? hex('2f8f62') : hex('1f7a52')); for (let x = 6; x < w; x += 26) { b.marco(x, hz + 11, 20, 14, hex('8fd8a8')); b.disco(x + 10, hz + 18, 3, [P.crim2, P.white, P.blu3][(x / 26 | 0) % 3]); }
-    for (const [x, y, v] of o.dados || []) b.pega(caraDado(v, 13), x, y); mascotaMapache(b, o.mx, o.my, o.mu); vuelanEn(b, o);
+    for (const [x, y, v] of o.dados || []) b.pega(caraDado(v, 14), x, y); mascotaMapache(b, o.mx, o.my, o.mu); vuelanEn(b, o);
   },
   tecolote(b, t, w, h, o) {
     const hz = o.hz, r = semilla(41); b.rect(0, 0, w, h, hex('2a1a44')); for (let f = 0; f * 22 < h; f++) { const y0 = f * 22 + 2; b.rect(0, y0 + 19, w, 3, hex('6a3e22')); b.rect(0, y0 + 19, w, 1, hex('a8683a')); for (let x = 0; x < w;) { const a = 3 + Math.floor(r() * 4), al = 11 + Math.floor(r() * 7), c = colores6('b03050', '3a5ab8', 'd09030', '2f8a64', '7a3ea0', 'c8602e')[Math.floor(r() * 6)]; b.rect(x, y0 + 19 - al, a, al, c); b.rect(x, y0 + 19 - al, 1, al, mezcla(c, P.white, .3)); b.rect(x, y0 + 22 - al, a, 1, P.lem); x += a + (r() < .12 ? 5 : 1); } }
@@ -2302,7 +2348,7 @@ Object.assign(MINI_FONDO, { mapache: ['7a1830', 'b83a50'], tecolote: ['3a2a6e', 
    ============================================================ */
 Object.assign(JUEGO_DE, { mapache: 'dad', tecolote: 'par', pinata: 'pin', tacuazin: 'caj', siguanaba: 'v21' });
 Object.assign(NOMBRE_J, { dad: 'LOS DADOS', par: 'PAREJAS', pin: 'LA PIÑATA', caj: 'CAJA FUERTE', v21: 'VEINTIUNO' });
-Object.assign(REGLA_J, { dad: 'TRES TIROS. LOS PARES PAGAN.', par: 'HALLÁ LA PAREJA. ACORDATE.', pin: 'DALE HASTA QUE SE QUIEBRE.', caj: 'TRES ACIERTOS LA ABREN.', v21: 'ACERCATE A 21 SIN PASARTE.' });
+Object.assign(REGLA_J, { dad: 'Dos iguales pagan.', par: 'Hallá la pareja.', pin: 'Dale hasta quebrarla.', caj: 'Tres aciertos la abren.', v21: 'Llegá a 21 sin pasarte.' });
 /* dados: lo que paga cada par, de unos a seises */
 const DAD_V = [0, 30, 2, 3, 5, 8, 12], PAR_V = [30, 12, 8, 5, 3, 2], PAR_NADA = ['chancla', 'limon', 'sucio'], TURNOS_P = 4;
 const figPar = (t, n) => n < 6 ? t.iconos[n] : PAR_NADA[n - 6];
@@ -2338,12 +2384,15 @@ function pintaPuerta(w, h, g = 0) {
 }
 Object.assign(PINTA_J, {
   dad({ b, t, x, y, w, h, cas, P0, m3 }) {
-    const an = Math.floor((w - 8) / 3), hc = Math.min(46, h - 26 - 32), y0 = y + ((h - 28 - hc - 30) >> 1); b.rect(x - 2, y0 - 2, w + 4, 27, m3); b.rect(x - 1, y0 - 1, w + 2, 25, hex('2a9566')); for (let i = 0; i < 3; i++) { const X = x + i * (an + 4); b.rect(X + 2, y0 + 1, an - 4, 21, hex('1a6a48')); b.marco(X + 2, y0 + 1, an - 4, 21, hex('8fd8a8')); }
-    for (let i = 0; i < 3; i++) cas('cub', i, x + i * (an + 4), y0 + 29, an, hc, ''); const y1 = y0 + 29 + hc + 6, pw = Math.floor(w / 3); [1, 6, 5, 4, 3, 2].forEach((v, j) => { const X = x + (j % 3) * pw, Y = y1 + (j > 2 ? 13 : 0); b.rect(X, Y, pw - 2, 12, P.ink); const d = caraDado(v, 10); b.pega(d, X + 1, Y + 1); b.pega(d, X + 11, Y + 1); escribe(b, P0(DAD_V[v]), X + pw - 4, Y + 4, { f: 's', c: v > 1 ? P.lem : P.tea4, al: 'd' }); });
+    /* arriba los tres cubiletes: ahí mismo caen los dados. Abajo, los seis pares y lo que paga cada uno */
+    const n = w < 142 ? 15 : h > 170 ? 22 : 17, rh = n + 2, alto = rh * 3 + 2, an = Math.floor((w - 8) / 3), hc = Math.min(h > 170 ? 72 : 56, h - alto - 3), libre = h - alto - hc - 3, tit = libre > 8 ? 9 : 0, y0 = y + ((libre - tit) >> 1);
+    for (let i = 0; i < 3; i++) cas('cub', i, x + i * (an + 4), y0, an, hc, ''); if (tit) escribe(b, 'DOS IGUALES PAGAN:', x + (w >> 1), y0 + hc + 3, { f: 'm', b: true, c: P.lem, al: 'c' });
+    tablaPagos(b, [1, 6, 5, 4, 3, 2].map(v => [v, parDado(v, n), P0(DAD_V[v])]), x, y0 + hc + 3 + tit, w, 2, rh);
   },
   par({ b, t, x, y, w, h, cas, P0 }) {
-    const cw = Math.floor((w - 9) / 4), ch = Math.min(38, Math.floor((h - 36 - 6) / 3)), y0 = y + ((h - 36 - ch * 3 - 6) >> 1); for (let i = 0; i < 12; i++) cas('pa', i, x + (i % 4) * (cw + 3), y0 + Math.floor(i / 4) * (ch + 3), cw, ch, '?');
-    const y1 = y0 + ch * 3 + 18, pw = Math.floor(w / 3); PAR_V.forEach((v, j) => { const X = x + (j % 3) * pw, Y = y1 + (j > 2 ? 12 : 0); b.rect(X, Y, pw - 2, 11, P.ink); b.pega(chiquito(FIG[t.iconos[j]], 1, 10, 10), X + 1, Y + 1); escribe(b, P0(v), X + 13, Y + 3, { f: 's', c: j ? P.lem : P.tea4 }); });
+    /* doce cartas paradas, en dos filas; abajo cada figura con lo suyo */
+    const rh = 19, alto = rh * 2 + 1, cw = Math.floor((w - 15) / 6), ch = Math.min(52, Math.floor((h - alto - 14) / 2)), x0 = x + ((w - cw * 6 - 15) >> 1), y0 = y + ((h - alto - 14 - ch * 2) >> 1); for (let i = 0; i < 12; i++) cas('pa', i, x0 + (i % 6) * (cw + 3), y0 + Math.floor(i / 6) * (ch + 3), cw, ch, '?');
+    tablaPagos(b, PAR_V.map((v, j) => [j, figTabla(t.iconos[j]), P0(v)]), x, y0 + ch * 2 + 14, w, 3, rh);
   },
   pin({ b, x, y, w, h, Z, m3 }) {
     b.rect(x - 1, y, w + 2, h, m3); for (let j = 1; j < h - 1; j++) for (let i = 0; i < w; i++) b.set(x + i, y + j, j > h - 13 ? ((i >> 3) + (j >> 2) & 1 ? hex('e8a860') : hex('cf8a44')) : (i + j * 2) % 34 < 17 ? hex('3fa4e4') : hex('54b2ec')); for (let i = 0, q = 0; i < w - 8; i += 14, q++) { const c = P[FLECO[q % 6]]; b.poli([[x + i, y + 1], [x + i + 13, y + 1], [x + i + 6.5, y + 11]], c); }
@@ -2354,13 +2403,13 @@ Object.assign(PINTA_J, {
     const kw = Math.floor((w - 8) / 3); for (let i = 0; i < 9; i++) cas('cl', i, x + (i % 3) * (kw + 4), y0 + hp + 7 + Math.floor(i / 3) * (hk + 2), kw, hk, '?'); b.puerta = { x: px, y: y0, w: pw, h: hp, lx: px + pw + 6, lw: x + w - px - pw - 6 };
   },
   v21({ b, x, y, w, h, cas, Z, papel, p2, m3 }) {
-    const hp = 20, cw = Math.floor((w - 8) / 5), ch = Math.min(46, Math.floor((h - hp - 22) / 2)), y0 = y + ((h - hp - 22 - ch * 2) >> 1); b.rect(x - 2, y0 - 2, w + 4, ch + 13, m3); b.rect(x - 1, y0 - 1, w + 2, ch + 11, hex('17684e')); escribe(b, 'LA CASA', x + 3, y0 + ch + 3, { f: 's', c: P.grn4 }); const y1 = y0 + ch + 14; for (let i = 0; i < 5; i++) cas('na', i, x + i * (cw + 2), y1, cw, ch, i < 2 ? '?' : '+');
+    const hp = 20, cw = Math.floor((w - 8) / 5), ch = Math.min(46, Math.floor((h - hp - 22) / 2)), y0 = y + ((h - hp - 22 - ch * 2) >> 1); b.rect(x - 2, y0 - 2, w + 4, ch + 13, m3); b.rect(x - 1, y0 - 1, w + 2, ch + 11, hex('17684e')); escribe(b, 'LA CASA', x + 2, y0 + ch + 2, { f: 'm', b: true, c: P.grn4 }); const y1 = y0 + ch + 14; for (let i = 0; i < 5; i++) cas('na', i, x + i * (cw + 2), y1, cw, ch, i < 2 ? '?' : '+');
     const wp = Math.min(w - 40, 120), xp = x, yp = y1 + ch + 5; b.rect(xp - 1, yp - 1, wp + 2, hp, p2); papel(xp, yp, wp, hp - 2, () => 1); Z.push({ tipo: 'premio', i: 9, x: xp, y: yp, w: wp, h: hp - 2 }); b.casa = { x, y: y0, w: cw, h: ch, sx: x + wp + 5, sy: yp - 1, sw: w - wp - 5, sh: hp };
   }
 });
 /* lo que hay debajo de cada casilla de la fase 3. Lo que depende del orden se pinta aparte, al destaparse */
 const CONT_J = {
-  dad: (c, z) => { c.rect(z.x, z.y, z.w, z.h, hex('1a6a48')); for (let i = 0; i < 9; i++) c.rect(z.x + (i * 17 + 5) % (z.w - 3), z.y + (i * 11 + 4) % (z.h - 2), 2, 1, hex('2f8f62')); },
+  dad: (c, z) => { c.rect(z.x, z.y, z.w, z.h, hex('1a6a48')); for (let i = 0; i < 9; i++) c.rect(z.x + 2 + (i * 17 + 5) % (z.w - 6), z.y + 2 + (i * 11 + 4) % (z.h - 5), 2, 1, hex('2f8f62')); c.marco(z.x, z.y, z.w, z.h, hex('8fd8a8')); },
   par: (c, z) => { c.rect(z.x, z.y, z.w, z.h, hex('d8d0ea')); for (let i = -z.h; i < z.w; i += 5) for (let j = 0; j < z.h; j++) if (i + j >= 0 && i + j < z.w) c.set(z.x + i + j, z.y + j, hex('c0b4dc')); },
   pin: () => 0,
   caj: (c, z) => { c.rect(z.x, z.y, z.w, z.h, hex('56606e')); c.rect(z.x, z.y, z.w, 1, hex('7c8896')); escribe(c, '...', z.x + (z.w >> 1), z.y + (z.h >> 1) - 4, { f: 'm', b: true, c: hex('aab4c0'), al: 'c' }); },
@@ -2403,7 +2452,7 @@ const ICO_V = {
   menudo: () => icono(30, 30, b => { for (const [x, n, c] of [[7, 3, 0], [16, 6, 1], [24, 4, 0]]) for (let i = 0; i < n; i++) { const y = 26 - i * 3.6; b.elipse(x, y, 5.6, 2.8, P[c ? 'or2' : 'st1']); b.elipse(x, y - 1, 5.6, 2.6, P[c ? 'yel1' : 'st3']); b.elipse(x, y - 1.2, 3.4, 1.4, P[c ? 'lem' : 'white']); } }),
   firma: () => { const b = new Buf(34, 30), t = pintaTitulin(1); b.pega(t, 0, 0); b.pega(t, 7, 9); return b; },
   memoria: () => { const b = new Buf(28, 32); b.pega(cipi(0, 0, 1).doble(), 1, 1); return b; },
-  coleccion: () => { const b = new Buf(36, 32); [[2, 0], [0, 1], [1, 2]].forEach(([k, i]) => b.pega(chiquito(pintaMini(BOLETOS[k], 26, 32), 1, 20, 25), i * 7, 5 - (i === 1 ? 4 : 0))); return b; },
+  coleccion: () => { const b = new Buf(36, 32); [[2, 0, 5], [1, 16, 5], [0, 8, 1]].forEach(([k, x, y]) => { const t = BOLETOS[k], q = icono(21, 27, z => { z.rect(1, 1, 19, 25, t.marco[0]); z.rect(1, 1, 19, 1, t.marco[1]); z.rect(2, 3, 17, 17, hex('fff8e0')); z.pega(achica(FIG[t.icono], 17), 2, 3); z.rect(3, 22, 15, 2, P.lem); }); b.pega(q, x, y); }); return b; },
   cupon: () => icono(32, 26, b => { b.rect(1, 3, 30, 19, P.crim2); b.rect(1, 3, 30, 2, P.or3); b.rect(1, 20, 30, 2, P.crim1); for (let y = 4; y < 22; y += 4) { b.rect(0, y, 2, 2, 0); b.rect(30, y, 2, 2, 0); } b.rect(5, 7, 22, 11, P.white); escribe(b, '%', 16, 8, { f: 'd', c: P.crim1, al: 'c' }); for (const x of [5, 25]) b.rect(x, 7, 2, 11, P.pch3); }),
   esponja: () => recorta(pintaEsponja(), 3, 2, 40, 32),
   sueldo: () => icono(32, 30, b => { b.rect(2, 12, 22, 14, P.grn1); b.rect(2, 12, 22, 2, P.grn3); b.disco(13, 19, 4, P.cer); b.rect(12, 16, 2, 6, P.grn1); b.poli([[25, 2], [31, 10], [27.4, 10], [27.4, 20], [22.6, 20], [22.6, 10], [19, 10]], P.yel1); b.rect(23, 9, 1, 10, P.lem); }),
@@ -2435,7 +2484,8 @@ const caraCh = (id, o) => { const b = new Buf(62, 62); titGente(b, 31, 33 + 88 *
 Object.assign(ICO_LOGRO, {
   quejas: () => { const b = new Buf(26, 26); b.pega(caraCh('licda', { boca: 'grande', enojo: 1 }), 0, 1); return b; },
   paciencia: () => icono(26, 26, b => { b.rect(5, 1, 16, 3, P.brn3); b.rect(5, 22, 16, 3, P.brn3); b.rect(5, 1, 16, 1, P.brn4); b.poli([[7, 4], [19, 4], [18, 9], [14, 13], [18, 17], [19, 22], [7, 22], [8, 17], [12, 13], [8, 9]], P.blu4); b.poli([[9, 7], [17, 7], [16, 9], [13, 12], [10, 9]], P.yel1); b.rect(12, 12, 2, 7, P.yel1); b.poli([[8, 22], [18, 22], [16, 19], [10, 19]], P.yel1); b.rect(9, 5, 1, 4, P.white); }),
-  jefe: () => { const b = new Buf(26, 26); b.pega(chiquito(caraCh('filo'), 1, 14, 14), 0, 0); b.pega(chiquito(caraCh('turi'), 1, 14, 14), 12, 0); b.pega(chiquito(caraCh('mate'), 1, 14, 14), 0, 12); b.pega(chiquito(caraCh('quim'), 1, 14, 14), 12, 12); return b; },
+  /* el jefe adelante, de corbata, y su gente atrás */
+  jefe: () => icono(26, 26, b => { for (const [x, c, d] of [[5, 'tea2', 'tea1'], [21, 'or2', 'or1']]) { b.disco(x, 13, 3.6, P.pch3); b.rect(x - 3, 9, 7, 3, P.neg1); b.poli([[x - 5, 25], [x - 4, 17], [x + 4, 17], [x + 5, 25]], P[c]); b.rect(x - 4, 23, 9, 2, P[d]); } b.elipse(13, 8.6, 5, 5.4, P.ink); b.elipse(13, 8.6, 4.2, 4.6, P.brn4); b.poli([[8, 8], [9, 3], [17, 3], [18, 8], [15, 6], [11, 6]], P.brn1); b.rect(10, 9, 2, 2, P.ink); b.rect(14, 9, 2, 2, P.ink); b.poli([[4, 26], [6, 16], [20, 16], [22, 26]], P.ink); b.poli([[5, 25], [7, 17], [19, 17], [21, 25]], P.neg2); b.poli([[10, 17], [16, 17], [13, 23]], P.white); b.poli([[12, 17], [14, 17], [15, 23], [13, 25], [11, 23]], P.crim2); }),
   gerencia: () => { const b = new Buf(26, 26); b.pega(chiquito(pintaPlatoLobo(1), 1, 24, 24), 1, 2); burbuja(b, 5, 21, 3.6); burbuja(b, 21, 5, 2.6); b.poli([[18, 12], [23, 12], [22, 15], [19, 15]], P.crim2); b.poli([[19, 15], [22, 15], [24, 22], [20.5, 25], [17, 22]], P.crim2); b.rect(20, 15, 1, 7, P.or3); return b.borde(P.ink); },
   sastre: () => chiquito(pintaMision('traje'), 1), sucursal: () => chiquito(pintaMision('sucursal'), 1), madre: () => chiquito(pintaMision('carrera'), 1), biblio: () => chiquito(pintaMision('biblioteca'), 1),
   pinata: () => { const b = new Buf(26, 26); b.pega(chiquito(FIG.pinata, 1, 26, 26), 0, 0); return b; },
@@ -4221,7 +4271,7 @@ function crearBoleto(act) {
   });
   const nv = nivelCat(clase(t)); for (let i = 0; i < 5; i++) c.pega(cipi(i >= nv, HEX_CIPI[t.oro ? 'oro' : t.id], i < nv - 5), art.cip.x + i * 14, art.cip.y);
   const b = { t, act, s, cv: c.cv(), asa: art.asa, mx: 0, my: 0, zonas, est: 'listo', k: 0, cuenta: {}, n: 0, tres: false, pago: false, pagado: act.pagado || 0, tocado: act.hechas.length > 0 };
-  for (const n of act.hechas) { const z = zonas[n]; if (z && z.tipo === 'fig') { const f = s.figs[z.i]; b.n++; if ((b.cuenta[f] = (b.cuenta[f] || 0) + 1) === 3) b.tres = true; } } if (s.g === 'raya') { b.linea = rayaVista(b); b.tres = !!b.linea; } b.geo = art.buf.puerta || art.buf.casa; if (s.g) { retomaJ(b); retomaJ3(b); } b.pago = b.tres && zonas.some(z => z.tipo === 'premio' && z.ok); return b;
+  for (const n of act.hechas) { const z = zonas[n]; if (z && z.tipo === 'fig') { const f = s.figs[z.i]; b.n++; if ((b.cuenta[f] = (b.cuenta[f] || 0) + 1) === 3) b.tres = true; } } if (s.g === 'raya') { b.linea = rayaVista(b); b.tres = !!b.linea; } b.geo = art.buf.puerta || art.buf.casa; b.tabla = art.buf.tabla; if (s.g) { retomaJ(b); retomaJ3(b); } b.pago = b.tres && zonas.some(z => z.tipo === 'premio' && z.ok); return b;
 }
 function subeCapa(z) { if (!z.sucio) return; z.x2.putImageData(new ImageData(new Uint8ClampedArray(z.capa.d.buffer.slice(0)), z.w, z.h), 0, 0); z.sucio = false; }
 const abierto = t => { const i = estante().indexOf(BOLETOS.indexOf(t)); return i >= 0 && i < E.ab; };
@@ -4667,7 +4717,7 @@ function pasaJuego3(dt) {
   if (b.cae) for (const q of b.cae) { q.q += dt; q.vy += 260 * dt; q.x += q.vx * dt; q.y += q.vy * dt; const z = b.zonas[0], y1 = z.y + z.h + 6 - (q.y1 = q.y1 ?? Math.random() * 7); if (q.y > y1) { q.y = y1; q.vy = q.vy > 40 ? -q.vy * .35 : 0; q.vx *= .5; } q.x = lim(q.x, z.x - 2, z.x + z.w + 2); }
   if (g === 'dad') {
     for (const z of b.zonas) { if (z.sac > 0) { z.sac -= dt; const k = z.sac / .18 * 2.4; z.ox = Math.round(Math.sin(T * 58 + z.i) * k); z.oy = Math.round(Math.cos(T * 47) * k * .7); if (z.sac <= 0) z.ox = z.oy = 0; } }
-    b.rod = b.rod || {}; for (const z of b.zonas) if (z.ok && !tirados(b).includes(z.i)) { const k0 = b.rod[z.i] || 0, k = b.rod[z.i] = k0 + dt; if (Math.floor(k * 9) !== Math.floor(k0 * 9) && k < .85) Son.golpe(1500 + Math.random() * 900, 0, .025, .22, 3); if (k < 1.05) continue; tirados(b).push(z.i); const [x, y] = b.s.d[z.i], [px, py] = centroZ(z), v = x === y ? DAD_V[x] : 0; if (v) { Son.tres(); letrero('¡Par de ' + ['', 'unos', 'doses', 'treses', 'cuatros', 'cincos', 'seises'][x] + '!', px, py - 34, 1.3); pagaBoleto(v * b.t.precio, px, py - 10); } else { Son.golpe(260, 0, .06, .24); if (Math.abs(x - y) === 1) flota('Por un puntito.', px, py - 30, { f: 'm', c: P.pch3, o: P.ink }, .9); } if (completo()) b.fin = b.fin || .7; guarda(); }
+    b.rod = b.rod || {}; for (const z of b.zonas) if (z.ok && !tirados(b).includes(z.i)) { const k0 = b.rod[z.i] || 0, k = b.rod[z.i] = k0 + dt; if (Math.floor(k * 9) !== Math.floor(k0 * 9) && k < .85) Son.golpe(1500 + Math.random() * 900, 0, .025, .22, 3); if (k < 1.05) continue; tirados(b).push(z.i); const [x, y] = b.s.d[z.i], [px, py] = centroZ(z), v = x === y ? DAD_V[x] : 0; if (v) { b.hit = T; Son.tres(); letrero('¡Par de ' + ['', 'unos', 'doses', 'treses', 'cuatros', 'cincos', 'seises'][x] + '!', px, py - 14, 1.3); pagaBoleto(v * b.t.precio, px, py - 2); } else { Son.golpe(260, 0, .06, .24); if (Math.abs(x - y) === 1) flota('Por un puntito.', px, py - 8, { f: 'm', b: true, c: P.pch3, o: P.ink }, .9); } if (completo()) b.fin = b.fin || .7; guarda(); }
   } else if (g === 'par') {
     const p = cartasP(b); if (b.esp > 0 && (b.esp -= dt) <= 0) { b.esp = 0; p.ab = []; Son.papel(); if (completo()) b.fin = b.fin || .6; guarda(); } else if (!(b.esp > 0) && p.ab.length > 1) p.ab = []; for (const z of b.zonas) { const up = p.ab.includes(z.i) || p.pa.includes(z.i) ? 1 : 0; z.gi = (z.gi ?? up) + lim(up - (z.gi ?? up), -dt / .16, dt / .16); }
   } else if (g === 'pin') { const z = b.zonas[0]; if (!z.ok) z.ox = Math.round(Math.sin(T * (b.sac ? 9 : 2.1)) * (quieto.matches ? 0 : 3 + (b.sac || 0) * 7)); }
@@ -5051,7 +5101,7 @@ function ofreceFiado() {
   const m = montoFiado(); ultFia = T; Msj = { q: 'Chepe', t: '¿Sin pisto, Lic? Le fío ' + pesos(m, 1) + '. Me devuelve ' + pesos(m * 2, 1) + '.', k: 0, v: 0, sale: 0, x: 'f' + Math.floor(T), b: ['Aceptar', 'Mejor lavo'], fn: si => si ? pideFiado(m) : (voz('Le dijiste que no. Chepe se quedó con la mano estirada.', true), Son.toque()) }; Son.zumba(); vibra([60, 50, 60]); di(Msj.q + ': ' + Msj.t);
 }
 function pideFiado(m) {
-  const l = Object.keys(CLAUSULAS).filter(k => !E.deu.k.includes(k)), k = elegir(l); E.deu.d += m * 2; E.deu.t = E.deu.d; E.deu.n++; E.deu.k.push(k); E.din += m; Son.caja(); flota('+' + pesos(m, 1), 74, L.hud.h + 40, { f: 'd', c: P.lem, o: P.ink }); armar(); guarda(); voz('Letra chiquita: ' + CLAUSULAS[k].toLowerCase() + ' Se quita al pagar.', 2);
+  const l = Object.keys(CLAUSULAS).filter(k => !E.deu.k.includes(k)), k = elegir(l); E.deu.d += m * 2; E.deu.t = E.deu.d; E.deu.n++; if (k) E.deu.k.push(k); E.din += m; Son.caja(); flota('+' + pesos(m, 1), 74, L.hud.h + 40, { f: 'd', c: P.lem, o: P.ink }); armar(); guarda(); voz('Letra chiquita: ' + (k ? CLAUSULAS[k].toLowerCase() : 'ya no le cabe otra línea.') + ' Se quita al pagar.', 2);
 }
 /* de cada premio, Chepe agarra lo suyo */
 function cortaChepe(m, x, y) { const c = Math.min(E.deu.d, Math.round(m * PARTE_CHEPE)); if (c < 1) return; E.din -= c; E.deu.d -= c; flota('-' + pesos(c, 1) + ' de Chepe', x, y + 12, { f: 'm', b: true, c: P.pch1, o: P.ink }, 1.3); if (E.deu.d < 1) saldaDeuda(); }
@@ -5214,12 +5264,12 @@ function dibHerramientas() {
 
 /* --- mostrador del vendedor --- */
 function dibTablero() {
-  const { tablero: t } = L, o = Math.round((1 - rebote(entraTablero)) * (W - t.x + 14)); poner(ARTE.tablero, t.x + o, t.y, 4);
+  const { tablero: t } = L, o = Math.round((1 - rebote(entraTablero)) * (W - t.x + 14)); poner(ARTE.tablero, t.x + o, t.y, 4); const precios = estante().map(q => precioDe(BOLETOS[q]));
   estante().forEach((q, i) => {
     const b = BOLETOS[q], x = t.x + 3 + i * t.paso + o, y = t.y + 6, ab = abierto(b), enc = ab && !B && punta.raton && dentroDe({ x, y, w: t.mw, h: t.mh + 8 }, punta.x, punta.y) && modo === 'mesa';
     if (!ab) { const son = i === E.ab ? abreCon() : 0, lleva = son ? Math.min(son, nivelCat(anteriorDe(b).id)) : 0; g.drawImage(spr('cerrado' + son + lleva, () => pintaMiniCerrado(lleva, son, t.mw, t.mh)).cv(), x, y); return; }
     const nt = nivelCat(b.id), nv = Math.min(5, nt); for (let k = 0; k < nv; k++) { const sal = Cipi && Cipi.t === b && k === (nt > 5 ? nt - 6 : nt - 1) && Cipi.k < .5 ? Math.round((1 - rebote(Cipi.k / .5)) * 8) : 0; const pz = Math.min(10, (t.mw - 11) / Math.max(1, nv - 1)); g.drawImage(cipiCabeza(k < nt - 5).cv(), Math.round(x + (t.mw - pz * (nv - 1) - 11) / 2 + k * pz) - 1, y - 7 - (enc ? 3 : 0) + sal); }
-    g.drawImage(spr('mini' + q, () => pintaMini(b, t.mw, t.mh)).cv(), x, y - (enc ? 3 : 0)); const pb = precioDe(b), pr = spr('mini$' + q + pb + (E.din >= pb), () => pintaPrecio(pesos(pb, 1), E.din >= pb, t.mw + 1)); g.drawImage(pr.cv(), x + ((t.mw + 2 - pr.w) >> 1), y + t.mh - 4 - (enc ? 3 : 0)); const may = E.may[b.id]; if (may) g.drawImage(spr('corona' + may, () => pintaCorona(may > 1)).cv(), x + 1, y + 1 - (enc ? 3 : 0));
+    g.drawImage(spr('mini' + q, () => pintaMini(b, t.mw, t.mh)).cv(), x, y - (enc ? 3 : 0)); const pr = precioMini(precios, i, E.din >= precios[i], t.mw + 1); g.drawImage(pr.cv(), x + ((t.mw + 2 - pr.w) >> 1), y + t.mh - 4 - (enc ? 3 : 0)); const may = E.may[b.id]; if (may) g.drawImage(spr('corona' + may, () => pintaCorona(may > 1)).cv(), x + 1, y + 1 - (enc ? 3 : 0));
   });
   dibMeta(o); dibRegalos();
 }
@@ -5311,12 +5361,14 @@ function dibCoraYBoleto() {
 }
 const dibMigajas = () => { for (const p of mig) caja(p.x, p.y, p.s, p.s > 1 ? 2 : 1, cssDe(p.c)); };
 const CSSDE = new Map(); const cssDe = c => { let s = CSSDE.get(c); if (!s) { s = '#' + [c & 255, c >> 8 & 255, c >> 16 & 255].map(v => v.toString(16).padStart(2, '0')).join(''); CSSDE.set(c, s); } return s; };
-let giroCora = 0;
+let giroCora = 0, coraCh = 0; /* coraCh: qué tan chiquita está mientras descansa junto a un boleto */
 function dibCora() {
   const u = (punta.h === 'cora' && modo === 'mesa') ? punta : auto.cora, f = lim(Math.round((u ? giroCora : -.15) / .11), -4, 4), R = 20 + Math.min(E.cora, 6), me = metalDe(E.cora)[2], c = spr('cora' + f + '_' + me, () => pintaCora(f * .11, E.cora, R)); let x = L.cora.x, y = L.cora.y, z = 3;
   if (u) { x = u.x + 6; y = u.y - 13; z = punta.abajo || auto.cora ? 2 : 5; if (E.vicio > 60) { const a = (E.vicio - 60) / 40 * 4; x += Math.sin(T * 47) * a; y += Math.cos(T * 39) * a; } else if (raspando && punta.vel > 30) x += Math.round(Math.sin(T * 70)); }
-  poner(c, x - c.w / 2, y - c.h / 2, z);
-  const br = (T % 5) / .5; if (!u && br < 1) { const s = CHISPA[br < .3 || br > .7 ? 0 : 2]; g.drawImage(s.cv(), Math.round(x - 12 - s.w / 2), Math.round(y - 12 - s.h / 2)); }
+  /* descansando sobre un boleto se hace a un lado, chiquita, para no tapar lo que paga */
+  coraCh = u ? 0 : lim(coraCh + (B && B.est === 'listo' ? .14 : -.14), 0, 1); const q = coraCh, xc = L.sitio.x + L.sitio.w - 10, yc = L.sitio.y + L.sitio.h - 2; if (q > 0) { x += (xc - x) * q; y += (yc - y) * q; }
+  if (q >= 1) { const m = spr('coraCh' + f + '_' + me, () => pintaCora(f * .11, E.cora, 15)); poner(m, x - m.w / 2, y - m.h / 2, 2); } else if (q > 0) { const k = 1 - .38 * q, w = Math.round(c.w * k), h = Math.round(c.h * k); g.drawImage(c.cv(), Math.round(x - w / 2), Math.round(y - h / 2), w, h); } else poner(c, x - c.w / 2, y - c.h / 2, z);
+  const br = (T % 5) / .5; if (!u && br < 1) { const s = CHISPA[br < .3 || br > .7 ? 0 : 2], d = q >= 1 ? 7 : 12; g.drawImage(s.cv(), Math.round(x - d - s.w / 2), Math.round(y - d - s.h / 2)); }
 }
 
 /* --- contador, vicio y botones --- */
@@ -5487,7 +5539,7 @@ function dibPista(b, s) { if (!b.act.pista || b.tocado || !(b.ve < 1.7)) return;
 /* alcancía en la orilla y pupusas sobre el mostrador */
 function dibRegalos() {
   if (E.paso < 3) return; const r = L.puerco; if (r && tiene('renta')) { const k = lim((E.alc || 0) / topeAlc(), 0, 1), ll = k >= 1 && !quieto.matches, dx = ll ? Math.round(Math.sin(T * 26) * (T % 2 < .5 ? 1 : 0)) : 0; poner(spr('puerco', pintaPuerco), r.x + dx, r.y - Math.round(Math.sin(saltaAlc * 3.14) * 6), 2); caja(r.x + 6, r.y + 27, 24, 5, css('ink')); caja(r.x + 7, r.y + 28, Math.round(22 * k), 3, css(ll ? 'lem' : 'yel1')); }
-  if (E.gra > 0) { const t = L.tablero, x = t.x + 2, y = t.y - 15 - (quieto.matches ? 0 : Math.round(Math.abs(Math.sin(T * 3)) * 2)); poner(spr('pupusas', pintaPupusas), x, y, 2); rotulo(g, 'GRATIS' + (E.gra > 1 ? ' X' + E.gra : ''), x + 32, y + 8, { f: 's', c: P.lem, o: P.red0 }); }
+  if (E.gra > 0) { const t = L.tablero, x = t.x + 2, y = t.y - 15 - (quieto.matches ? 0 : Math.round(Math.abs(Math.sin(T * 3)) * 2)); poner(spr('pupusas', pintaPupusas), x, y, 2); rotulo(g, 'Gratis' + (E.gra > 1 ? ' x' + E.gra : ''), x + 32, y + 7, { f: 'm', b: true, c: P.lem, o: P.red0 }); }
 }
 /* --- tarjeta del elefantito en la fase 1: la suerte de cada boleto --- */
 const casSue = c => { const w = Math.min(46, Math.floor((c.w - 28) / 5) - 3); return estante().map((i, n) => ({ i, x: c.x + 14 + Math.round(n * (c.w - 28 - w) / 4), y: c.y + 104, w, h: 40 })); };
@@ -5509,7 +5561,7 @@ function pasaSuspenso(dt) {
    10d. LO QUE SE MUEVE EN LOS MINIJUEGOS DE LA FASE 2
    ============================================================ */
 const DIB_J = {
-  slot(b, s, { marco, tapa1, c1 }) { for (const r of [0, 1]) { const q = b.zonas.slice(r * 3, r * 3 + 3); if (slotGana(b, r)) q.forEach(z => marco(z, c1)); else if (slotLlena(b, r)) q.forEach(z => tapa1(z, .4)); } },
+  slot(b, s, { marco, tapa1, c1 }) { for (const r of [0, 1]) { const q = b.zonas.slice(r * 3, r * 3 + 3); if (slotGana(b, r)) { q.forEach(z => marco(z, c1)); enciende(b, s, b.s.c[r * 3]); } else if (slotLlena(b, r)) q.forEach(z => tapa1(z, .4)); } },
   llave(b, s, { marco, tapa1, c1 }) {
     const p = b.zonas.find(z => z.tipo === 'premio'), c = p.cofre, si = llaveVista(b); for (const z of b.zonas) if (z.rol === 'll') { if (z === si) marco(z, c1); else if (si || z.ok) tapa1(z, .4); }
     const k = b.abre || (si ? 1 : 0); if (k < 1) { const t = spr('cofre' + b.s.f + '_' + c.w + '_' + c.h, () => pintaCofre(c.w, c.h, false, FORMAS[b.s.f])), a = suave(k); g.globalAlpha = 1 - a; g.drawImage(t.cv(), s.x + c.x, s.y + c.y - Math.round(a * 14)); g.globalAlpha = 1; } else if (!b.pago) { marco(p, css('lem')); g.drawImage(ICO_FLECHA.cv(), s.x + p.x + (p.w >> 1) - 9, s.y + p.y - 15 + Math.round(Math.sin(T * 8) * 3)); }
@@ -5529,7 +5581,7 @@ const DIB_J = {
   },
   mina(b, s, { marco, tapa1, c1 }) {
     const cob = b.act.cob, z0 = b.zonas[0], u = b.zonas[14], k = buenas(b); if (cob) for (const z of b.zonas) if (!z.ok) { tapa1(z, .3); if (b.s.c[z.i]) { const q = spr('bomba16', () => pintaBomba(18)); g.drawImage(q.cv(), s.x + z.x + ((z.w - q.w) >> 1), s.y + z.y + ((z.h - q.h) >> 1)); } } else if (b.s.c[z.i]) marco(z, css('crim2')); else if (k && !b.zonas.some(q => q.ok && b.s.c[q.i])) marco(z, c1);
-    const y = s.y + u.y + u.h + 5; rotulo(g, 'BOMBAS: ' + bombasDe(b.s.c), s.x + z0.x, y, { f: 's', c: P.pch3, o: P.ink }); const t = cob ? 'JUNTASTE ' + pesos(b.pagado, 1) : 'SIGUE: ' + pesos(pagaMina(b.s, k + 1) * b.t.precio, 1); rotulo(g, t, s.x + z0.x + 48, y, { f: 's', c: P.lem, o: P.ink });
+    const y = s.y + u.y + u.h + 5, xd = s.x + u.x + u.w; if (!cob) { rotulo(g, bombasDe(b.s.c) + ' BOMBAS', s.x + z0.x, y, { f: 'm', b: true, c: P.pch3, o: P.ink }); rotulo(g, 'SIGUE ' + pesosK(pagaMina(b.s, k + 1) * b.t.precio), xd, y, { f: 'm', b: true, c: P.lem, o: P.ink, al: 'd' }); } else rotulo(g, 'JUNTASTE ' + pesosK(b.pagado), (s.x + z0.x + xd) >> 1, y, { f: 'm', b: true, c: P.lem, o: P.ink, al: 'c' });
     if (b.bum && b.bum < .5) { const z = b.zonas.find(q => q.ok && b.s.c[q.i]); if (z) { const r = b.bum * 70; g.globalAlpha = 1 - b.bum * 2; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; caja(Math.round(s.x + z.x + z.w / 2 + Math.cos(a) * r) - 2, Math.round(s.y + z.y + z.h / 2 + Math.sin(a) * r) - 2, 5, 5, css(i & 1 ? 'or2' : 'lem')); } g.globalAlpha = 1; } }
   }
 };
@@ -5539,17 +5591,20 @@ const DIB_J = {
 const dadoN = (v, n = 17) => spr('dadoN' + v + '_' + n, () => caraDado(v, n)), naipeN = (w, h, c) => spr('naipe' + w + '_' + h + (c ? c.join() : 'r'), () => pintaNaipe(w, h, c));
 Object.assign(DIB_J, {
   dad(b, s, { marco, tapa1, c1 }) {
-    const n = 17, t = tirados(b); for (const z of b.zonas) {
-      const cx = s.x + z.x + (z.w >> 1), y0 = s.y + z.y - 26, [v1, v2] = b.s.d[z.i], k = b.rod ? b.rod[z.i] : undefined, ya = t.includes(z.i); if (!ya && k === undefined) { if (!z.ok && !rodando(b) && z.i === t.length && !raspando && !quieto.matches) marco(z, css(Math.floor(T * 4) & 1 ? 'white' : 'lem')); continue; }
-      const q = ya ? 1 : Math.min(1, k / .95), par = v1 === v2; [v1, v2].forEach((v, i) => { const l = i ? 1 : -1, x1 = cx + l * 9.6 - n / 2, y1 = y0 + 2, e = 1 - Math.pow(1 - q, 2), bota = q < 1 ? Math.abs(Math.sin(q * PI * 2.5)) * (1 - q) * 30 : 0, x = cx - n / 2 + (x1 - cx + n / 2) * e, y = y0 + 34 + (y1 - y0 - 34) * e - bota, cara = q < .9 ? 1 + (Math.floor(T * 17) + i * 3 + z.i) % 6 : v; poner(dadoN(cara), x, y, 1); });
-      if (ya) { const c = { x: z.x + (z.w >> 1) - 20, y: z.y - 26, w: 40, h: 22 }; if (par) marco({ x: c.x + 1, y: c.y + 1, w: c.w - 2, h: c.h - 2 }, c1); tapa1(z, .35); if (!par) tapa1(c, .28); }
+    /* los dados caen donde estaba el cubilete, grandes, y debajo queda escrito lo que pagaron */
+    const t = tirados(b), z0 = b.zonas[0], n = [24, 22, 20, 19, 17].find(q => q * 2 + 1 <= z0.w - 3) || 15, alto = n + 14, luz = T - (b.hit || -9) > 1.5 || Math.floor(T * 7) & 1; if (luz) for (const i of t) { const [p, q] = b.s.d[i]; if (p === q) enciende(b, s, p); }
+    for (const z of b.zonas) {
+      const cx = s.x + z.x + (z.w >> 1), y1 = s.y + z.y + ((z.h - alto) >> 1), [v1, v2] = b.s.d[z.i], k = b.rod ? b.rod[z.i] : undefined, ya = t.includes(z.i); if (!ya && k === undefined) { if (!z.ok && !rodando(b) && z.i === t.length && !raspando && !quieto.matches) marco(z, css(Math.floor(T * 4) & 1 ? 'white' : 'lem')); continue; }
+      const q = ya ? 1 : Math.min(1, k / .95), par = v1 === v2, xi = cx - n - (n & 1 ? 0 : 1); [v1, v2].forEach((v, i) => { const x1 = xi + i * (n + 1), e = 1 - Math.pow(1 - q, 2), bota = q < 1 ? Math.abs(Math.sin(q * PI * 2.5)) * (1 - q) * 26 : 0, x = cx - n / 2 + (x1 - cx + n / 2) * e, y = y1 + z.h * .4 * (1 - e) - bota, cara = q < .9 ? 1 + (Math.floor(T * 17) + i * 3 + z.i) % 6 : v; poner(dadoN(cara, n), x, y, 1); });
+      if (!ya) continue; const p = par ? pesos(DAD_V[v1] * b.t.precio, 1) : 'NADA', y = y1 + n + 5; if (par) { marco(z, c1); rotulo(g, p, cx, y, { f: 'd', g: [P.white, P.lem, P.yel1], o: P.ink, al: 'c' }); } else { tapa1(z, .3); rotulo(g, p, cx, y + 1, { f: 'm', b: true, c: P.st3, o: P.ink, al: 'c' }); }
     }
   },
   par(b, s, { marco, tapa1, c1 }) {
     const a = cartasP(b), libre = !(b.esp > 0) && a.ab.length < 2 && !a.cob; for (const z of b.zonas) { if (!z.ok) continue; const gi = z.gi ?? (a.ab.includes(z.i) || a.pa.includes(z.i) ? 1 : 0), an = Math.max(.08, Math.abs(gi - .5) * 2), w = Math.max(2, Math.round(z.w * an)), x = s.x + z.x + ((z.w - w) >> 1), y = s.y + z.y, f = figDe(b, z.i), pa = a.pa.includes(z.i);
-      if (gi > .5) { const c = spr('cartaT' + b.t.id + f + '_' + z.w + '_' + z.h, () => { const q = new Buf(z.w, z.h), n = Math.min(z.w - 4, z.h - 4, 32), im = chiquito(FIG[figPar(b.t, f)], 1, n, n); q.rect(0, 0, z.w, z.h, P.ink); q.rect(1, 1, z.w - 2, z.h - 2, f < 6 ? hex('fff8e0') : hex('dcd6e4')); q.marco(1, 1, z.w - 2, z.h - 2, f < 6 ? P.lem : P.can2); q.pega(im, (z.w - n) >> 1, (z.h - n) >> 1); return q; }); g.drawImage(c.cv(), 0, 0, z.w, z.h, x, y, w, z.h); } else g.drawImage(reverso(z.w, z.h).cv(), 0, 0, z.w, z.h, x, y, w, z.h);
+      if (gi > .5) { const c = spr('cartaT' + b.t.id + f + '_' + z.w + '_' + z.h, () => { const q = new Buf(z.w, z.h), n = Math.min(z.w - 2, z.h - 4, 34), im = n > 31 ? chiquito(FIG[figPar(b.t, f)], 1, n, n) : achica(FIG[figPar(b.t, f)], n); q.rect(0, 0, z.w, z.h, P.ink); q.rect(1, 1, z.w - 2, z.h - 2, f < 6 ? hex('fff8e0') : hex('dcd6e4')); q.marco(1, 1, z.w - 2, z.h - 2, f < 6 ? P.lem : P.can2); q.pega(im, (z.w - n) >> 1, (z.h - n) >> 1); return q; }); g.drawImage(c.cv(), 0, 0, z.w, z.h, x, y, w, z.h); } else g.drawImage(reverso(z.w, z.h).cv(), 0, 0, z.w, z.h, x, y, w, z.h);
       if (pa) marco(z, f < 6 ? c1 : css('can1')); else if (a.ab.includes(z.i)) marco(z, css('white')); }
-    const z = b.zonas[8], y = s.y + z.y + z.h + 5, x0 = s.x + b.zonas[0].x, n = Math.min(TURNOS_P, a.tu + (libre ? 1 : 0)); rotulo(g, a.cob ? 'YA ESTUVO' : a.tu >= TURNOS_P && !libre ? 'ÚLTIMO TURNO' : 'TURNO ' + n + ' DE ' + TURNOS_P, x0, y, { f: 's', c: P.lem, o: P.ink }); for (let i = 0; i < TURNOS_P; i++) { const x = x0 + 62 + i * 9; caja(x, y - 1, 7, 7, css('ink')); caja(x + 1, y, 5, 5, css(i < a.tu ? 'can3' : i === a.tu && libre ? 'lem' : 'yel1')); }
+    for (const i of a.pa) { const f = figDe(b, i); if (f < 6) enciende(b, s, f); }
+    const z = b.zonas[11], y = s.y + z.y + z.h + 3, x0 = s.x + b.zonas[0].x, n = Math.min(TURNOS_P, a.tu + (libre ? 1 : 0)), xf = s.x + z.x + z.w; rotulo(g, a.cob ? 'YA ESTUVO' : a.tu >= TURNOS_P && !libre ? 'ÚLTIMO TURNO' : 'TURNO ' + n + ' DE ' + TURNOS_P, x0, y, { f: 'm', b: true, c: P.lem, o: P.ink }); for (let i = 0; i < TURNOS_P; i++) { const x = xf - (TURNOS_P - i) * 10 + 1; caja(x, y - 1, 9, 9, css('ink')); caja(x + 1, y, 7, 7, css(i < a.tu ? 'can3' : i === a.tu && libre ? 'lem' : 'yel1')); }
   },
   pin(b, s) {
     const z = b.zonas[0], x = s.x + z.x, y = s.y + z.y; if (b.quieb && b.quieb < 1.6 && z.ok) { /* las dos mitades se van para abajo */ const im = spr('burro' + z.w + '_' + z.h, () => pintaBurro(z.w, z.h)).cv(), q = b.quieb, m = z.w >> 1; g.save(); g.beginPath(); g.rect(s.x, s.y, s.w, s.h); g.clip(); for (const l of [-1, 1]) { g.save(); g.translate(Math.round(x + m + l * (m / 2 + q * 30)), Math.round(y + z.h / 2 + q * q * 130 - q * 20)); g.rotate(l * q * .9); g.globalAlpha = lim(1.7 - q, 0, 1); g.drawImage(im, l < 0 ? 0 : m, 0, m, z.h, -m / 2, -z.h / 2, m, z.h); g.restore(); } g.restore(); g.globalAlpha = 1; }
@@ -5559,14 +5614,14 @@ Object.assign(DIB_J, {
   caj(b, s, { marco, tapa1, c1 }) {
     const q = b.geo, x = s.x + q.x, y = s.y + q.y, ac = aciertos(b), er = errores(b), k = b.abre ? suave(b.abre) : 0, gi = ac * 2.1 + er * .5, vis = b.gir = (b.gir ?? gi) + (gi - (b.gir ?? gi)) * .12, im = spr('puerta' + q.w + '_' + q.h + '_' + Math.round(vis * 5), () => pintaPuerta(q.w, q.h, Math.round(vis * 5) / 5)); if (k < 1) { const w = Math.max(3, Math.round(q.w * (1 - k * .9))); g.drawImage(im.cv(), 0, 0, q.w, q.h, x, y, w, q.h); if (k > 0) caja(x + w, y, 2, q.h, css('ink')); } else { g.drawImage(im.cv(), 0, 0, q.w, q.h, x, y, Math.round(q.w * .1), q.h); }
     if (b.pago || k >= 1) { const t = pesos(b.s.m * b.t.precio, 1), o = { f: anchoTexto(t, { f: 'd' }) * 2 < q.w - 20 ? 'd' : 'd', g: [P.white, P.lem, P.yel1], o: P.red0, o2: P.ink, al: 'c' }; rotulo(g, t, x + (q.w >> 1) + 5, y + (q.h >> 1) - 12, o); }
-    /* focos: verdes los aciertos, rojos los errores */ const L0 = s.x + q.lx, foco3 = (i, c, on, X) => { const Y = y + 9 + i * Math.floor((q.h - 10) / 3); g.drawImage(spr('foco3' + c + (on ? 1 : 0), () => icono(13, 13, w => { w.disco(6.5, 6.5, 5, on ? luz3('white', c ? 'grn3' : 'or3', c ? 'grn2' : 'crim2', .7, .5) : P[c ? 'grn0' : 'red0']); if (!on) w.disco(5, 5, 1.2, P[c ? 'grn1' : 'red1']); })).cv(), X, Y); };
+    /* focos: verdes los aciertos, rojos los errores */ const L0 = s.x + q.lx, foco3 = (i, c, on, X) => { const Y = y + 9 + i * Math.floor((q.h - 10) / 3); g.drawImage(spr('foco3' + c + (on ? 1 : 0), () => icono(13, 13, w => { w.disco(6.5, 6.5, 5.4, P[on ? c ? 'grn2' : 'crim2' : c ? 'grn0' : 'red0']); const m = P[on ? 'white' : c ? 'grn2' : 'crim1']; if (c) { w.linea(4, 6, 6, 8, m, 1); w.linea(6, 8, 9, 4, m, 1); w.linea(4, 7, 6, 9, m, 1); w.linea(6, 9, 9, 5, m, 1); } else { w.linea(4, 4, 8, 8, m, 1); w.linea(8, 4, 4, 8, m, 1); w.linea(5, 4, 9, 8, m, 1); w.linea(9, 4, 5, 8, m, 1); } })).cv(), X, Y); };
     const dos = q.lw >= 27; for (let i = 0; i < 3; i++) { foco3(i, 1, i < ac, L0 + (dos ? 0 : (q.lw - 13) >> 1)); if (dos) foco3(i, 0, i < er && !(b.alarma > 0 && Math.floor(T * 8) & 1), L0 + 15); }
     abiertosC(b).forEach((i, n) => { const z = b.zonas[i], si = b.s.sec[n]; g.drawImage(spr('tecla' + digitoC(b, n) + si + z.w + '_' + z.h, () => { const w = new Buf(z.w, z.h); w.rect(0, 0, z.w, z.h, P[si ? 'grn1' : 'crim1']); w.rect(1, 1, z.w - 2, z.h - 2, P[si ? 'grn2' : 'crim2']); w.rect(1, 1, z.w - 2, 2, P[si ? 'grn3' : 'or3']); escribe(w, String(digitoC(b, n)), z.w >> 1, (z.h >> 1) - 4, { f: 'd', c: P.white, o: P.ink, al: 'c' }); return w; }).cv(), s.x + z.x, s.y + z.y); if (si) marco(z, ac > 2 ? c1 : css('grn3')); });
     if (b.act.win || b.act.cob) for (const z of b.zonas) if (!z.ok) tapa1(z, .45); if (b.alarma > 0 && Math.floor(T * 7) & 1) { g.globalAlpha = .3; caja(s.x, s.y, s.w, s.h, css('crim2')); g.globalAlpha = 1; }
   },
   v21(b, s, { marco, tapa1, c1 }) {
     const q = b.geo, a = b.act, n = manoV(b), T0 = sumaN(n), pl = !!a.pl, x0 = s.x + q.x, y0 = s.y + q.y; n.forEach((c, i) => { const z = b.zonas[i], p = z.pulso > 0 ? Math.round(z.pulso * 5) : 0; g.drawImage(naipeN(z.w, z.h, c).cv(), s.x + z.x, s.y + z.y - p); });
-    const nv = pl ? Math.min(a.ca.length, Math.floor((b.vol || 0) / .55)) : 0, casa = pl ? a.ca : [0, 0]; for (let i = 0; i < Math.max(2, pl ? Math.max(2, nv) : 2); i++) { const c = i < nv ? casa[i] : null; g.drawImage(naipeN(q.w, q.h, c).cv(), x0 + i * (q.w + 2), y0); } if (nv) { const H = sumaN(casa.slice(0, nv)); rotulo(g, String(H), x0 + 34, y0 + q.h + 3, { f: 's', c: H > 21 ? P.pch1 : P.lem }); }
+    const nv = pl ? Math.min(a.ca.length, Math.floor((b.vol || 0) / .55)) : 0, casa = pl ? a.ca : [0, 0]; for (let i = 0; i < Math.max(2, pl ? Math.max(2, nv) : 2); i++) { const c = i < nv ? casa[i] : null; g.drawImage(naipeN(q.w, q.h, c).cv(), x0 + i * (q.w + 2), y0); } if (nv) { const H = sumaN(casa.slice(0, nv)); rotulo(g, String(H), x0 + 56, y0 + q.h + 2, { f: 'm', b: true, c: H > 21 ? P.pch1 : P.lem }); }
     const r = botonPlanta(); if (r) { const up = Math.sin(T * 5) > .3 && !quieto.matches ? 1 : 0; poner(cuadro(r.w, r.h, 'oro'), r.x, r.y - up, 2); const cx = r.x + (r.w >> 1), cy = r.y + (r.h >> 1) - up; rotulo(g, 'ME PLANTO', cx, cy - 13, { f: anchoTexto('ME PLANTO', { f: 'd' }) < r.w - 8 ? 'd' : 'm', b: anchoTexto('ME PLANTO', { f: 'd' }) >= r.w - 8, c: P.red0, al: 'c' }); rotulo(g, 'CON ' + T0, cx, cy + 1, { f: 'd', c: P.crim1, al: 'c' }); }
     if (n.length && q.sw > 18) { const sx = s.x + q.sx, sy = s.y + q.sy, w = q.sw; caja(sx, sy, w, q.sh, css('ink')); caja(sx + 1, sy + 1, w - 2, q.sh - 2, css(T0 > 21 ? 'crim1' : T0 === 21 ? 'or2' : 'grn1')); rotulo(g, String(T0), sx + (w >> 1), sy + 6, { f: 'd', c: P.white, o: P.ink, al: 'c' }); }
     const p = b.zonas.find(z => z.tipo === 'premio'); if (b.tres && !b.pago) { marco(p, css('lem')); g.drawImage(ICO_FLECHA.cv(), s.x + p.x + (p.w >> 1) - 9, s.y + p.y - 15 + Math.round(Math.sin(T * 8) * 3)); } else if (!b.tres) tapa1(p, .4); if (a.cob || pl) for (const z of b.zonas) if (!z.ok && z.rol === 'na') tapa1(z, .5); else if (b.act.ga && z.ok && z.rol === 'na') marco(z, c1);
@@ -5756,7 +5811,7 @@ function dibMeta(ox = 0) {
   if (E.deu.d > 0) dibTiraDeuda(m, an); else {
   const nom = PUESTO[E.fase].toUpperCase(), az = [hex('4a80ee'), hex('1b50be'), hex('10265e')]; caja(m.x, m.y, m.w, m.h, css('ink')); caja(m.x + 1, m.y + 1, m.w - 2, m.h - 2, cssDe(az[2]));
   if (an) { rotulo(g, nom, m.x + 26, m.y + 4, { f: 's', c: P.white, al: 'c' }); rotulo(g, pesos(metaDe(), 1), m.x + 26, m.y + 12, { f: 'm', c: P.lem, al: 'c' }); caja(m.x + 3, m.y + m.h - 11, m.w - 6, 8, css('ink')); const w = Math.round((m.w - 8) * k); caja(m.x + 4, m.y + m.h - 10, w, 6, cssDe(lista ? P.grn2 : az[1])); caja(m.x + 4, m.y + m.h - 10, w, 2, cssDe(lista ? P.grn3 : az[0])); }
-  else { const w = Math.round((m.w - 2) * k); caja(m.x + 1, m.y + 1, w, m.h - 2, cssDe(lista ? P.grn1 : az[1])); caja(m.x + 1, m.y + 1, w, 2, cssDe(lista ? P.grn3 : az[0])); rotulo(g, nom, m.x + 5, m.y + 5, { f: 's', c: P.white, o: P.ink }); rotulo(g, pesos(metaDe(), 1), m.x + m.w - 5, m.y + 4, { f: 'm', c: P.lem, o: P.ink, al: 'd' }); }
+  else { const w = Math.round((m.w - 2) * k); caja(m.x + 1, m.y + 1, w, m.h - 2, cssDe(lista ? P.grn1 : az[1])); caja(m.x + 1, m.y + 1, w, 2, cssDe(lista ? P.grn3 : az[0])); rotulo(g, nom, m.x + 5, m.y + 4, { f: 'm', c: P.white, o: P.ink }); rotulo(g, pesos(metaDe(), 1), m.x + m.w - 5, m.y + 4, { f: 'm', b: true, c: P.lem, o: P.ink, al: 'd' }); }
   if (lista) { marcoVivo(m.x - 2, m.y - 2, m.w + 4, m.h + 4, css(en ? 'lem' : 'white')); if (guia() === 'meta') g.drawImage(ICO_FLECHA.cv(), m.x + (m.w >> 1) - 9, m.y - 17 + Math.round(Math.sin(T * 6) * 3)); } }
   const ab = faseLista(); caja(o.x, o.y, o.w, o.h, css('ink')); caja(o.x + 1, o.y + 1, o.w - 2, o.h - 2, cssDe(ab ? ORO5[3] : hex('4a0a14'))); if (ab) { caja(o.x + 1, o.y + 1, o.w - 2, 5, cssDe(ORO5[2])); caja(o.x + 1, o.y + 1, o.w - 2, 2, cssDe(ORO5[1])); } else g.globalAlpha = .55; g.drawImage(spr('comoCh', () => chiquito(FIG.comodin, 1, 17, 17)).cv(), o.x + 2, o.y + ((o.h - 17) >> 1)); g.globalAlpha = 1; rotulo(g, 'MILLÓN', o.x + 33, o.y + ((o.h - 5) >> 1), { f: 's', c: ab ? P.white : P.pch1, o: P.ink, al: 'c' }); if (ab) dibBrillo(o.x + 1, o.y + 1, o.w - 2, o.h - 2);
 }
@@ -5764,7 +5819,7 @@ function dibMeta(ox = 0) {
 function dibTiraDeuda(m, an) {
   const k = 1 - lim(E.deu.d / Math.max(1, E.deu.t), 0, 1), en = Math.floor(T * 3) & 1; caja(m.x, m.y, m.w, m.h, css('ink')); caja(m.x + 1, m.y + 1, m.w - 2, m.h - 2, css('red0'));
   if (an) { rotulo(g, 'DEUDA', m.x + 26, m.y + 4, { f: 's', c: en ? P.pch1 : P.white, al: 'c' }); rotulo(g, pesos(E.deu.d, 1), m.x + 26, m.y + 12, { f: 'm', c: P.lem, al: 'c' }); caja(m.x + 3, m.y + m.h - 11, m.w - 6, 8, css('ink')); caja(m.x + 4, m.y + m.h - 10, Math.round((m.w - 8) * k), 6, css('grn2')); }
-  else { caja(m.x + 1, m.y + 1, Math.round((m.w - 2) * k), m.h - 2, css('grn1')); rotulo(g, 'DEBÉS', m.x + 5, m.y + 5, { f: 's', c: en ? P.pch1 : P.white, o: P.ink }); rotulo(g, pesos(E.deu.d, 1), m.x + m.w - 5, m.y + 4, { f: 'm', c: P.lem, o: P.ink, al: 'd' }); }
+  else { caja(m.x + 1, m.y + 1, Math.round((m.w - 2) * k), m.h - 2, css('grn1')); rotulo(g, 'DEBÉS', m.x + 5, m.y + 4, { f: 'm', c: en ? P.pch1 : P.white, o: P.ink }); rotulo(g, pesos(E.deu.d, 1), m.x + m.w - 5, m.y + 4, { f: 'm', b: true, c: P.lem, o: P.ink, al: 'd' }); }
 }
 /* de dónde sale el dinero de la pupusería */
 const lugarPupu = () => ({ x: L.meta.x + (L.meta.w >> 1), y: L.meta.y });
@@ -5855,7 +5910,7 @@ function dibPedido() {
   const sale = Ped.listo > .75 ? Math.pow(lim((Ped.listo - .75) / .5, 0, 1), 2) * (W * .7) : 0; Ped.band.forEach((o, i) => { const z = lugarBand(i, p.tot, b), k = suave(o.t), s = platillo(o.k); poner(s, o.x + (z.x - o.x) * k - s.w / 2 + sale, o.y + (z.y - o.y) * k - Math.sin(k * 3.14) * 24 - s.h / 2, k < 1 ? 5 : 2); });
   if (Ped.listo > .3 && Ped.listo < 1.4) { const s = spr('entregado', () => pintaSello('¡LISTO!', P.grn1)), k = lim((Ped.listo - .3) / .1, 0, 1); g.globalAlpha = k; g.drawImage(s.cv(), Math.round(b.x + b.w / 2 - s.w / 2), Math.round(b.y + b.h / 2 - s.h / 2 - (1 - k) * 14)); g.globalAlpha = 1; } if (Ped.fin > .2) { const s = spr('cancelado', () => pintaSello('CANCELADO', P.crim1)); g.drawImage(s.cv(), Math.round(b.x + b.w / 2 - s.w / 2), Math.round(b.y + b.h / 2 - s.h / 2)); }
   /* barra: mientras le quede, hay propina */
-  const a = c.barra, k = lim(1 - p.t / p.T, 0, 1), k2 = p.t > p.T ? lim(1 - (p.t - p.T) / (p.T * .8), 0, 1) : 1; caja(a.x, a.y, a.w, a.h, css('ink')); caja(a.x + 1, a.y + 1, a.w - 2, a.h - 2, cssDe(hex('2a3a66'))); if (k > 0) { const w = Math.round((a.w - 2) * k); caja(a.x + 1, a.y + 1, w, a.h - 2, css(k > .5 ? 'grn2' : k > .22 ? 'yel1' : 'or2')); caja(a.x + 1, a.y + 1, w, 2, css(k > .5 ? 'grn3' : 'lem')); if (k > .16) rotulo(g, 'PROPINA', a.x + 5, a.y + 2, { f: 's', c: P.white, o: P.ink }); } else caja(a.x + 1, a.y + 1, Math.round((a.w - 2) * k2), a.h - 2, css(Math.floor(T * 6) & 1 ? 'crim2' : 'crim1'));
+  const a = c.barra, k = lim(1 - p.t / p.T, 0, 1), k2 = p.t > p.T ? lim(1 - (p.t - p.T) / (p.T * .8), 0, 1) : 1; caja(a.x, a.y, a.w, a.h, css('ink')); caja(a.x + 1, a.y + 1, a.w - 2, a.h - 2, cssDe(hex('2a3a66'))); if (k > 0) { const w = Math.round((a.w - 2) * k); caja(a.x + 1, a.y + 1, w, a.h - 2, css(k > .5 ? 'grn2' : k > .22 ? 'yel1' : 'or2')); caja(a.x + 1, a.y + 1, w, 2, css(k > .5 ? 'grn3' : 'lem')); if (k > .16) rotulo(g, 'Propina', a.x + 5, a.y + 1, { f: 'm', c: P.white, o: P.ink }); } else caja(a.x + 1, a.y + 1, Math.round((a.w - 2) * k2), a.h - 2, css(Math.floor(T * 6) & 1 ? 'crim2' : 'crim1'));
   /* las seis charolas */
   for (const m of c.menu) { const e = !Ped.listo && !Ped.fin && punta.raton && dentroDe(m, punta.x, punta.y) ? 2 : 0, ma = Ped.mal && Ped.mal.k === m.k, dx = ma ? Math.round(Math.sin(Ped.mal.t * 60) * 3) : 0, s = platillo(m.k); poner(spr('charola' + m.w + '_' + m.h, () => { const z = new Buf(m.w, m.h); z.rect(2, 0, m.w - 4, m.h, P.ink); z.rect(0, 2, m.w, m.h - 4, P.ink); z.rect(1, 1, m.w - 2, m.h - 2, P.st2); z.rect(1, 1, m.w - 2, 2, P.white); z.rect(1, m.h - 4, m.w - 2, 3, P.st1); z.rect(4, 5, m.w - 8, m.h - 21, hex('5a6c8c')); z.rect(5, 6, m.w - 10, m.h - 23, hex('7c90b0')); z.rect(2, m.h - 15, m.w - 4, 11, POLLO.a2); z.rect(2, m.h - 15, m.w - 4, 1, POLLO.a3); return z; }), m.x, m.y - e, 2); g.drawImage(s.cv(), Math.round(m.x + m.w / 2 - s.w / 2) + dx, m.y + ((m.h - 17 - s.h) >> 1) + 2 - e); const n = MENU[m.k][1], t = n[0].toUpperCase() + n.slice(1); rotulo(g, t, m.x + (m.w >> 1), m.y + m.h - 13 - e, { f: 'm', c: P.white, o: POLLO.a0, al: 'c' }); if (ma) { g.fillStyle = css('crim2'); const X = m.x + (m.w >> 1), Y = m.y + ((m.h - 14) >> 1); for (let i = -9; i <= 9; i++) { g.fillRect(X + i, Y + i - 1, 2, 3); g.fillRect(X + i, Y - i - 1, 2, 3); } } }
   /* acostado sobra pared: ahí va el sueldo y cuánto falta para que suba */
@@ -5893,7 +5948,7 @@ function dibQueja() {
   let r = van; l.forEach((t, i) => { if (r > 0) tx(t.slice(0, r), d.x + 9, y0 + ((hh - l.length * 14) >> 1) + 2 + i * 14, { c: Que.ok ? P.grn0 : P.crim1 }); r -= t.length + 1; });
   /* paciencia: mientras quede, hay propina */
   const a = c.barra, k = lim(1 - p.t / p.T, 0, 1), k2 = p.t > p.T ? lim(1 - (p.t - p.T) / (p.T * .9), 0, 1) : 1; caja(a.x, a.y, a.w, a.h, css('ink')); caja(a.x + 1, a.y + 1, a.w - 2, a.h - 2, cssDe(LOBO.n0)); if (Que.ok) { caja(a.x + 1, a.y + 1, a.w - 2, a.h - 2, css('grn1')); } else if (k > 0) { const w = Math.round((a.w - 2) * k); caja(a.x + 1, a.y + 1, w, a.h - 2, css(k > .5 ? 'grn2' : k > .22 ? 'yel1' : 'or2')); caja(a.x + 1, a.y + 1, w, 2, css(k > .5 ? 'grn3' : 'lem')); } else caja(a.x + 1, a.y + 1, Math.round((a.w - 2) * k2), a.h - 2, css(Math.floor(T * 6) & 1 ? 'crim2' : 'crim1'));
-  rotulo(g, Que.ok ? 'CONTENTO' : 'PACIENCIA', a.x + 5, a.y + 3, { f: 's', c: P.white, o: P.ink }); const t = Que.ok ? '+' + pesos(Que.pago, 1) : 'Paga ' + pesos(Math.round(pagoQueja() * (p.mal.length ? .5 : 1)), 1), z = anchoTexto(t, { f: 'm' }); if (z < a.w - 60) rotulo(g, t, a.x + a.w - 4, a.y + 2, { f: 'm', c: P.white, o: P.ink, al: 'd' });
+  rotulo(g, Que.ok ? 'Contento' : 'Paciencia', a.x + 5, a.y + 2, { f: 'm', c: P.white, o: P.ink }); const t = Que.ok ? '+' + pesos(Que.pago, 1) : 'Paga ' + pesos(Math.round(pagoQueja() * (p.mal.length ? .5 : 1)), 1), z = anchoTexto(t, { f: 'm' }); if (z < a.w - 60) rotulo(g, t, a.x + a.w - 4, a.y + 2, { f: 'm', c: P.white, o: P.ink, al: 'd' });
   /* las tres respuestas; la que no gustó queda tachada */
   for (const b of c.bot) {
     const j = p.o[b.i], mal = p.mal.includes(b.i), bien = Que.ok && j === 0, sob = !Que.fin && !mal && punta.raton && dentroDe(b, punta.x, punta.y), y = b.y - (sob ? 1 : 0) - (bien && !quieto.matches ? Math.round(Math.abs(Math.sin(Que.fin * 9)) * 2) : 0), f = partir(p.q.r[j], b.w - 34, { f: 'd' }).length * 14 <= b.h - 8 ? 'd' : 'm', al = f === 'd' ? 14 : 10, ls = partir(p.q.r[j], b.w - 34, { f }).slice(0, 4), col = mal || Que.fin && !bien ? P.can3 : bien ? P.white : P.red0; if (Que.fin && !bien) g.globalAlpha = .6;
